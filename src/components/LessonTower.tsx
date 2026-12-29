@@ -19,7 +19,7 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A beacon tower of the Great Wall: a lesson on the roadmap, on its own page and at the end of a part. Decoration only. */
+/** A beacon tower of the Great Wall: a lesson on the roadmap and at the end of a part. Decoration only. */
 export function LessonTower({ mark, lang, done, lamps, lighting, children }: Props) {
   const turning = Boolean(lighting && done);
   return (
@@ -88,10 +88,3 @@ function Lamp({ x, half, lit, last }: { x: number; half: number; lit: boolean; l
     </g>
   );
 }
-
-/** One lamp by itself, for a part in the lesson's list. */
-export const PartLamp = ({ lit }: { lit: boolean }) => (
-  <svg className="part-lamp" viewBox="0 78 32 36" aria-hidden="true">
-    <Lamp x={16} half={9} lit={lit} last={false} />
-  </svg>
-);

@@ -42,23 +42,3 @@ export const risen = (built: number, y: number) => smooth(range(built, y, y + RI
 
 /** Seen from above, tops drift away from the middle of the screen. -1 at the top edge, 1 at the bottom. */
 export const drift = (y: number, scroll: number, viewport: number) => clamp(((y - scroll) / viewport) * 2 - 1, -1, 1);
-
-/**
- * Where the wall is, 0 to 1 across the lane, `row` rows below the start of a unit. Towers stand at 0.5, 1.5…
- * and the wall swings between them on the same curve that GreatWall draws.
- */
-export function wallAt(row: number, lanes: number[]): number {
-  const at = row - 0.5;
-  const i = Math.floor(at);
-  if (i < 0) return lanes[0];
-  if (i >= lanes.length - 1) return lanes[lanes.length - 1];
-  // The curve's height is 1.5t(1 - t) + t³ and always grows, so halving finds t.
-  let low = 0;
-  let high = 1;
-  for (let n = 0; n < 16; n++) {
-    const t = (low + high) / 2;
-    if (1.5 * t * (1 - t) + t ** 3 < at - i) low = t;
-    else high = t;
-  }
-  return lerp(lanes[i], lanes[i + 1], smooth(low));
-}

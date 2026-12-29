@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { builtTo, drift, follow, risen, wallAt } from '../lib/wallScroll';
+import { builtTo, drift, follow, risen } from '../lib/wallScroll';
 
 describe('the wall built by scrolling', () => {
   it('is built down to the lower part of the screen and grows with the scroll', () => {
@@ -39,13 +39,5 @@ describe('the wall built by scrolling', () => {
     expect(drift(400, 0, 800)).toBe(0);
     expect(drift(0, 0, 800)).toBe(-1);
     expect(drift(5000, 0, 800)).toBe(1);
-  });
-
-  it('follows the wall through every tower', () => {
-    const lanes = [0.5, 0.85, 1, 0.85];
-    lanes.forEach((x, i) => expect(wallAt(i + 0.5, lanes)).toBeCloseTo(x, 3));
-    expect(wallAt(1, lanes)).toBeCloseTo((0.5 + 0.85) / 2, 3);
-    expect(wallAt(0, lanes)).toBe(0.5);
-    expect(wallAt(9, lanes)).toBe(0.85);
   });
 });

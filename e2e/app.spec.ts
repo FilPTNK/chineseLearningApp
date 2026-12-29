@@ -324,12 +324,9 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(page.getByRole('heading', { name: 'HSK 1', exact: true })).toBeVisible();
   await page.getByRole('link', { name: /Four tones/ }).click();
   await expect(page).toHaveURL(/\/zh\/lessons\/tones$/);
-  const floors = page.getByRole('list', { name: 'Parts of this lesson' }).getByRole('listitem');
-  await expect(floors).toHaveCount(3);
 
   // Every part teaches a new word and lights a lamp. This lesson explains its sounds in the first one.
   const lit = page.locator('.lesson-done .tower > svg .lamp.is-lit');
-  await page.getByRole('link', { name: 'Start part 1' }).click();
   await expect(page.getByText('New radical', { exact: true })).toBeVisible();
   while (!(await page.getByText('Word 1 of 1').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
   await page.getByRole('button', { name: 'Grammar' }).click();
@@ -340,14 +337,21 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(lit).toHaveCount(1);
   await expect(page.locator('.lesson-done .tower.is-gold')).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Start part 2' }).click();
+  // Back on the map, the tower has one lamp lit, and opens part 2.
+  const tower = page.locator('.wall__stop.is-next');
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(tower.locator('.lamp.is-lit')).toHaveCount(1);
+  await expect(tower.locator('.tower')).toBeInViewport({ ratio: 1 });
+  await tower.getByRole('link').click();
+  await expect(page.getByText('Four tones · Part 2 of 3')).toBeVisible();
   await study(page);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   await finishQuiz(page);
   await expect(lit).toHaveCount(2);
 
   // Part 3 ends with the dialogue. With every lamp lit, the tower turns gold and the next lesson is up.
-  await page.getByRole('link', { name: 'Start part 3' }).click();
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await tower.getByRole('link').click();
   await study(page);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   await finishQuiz(page);
@@ -356,9 +360,8 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
   await expect(lit).toHaveCount(3);
   await expect(page.locator('.lesson-done .tower.is-gold')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Next: First consonants' })).toBeVisible();
-  await page.getByRole('link', { name: 'All lessons' }).click();
-  await expect(page.locator('.wall__stop.is-next')).toContainText('First consonants');
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(tower).toContainText('First consonants');
   await expect(page.locator('.wall__stop .tower.is-gold')).toHaveCount(1);
 
   // The words and the pattern belong to Lessons; the writing deck stays empty.
@@ -376,7 +379,6 @@ test('asks a question early, and brings a missed word back in the next part', as
   test.slow(); // two quizzes
   await muteVoices(page);
   await page.goto('/zh/lessons/name');
-  await page.getByRole('link', { name: 'Start part 1' }).click();
   // Four screens of teaching at most before the first question; it used to be fifteen.
   expect(await study(page)).toBeLessThanOrEqual(4);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
@@ -389,7 +391,8 @@ test('asks a question early, and brings a missed word back in the next part', as
   expect(met).toContain('Match the words with their meanings');
   await expect(page.locator('.missed')).toContainText('我');
 
-  await page.getByRole('link', { name: 'Start part 2' }).click();
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await page.locator('.wall__stop.is-next').getByRole('link').click();
   await page.getByRole('button', { name: 'Skip to the quiz' }).click();
   let asked = false;
   await expect(page.locator('.quiz')).toBeVisible();
@@ -411,22 +414,30 @@ test('remembers finished parts and leaves the others open', async ({ page }) => 
   await expect(page.locator('.wall__stop.is-next .tower.is-gold')).toHaveCount(0);
   await page.locator('.wall__stop.is-next').getByRole('link').click();
 
-  const parts = page.getByRole('list', { name: 'Parts of this lesson' }).getByRole('listitem');
-  await expect(parts).toHaveCount(4);
-  // A finished part shows its words again. The words of the others are counted, not listed.
-  await expect(parts.nth(0)).toContainText('Part 1, done');
-  await expect(parts.nth(0)).toContainText('叫 jiào');
-  await expect(parts.nth(1)).toContainText('3 new words');
-  await expect(parts.nth(2)).toContainText('grammar');
-  await expect(parts.nth(3)).toContainText('3 new words · dialogue');
-  await expect(page.getByText('认识')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Start part 2' })).toBeVisible();
+  // Straight into the first part not done yet, with no page in between.
+  await expect(page.getByText('What is your name? · Part 2 of 4')).toBeVisible();
+  await expect(page.locator('.study')).toBeVisible();
 
-  // Nothing is locked.
-  await parts.nth(3).getByRole('link').click();
-  await expect(page.getByText('Word 1 of 3')).toBeVisible();
+  // Leaving goes back to the same tower on the map.
   await page.getByRole('link', { name: 'Leave' }).click();
-  await expect(page.getByRole('link', { name: 'Start part 2' })).toBeVisible();
+  await expect(page).toHaveURL(/\/zh\/lessons\?level=1#zh:lesson:name$/);
+  await expect(page.locator('.wall__stop.is-next .tower')).toBeInViewport({ ratio: 1 });
+  // Nothing is locked.
+  await page.getByRole('link', { name: /Four tones/ }).click();
+  await expect(page.getByText('Four tones · Part 1 of 3')).toBeVisible();
+});
+
+test('opens a finished lesson as a review of all its words', async ({ page }) => {
+  test.slow();
+  await muteVoices(page);
+  await withParts(page, 'tones', ['好', '你好', '再见'], [1, 2, 3], 3);
+  await page.goto('/zh/lessons');
+  await page.getByRole('link', { name: /Four tones/ }).click();
+  await finishQuiz(page);
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('heading', { name: 'Review done' })).toBeVisible();
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page.locator('.wall__stop.is-done')).toContainText('Four tones');
 });
 
 test('ends the last part with the dialogue, new words of the whole lesson in red', async ({ page }) => {
@@ -434,7 +445,6 @@ test('ends the last part with the dialogue, new words of the whole lesson in red
   await muteVoices(page);
   await withParts(page, 'to-be', ['是', '吗', '他', '她', '人', '国', '哪', '中国', '学生'], [1, 2, 3], 4);
   await page.goto('/zh/lessons/to-be');
-  await page.getByRole('link', { name: 'Start part 4' }).click();
   await page.getByRole('button', { name: 'Skip to the quiz' }).click();
   await expect(page.getByRole('heading', { name: 'Dialogue' })).toHaveCount(0);
   await finishQuiz(page);
@@ -460,14 +470,12 @@ test('keeps a lesson part within a phone screen, with room to tap', async ({ pag
   await withParts(page, 'friends', ['我们'], [1], 5);
   const fits = async (what: string) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), what).toBeLessThanOrEqual(375);
-    const small = await page.locator('main a.btn, main button, .floor__room').evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+    const small = await page.locator('main a.btn, main button').evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
     expect(small, what).toEqual([]);
   };
   await page.goto('/zh/lessons/friends');
-  // All five parts are on one screen.
-  await expect(page.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
-  await fits('lesson page');
-  await page.getByRole('link', { name: 'Start part 2' }).click();
+  await expect(page.locator('.study')).toBeVisible();
+  await fits('teaching');
   await page.getByRole('button', { name: 'Skip to the quiz' }).click();
   await expect(page.locator('.quiz')).toBeVisible();
   for (let i = 0; i < 60 && (await page.locator('.quiz').isVisible()); i++) {
@@ -480,9 +488,6 @@ test('keeps a lesson part within a phone screen, with room to tap', async ({ pag
 
 test('teaches a radical with a picture before the first word that has it', async ({ page }) => {
   await page.goto('/zh/lessons/tones');
-  await expect(page.getByRole('heading', { name: '1 new word' })).toBeVisible();
-  await expect(page.getByText('2 radicals · grammar')).toBeVisible();
-  await page.getByRole('link', { name: 'Start part 1' }).click();
   // 好 is 女 and 子, so both come first.
   await expect(page.getByText('Bộ nǚ (女) · phụ nữ')).toBeVisible();
   await page.getByRole('button', { name: 'Next radical' }).click();
@@ -523,7 +528,6 @@ test('shows a radical growing from picture to old to modern character', async ({
 
 test('takes a character apart like a short video', async ({ page }) => {
   await page.goto('/zh/lessons/to-be');
-  await page.getByRole('link', { name: 'Start part 1' }).click();
   while (!(await page.getByText('Word 3 of 3').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
 
   // 他 plays by itself: writing with its meaning, then each part in red.
@@ -621,5 +625,4 @@ test('builds the wall while scrolling, and shows it whole under reduced motion',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.wall.is-live')).toHaveCount(0);
   expect(await rise(20)).toBe('');
-  await expect(page.locator('.traveller')).toBeHidden();
 });

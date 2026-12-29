@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { allStops, doneStops, laneX, levelToOpen, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
 import { GreatWall } from './GreatWall';
 import { Icon } from './Icon';
@@ -108,6 +108,7 @@ interface LevelsProps {
 /** Level tabs, a shortcut to the lesson that is up next, and the road for the chosen level. */
 export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsProps) {
   const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
   const nextRef = useRef<HTMLAnchorElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const level = levels.find((l) => l.key === params.get('level')) ?? levelToOpen(levels);
@@ -120,6 +121,15 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
     const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (row && tab) row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2;
   }, [level.key]);
+
+  // Coming back from a lesson, stand at its stop again, ready to go on.
+  useEffect(() => {
+    const stop = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!stop) return;
+    stop.scrollIntoView({ block: 'center', behavior: 'instant' });
+    stop.querySelector('a')?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const jump = () => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

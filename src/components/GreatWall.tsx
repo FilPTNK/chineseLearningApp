@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * The roadmap as the Great Wall seen from above: units are gates, lessons are beacon towers. Scrolling builds it, from
- * the trace on the ground to the paving, and walks a traveller along it.
+ * the trace on the ground to the paving.
  */
 export function GreatWall({ units, lang, nextRef }: Props) {
   const wall = useRef<HTMLDivElement>(null);
@@ -52,7 +52,6 @@ export function GreatWall({ units, lang, nextRef }: Props) {
           </section>
         );
       })}
-      <Traveller />
     </div>
   );
 }
@@ -98,7 +97,7 @@ function WallLine({ stops, mirrored, last }: { stops: RoadmapStop[]; mirrored: b
 
 function Stop({ stop, x, lang, nextRef }: { stop: RoadmapStop; x: number; lang: string; nextRef?: Props['nextRef'] }) {
   return (
-    <li className={`wall__stop is-${stop.state}${x < 0.5 ? ' is-left' : ''}`} style={{ '--x': x } as CSSProperties}>
+    <li id={stop.id} className={`wall__stop is-${stop.state}${x < 0.5 ? ' is-left' : ''}`} style={{ '--x': x } as CSSProperties}>
       <Link to={stop.to} className="wall__link" ref={stop.state === 'next' ? nextRef : undefined}>
         <LessonTower mark={stop.mark} lang={lang} done={stop.state === 'done'} lamps={stop.parts}>
           {stop.state === 'next' && <Beacon />}
@@ -129,19 +128,6 @@ const Beacon = () => (
     <path className="beacon__core" d="M20 20C22 25 27 27 27 33A7 7 0 0 1 13 33C13 28 18 27 20 20Z" />
     <path className="beacon__bowl" d="M5 38H35L31 48A4 4 0 0 1 27 50H13A4 4 0 0 1 9 48Z" />
   </svg>
-);
-
-/** Someone in a straw hat, seen from above, walking the wall as the page scrolls. */
-const Traveller = () => (
-  <span className="traveller" aria-hidden="true">
-    <svg viewBox="-20 -20 40 40">
-      <ellipse className="traveller__shadow" cx="3" cy="5" rx="15" ry="13" />
-      <ellipse className="traveller__cloak" rx="16.5" ry="11.5" />
-      <circle className="traveller__hat" r="9.5" />
-      <path className="traveller__weave" d="M0 0V-9.5M0 0 8.2-4.7M0 0 8.2 4.7M0 0V9.5M0 0-8.2 4.7M0 0-8.2-4.7" />
-      <circle className="traveller__tip" r="2.5" />
-    </svg>
-  </span>
 );
 
 /** The gatehouse over the wall, seen from high up in front. */
