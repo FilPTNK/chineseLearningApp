@@ -3,6 +3,7 @@ import type { Sentence } from './course';
 import { buildCourseReview, meaningQuestion } from './courseQuiz';
 import { KOREAN_COURSE } from './koreanCourse';
 import { shuffle, type Random } from './random';
+import type { WritingCell } from './writing';
 
 export { shuffle };
 
@@ -17,9 +18,10 @@ export { shuffle };
  *
  * The beginner course adds meaning, fill, conjugate, order, translate and hear questions; they are
  * built in courseQuiz.ts. Split Chinese lessons also use pick (see a meaning, pick the word) and match (pair words
- * with meanings); see partQuiz.ts.
+ * with meanings), and some are answered by hand: write (from the meaning), finish (the part left out) and dictate
+ * (from the sound); see partQuiz.ts.
  */
-export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match';
+export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate';
 
 /** One row of a matching question: a word and a short form of its meaning. */
 export interface MatchPair {
@@ -33,6 +35,9 @@ export interface Question {
   item: HangulItem;
   options: string[];
   answer: string;
+  /** Questions answered by hand: the boxes to write in, and what to ask someone who can't write now. */
+  cells?: WritingCell[];
+  fallback?: Question;
   /** Other answers that are just as right (word order that can vary). */
   accept?: string[];
   /** For spell questions: what to build. */

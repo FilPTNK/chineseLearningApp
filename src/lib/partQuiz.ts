@@ -7,6 +7,7 @@ import { canPractise, CREDIT_GRACE_MS, grammarPart, lessonParts, practiceByPart,
 import { shuffle, type Random } from './random';
 import { isDue, type Card } from './srs';
 import { charNote } from './wordScenes';
+import { missingPart, practisesWriting, wholeWord } from './writing';
 
 /**
  * Questions for one part of a split Chinese lesson (see lessonParts.ts). Every new word is asked three times in
@@ -32,8 +33,10 @@ const OLDER_WORDS = 3;
 const COMES_BACK = [1, 3, 6];
 const DUE_WORDS = 2;
 const REVIEW_WORDS = 12;
+/** Where writing is practised: how many earlier words are written again in one part. New words always are. */
+const WRITTEN_AGAIN = 2;
 
-const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell']);
+const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell', 'write', 'finish', 'dictate']);
 /** The word a question is about, or null for sentences and matching. */
 export const askedWord = (q: Question) => (WORD_KINDS.has(q.kind) ? q.item.id : null);
 
@@ -199,6 +202,10 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       }
       return { kind, item, hint: item.meaning, answer: item.roman, options: mix([item.roman, ...wrong]) };
     }
+    if (kind === 'write' || kind === 'finish' || kind === 'dictate') {
+      const cells = (kind === 'finish' && missingPart(item.text)) || wholeWord(item.text);
+      return { kind, item, answer: item.text, options: [], cells, fallback: wordQuestion(item, kind === 'dictate' ? 'listen' : 'pick') };
+    }
     if (kind === 'spell') {
       const extra = extraTiles(item);
       return {
@@ -229,6 +236,19 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
   const canSpell = (item: HangulItem) => [...item.text].length > 1 && extraTiles(item).size === 2;
   /** Find or build the word from its meaning. */
   const recall = (item: HangulItem) => ask(item, canSpell(item) && random() < 0.6 ? 'spell' : 'pick');
+  const byHand = practisesWriting(unit);
+  let writtenAgain = byHand ? WRITTEN_AGAIN : 0;
+  /** The hardest question about a new word: write it where writing is practised, else find it. */
+  const produce = (item: HangulItem) => {
+    if (!byHand) return ask(item, 'pick');
+    const clear = !course.items.some((o) => o.id !== item.id && soundsAlike(item, o));
+    return ask(item, listen && clear && random() < 0.4 ? 'dictate' : 'write');
+  };
+  /** An earlier word written again, only its last part when it has one. Missed words go first. */
+  const writeAgain = (item: HangulItem) => {
+    writtenAgain--;
+    return ask(item, missingPart(item.text) ? 'finish' : 'write');
+  };
   /** Easy kinds for weak words, recall for strong ones. */
   const askByBox = (item: HangulItem) =>
     (cards[item.id]?.box ?? 1) >= 3 ? recall(item) : ask(item, mix<QuestionKind>(listen ? ['meaning', 'read', 'listen'] : ['meaning', 'read'])[0]);
@@ -410,7 +430,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const missed = (item: HangulItem) => cards[item.id]?.box === 1;
 
     // Each round has its own order, so the answer can't be guessed from the one before.
-    const rounds = [fresh.map((i) => ask(i, 'meaning')), mix(fresh.map(hearOrRead)), mix(fresh.map((i) => ask(i, 'pick')))];
+    const rounds = [fresh.map((i) => ask(i, 'meaning')), mix(fresh.map(hearOrRead)), mix(fresh.map(produce))];
     const core = rounds.flat();
     const written = allPractice(practiceByPart(lesson)[part.number - 1]);
 
@@ -433,7 +453,9 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       matches.push(match);
       room--;
     }
-    const again = mix(back).map((i) => (missed(i) ? askByBox(i) : recall(i)));
+    const again = mix(back)
+      .sort((a, b) => Number(missed(b)) - Number(missed(a)))
+      .map((i) => (writtenAgain > 0 ? writeAgain(i) : missed(i) ? askByBox(i) : recall(i)));
     room -= again.length;
     const due = fromBefore(Math.max(0, Math.min(wanted.due, room - 1)));
     room -= due.length;

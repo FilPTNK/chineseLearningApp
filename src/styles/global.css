@@ -4480,3 +4480,71 @@ button.jamo:hover {
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* Writing by hand in a lesson: a sheet of ruled paper for each word, and the boxes of a question. */
+.writing-page {
+  display: grid;
+  gap: 1rem;
+}
+.sheet {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(var(--surface) 0 31px, var(--border) 31px 32px);
+}
+.sheet.is-done {
+  border-color: var(--success);
+}
+.sheet__word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+}
+/* Plain paper behind words and buttons; the lines show around the boxes. */
+.sheet__word,
+.sheet__tools {
+  margin: -0.75rem -0.75rem 0;
+  padding: 0.75rem 0.75rem 0;
+  background: var(--surface);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.sheet__word b {
+  font: 500 2rem/1.2 var(--font-han);
+}
+.sheet__roman {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.sheet__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  color: var(--success);
+  font-weight: 600;
+}
+.sheet__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sheet__tools .btn {
+  min-height: 44px;
+  background: var(--surface);
+}
+.writing-cells {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.quiz .writing-cells {
+  justify-content: center;
+}
+.write-help {
+  justify-content: center;
+}

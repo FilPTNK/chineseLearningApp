@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CHINESE_COURSE, unitFiles } from '../data/chinese/source';
 import { clashes, soundsAlike } from '../lib/clashes';
-import { createCourse, wordItem, type CourseLesson } from '../lib/course';
+import { createCourse, unitOfLesson, wordItem, type CourseLesson } from '../lib/course';
 import { buildCourseReview, orderQuestion } from '../lib/courseQuiz';
 import { addGuest } from '../lib/guestProgress';
 import type { Question } from '../lib/hangulQuiz';
@@ -11,6 +11,7 @@ import { courseRoad } from '../lib/roadmap';
 import { DAY_MS, newCard, review, type Card } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState } from '../lib/storage';
 import { registerNotes } from '../lib/wordScenes';
+import { lastPartStart, missingPart, practiceRows, practisesWriting } from '../lib/writing';
 import { mergeStates } from '../sync/merge';
 
 function seededRandom(seed: number) {
@@ -135,8 +136,8 @@ describe('questions of a part', () => {
   itAlways('asks each new word three times, harder each time', ({ lesson, part, quiz }) => {
     if (part.kind !== 'words') return [];
     return lesson.words.slice(part.from, part.to).flatMap((w) => {
-      const kinds = quiz.filter((q) => askedWord(q) === wordId(w.text)).map((q) => (q.kind === 'listen' ? 'read' : q.kind));
-      const steps = (['meaning', 'read', 'pick'] as const).map((k) => kinds.indexOf(k));
+      const kinds = quiz.filter((q) => askedWord(q) === wordId(w.text)).map((q) => (q.kind === 'listen' ? 'read' : q.kind === 'dictate' ? 'write' : q.kind));
+      const steps = (['meaning', 'read', practisesWriting(unitOfLesson(COURSE, lesson)) ? 'write' : 'pick'] as const).map((k) => kinds.indexOf(k));
       return steps.every((at, i) => at > (steps[i - 1] ?? -1)) ? [] : [`${w.text}: ${kinds.join()}`];
     });
   });
@@ -197,7 +198,7 @@ describe('questions of a part', () => {
   const radicals = lessons.flatMap((l) => (l.radicals ?? []).map(({ radical }) => ({ id: '', text: radical.glyph, roman: radical.pinyin, sound: '', say: '' })));
   const byText = new Map([...radicals, ...COURSE.items].map((i) => [i.text, i]));
   itAlways('has one right answer to every choice', ({ lesson, quiz }) =>
-    quiz.flatMap((q) => {
+    quiz.map((q) => q.fallback ?? q).flatMap((q) => {
       // The very first lesson has three words, two of which are 好 and 你好.
       const first = lesson.slug === 'tones';
       if (q.kind === 'match') {
@@ -228,6 +229,25 @@ describe('questions of a part', () => {
     }),
   );
 
+  itAlways('has words written by hand in Unit 1 only: the new ones, and two earlier ones at most', ({ lesson, part, quiz }) => {
+    const byHand = quiz.filter((q) => ['write', 'finish', 'dictate'].includes(q.kind));
+    if (!practisesWriting(unitOfLesson(COURSE, lesson))) return byHand.length ? ['writes'] : [];
+    const again = byHand.filter((q) => !lesson.words.slice(part.from, part.to).some((w) => wordId(w.text) === q.item.id));
+    const broken = byHand.filter((q) => !q.cells?.some((c) => c.mode === 'quiz') || q.cells.map((c) => c.char).join('') !== q.answer || !q.fallback || q.fallback.item !== q.item);
+    return [...(again.length > 2 ? [`${again.length} earlier words`] : []), ...broken.map((q) => `${q.kind} ${q.answer}`)];
+  });
+
+  it('gives less and less help with a new character, and leaves out only a last part', () => {
+    const rows = (word: string, known = '') => practiceRows(word, new Set(known)).map((row) => row.map((c) => `${c.char}${c.mode}${c.start}`).join(' '));
+    expect(rows('你好', '好')).toEqual(['你trace0 你quiz1 你quiz0', '好quiz0']);
+    expect(rows('谢谢')).toHaveLength(1);
+    expect(rows('一')).toEqual(['一trace0 一quiz0']);
+    expect(lastPartStart('好')).toBe(3);
+    expect(lastPartStart('三')).toBeNull();
+    expect(missingPart('你好')!.map((c) => [c.char, c.mode, c.start])).toEqual([['你', 'given', 0], ['好', 'quiz', 3]]);
+    expect(missingPart('三')).toBeNull();
+  });
+
   it('asks each round of new words in its own order', () => {
     const lesson = lessonOf('name');
     const orders = Array.from({ length: 20 }, (_, seed) => {
@@ -254,7 +274,7 @@ describe('questions of a part', () => {
   itAlways('never repeats a question, and needs no voice', ({ name, listen, quiz }) => {
     const keys = quiz.map((q) => (q.kind === 'match' ? q.pairs!.map((p) => p.id).sort().join() : askedWord(q) ? `${q.kind} ${q.item.id}` : sentenceKey(q.full!.text)));
     const out = keys.filter((k, i) => keys.indexOf(k) !== i).map((k) => `repeats ${k}`);
-    if (!listen && quiz.some((q) => q.kind === 'listen' || (q.kind === 'hear' && !q.written))) out.push('plays sound');
+    if (!listen && quiz.some((q) => q.kind === 'listen' || q.kind === 'dictate' || (q.kind === 'hear' && !q.written))) out.push('plays sound');
     const key = name.replace(/(no )?voice/, '');
     if (listen) counts.set(key, quiz.length);
     else if (quiz.length < counts.get(key)!) out.push(`${quiz.length} questions, ${counts.get(key)} with a voice`);

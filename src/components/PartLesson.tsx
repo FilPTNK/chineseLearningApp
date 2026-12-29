@@ -9,6 +9,7 @@ import { askedWord, buildPartQuiz, dueElsewhere, gradePart } from '../lib/partQu
 import { useVoice } from '../lib/speech';
 import type { Card } from '../lib/srs';
 import { knownCharacters } from '../lib/wordScenes';
+import { practisesWriting } from '../lib/writing';
 import { useProgress } from '../state/ProgressContext';
 import { Icon } from './Icon';
 import { LessonTower } from './LessonTower';
@@ -16,6 +17,7 @@ import { DialogueScreen, GrammarScreen } from './LessonScreens';
 import { QuizRunner, type QuizResult } from './QuizRunner';
 import { RadicalPlayer } from './RadicalPlayer';
 import { WordPlayer } from './WordPlayer';
+import { WritingPage } from './WritingPage';
 
 interface Props {
   course: Course;
@@ -71,8 +73,9 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
   const cards = useMemo(() => (part.kind === 'words' ? cardsOf(lesson, part.from, part.to) : []), [lesson, part]);
   const hasGrammar = part.number === grammarPart(lesson);
   const isLast = part.number === parts.length;
-  /** What is taught before the questions: a card for each radical and word, then the grammar page. */
-  const screens = cards.length + (hasGrammar ? 1 : 0);
+  const hasWriting = cards.length > 0 && practisesWriting(unitOfLesson(course, lesson));
+  /** What is taught before the questions: a card for each radical and word, the page to write them, then the grammar page. */
+  const screens = cards.length + (hasWriting ? 1 : 0) + (hasGrammar ? 1 : 0);
   const hasStudy = screens > 0 && !review;
   const [step, setStep] = useState<Step>(hasStudy ? 'study' : 'quiz');
   const [cardAt, setCardAt] = useState(0);
@@ -217,10 +220,11 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
   }
 
   const inDialogue = step === 'dialogue';
+  const writing = hasWriting && cardAt === cards.length;
   const isLastScreen = cardAt >= screens - 1;
   const total = screens + 1;
   const now = inDialogue ? total : cardAt + 1;
-  const heading = inDialogue ? 'Dialogue' : !card ? 'Grammar' : card.radical ? 'New radical' : `Word ${card.word - part.from + 1} of ${part.to - part.from}`;
+  const heading = inDialogue ? 'Dialogue' : writing ? 'Writing' : !card ? 'Grammar' : card.radical ? 'New radical' : `Word ${card.word - part.from + 1} of ${part.to - part.from}`;
   const forward = () => (inDialogue ? save() : isLastScreen ? setStep('quiz') : setCardAt(cardAt + 1));
 
   return (
@@ -239,6 +243,8 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         <p className="eyebrow">{label}</p>
         {inDialogue ? (
           <DialogueScreen lesson={lesson} lang={lang} language={language} markNew view={dialogueView} onView={setDialogueView} />
+        ) : writing ? (
+          <WritingPage words={lesson.words.slice(part.from, part.to).map((word, i) => ({ word, known: knownCharacters(lesson, part.from + i) }))} lang={lang} language={language} />
         ) : !card ? (
           <GrammarScreen lesson={lesson} lang={lang} language={language} />
         ) : card.radical ? (
@@ -263,7 +269,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
           </Link>
         )}
         <button ref={mainButton} className="btn btn-primary btn-large" onClick={forward}>
-          {inDialogue ? 'Finish' : isLastScreen ? 'Start the quiz' : !cards[cardAt + 1] ? 'Grammar' : cards[cardAt + 1].radical ? 'Next radical' : 'Next word'}
+          {inDialogue ? 'Finish' : isLastScreen ? 'Start the quiz' : hasWriting && cardAt + 1 === cards.length ? 'Write' : !cards[cardAt + 1] ? 'Grammar' : cards[cardAt + 1].radical ? 'Next radical' : 'Next word'}
           <Icon name="arrow" />
         </button>
       </div>

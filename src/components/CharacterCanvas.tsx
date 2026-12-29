@@ -21,6 +21,8 @@ interface Props {
   showGrid?: boolean;
   leniency?: number;
   hintAfterMisses?: number | false;
+  /** Trace and quiz: how many strokes are already drawn. */
+  startStroke?: number;
   onQuizComplete?: (totalMistakes: number) => void;
   onAnimationComplete?: () => void;
   onMistake?: () => void;
@@ -39,6 +41,7 @@ export function CharacterCanvas({
   showGrid = true,
   leniency = 1,
   hintAfterMisses = 3,
+  startStroke = 0,
   onQuizComplete,
   onAnimationComplete,
   onMistake,
@@ -96,6 +99,7 @@ export function CharacterCanvas({
     } else if (mode === 'trace' || mode === 'quiz') {
       writer.quiz({
         leniency,
+        quizStartStrokeNum: startStroke,
         showHintAfterMisses: mode === 'trace' ? 1 : hintAfterMisses,
         onMistake: () => active && callbacks.current.onMistake?.(),
         onCorrectStroke: () => active && callbacks.current.onCorrectStroke?.(),
@@ -109,7 +113,7 @@ export function CharacterCanvas({
       writer.cancelQuiz();
       el.innerHTML = '';
     };
-  }, [char, mode, size, leniency, hintAfterMisses]);
+  }, [char, mode, size, leniency, hintAfterMisses, startStroke]);
 
   // Recolour in place when the theme changes, so a stroke in progress isn't lost.
   useEffect(() => {

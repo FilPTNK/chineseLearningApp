@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question, QuestionKind } from '../lib/hangulQuiz';
 import { BLANK } from '../lib/course';
@@ -7,6 +7,9 @@ import { playSfx } from '../lib/sfx';
 import { speak } from '../lib/speech';
 import { Icon } from './Icon';
 import { MatchBoard } from './MatchBoard';
+
+/** Only some Chinese lessons are written by hand, so the drawing code loads when it is needed. */
+const WriteAnswer = lazy(() => import('./WriteAnswer'));
 
 export interface QuizResult {
   /** Questions answered right on the first try. */
@@ -38,10 +41,14 @@ const PROMPT: Record<QuestionKind, string> = {
   choice: 'Pick the right answer',
   pick: 'Which word means this?',
   match: 'Match the words with their meanings',
+  write: 'Write this word',
+  finish: 'Write the missing part',
+  dictate: 'Write what you hear',
 };
 
 /** Kinds whose options are in the script being taught (the rest offer romanization or English). */
 const SCRIPT_OPTIONS = new Set<QuestionKind>(['listen', 'fill', 'conjugate', 'translate', 'pick']);
+const BY_HAND = new Set<QuestionKind>(['write', 'finish', 'dictate']);
 const TILES = new Set<QuestionKind>(['spell', 'order']);
 
 /** A sentence with its ___ blank drawn as a box, showing the picked answer once there is one. */
@@ -71,7 +78,11 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const answered = useRef(new Set<Question>());
   const continueRef = useRef<HTMLButtonElement>(null);
 
-  const question = queue[index];
+  /** The learner can't write now: ask the rest of the round in ways to tap. */
+  const [tapOnly, setTapOnly] = useState(false);
+
+  const asked = queue[index];
+  const question = (tapOnly && asked?.fallback) || asked;
   const lang = LANGUAGE_INFO[language].lang;
   const right = (option: string) => option === question?.answer || Boolean(question?.accept?.includes(option));
   const isRight = picked !== null && right(picked);
@@ -82,7 +93,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
 
   // Listening questions play as soon as they appear.
   useEffect(() => {
-    if (question?.kind === 'listen' || (question?.kind === 'hear' && !question.written)) speak(question.item.say, language);
+    if (question?.kind === 'listen' || question?.kind === 'dictate' || (question?.kind === 'hear' && !question.written)) speak(question.item.say, language);
   }, [question, language]);
 
   useEffect(() => {
@@ -95,12 +106,12 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
     const correct = right(option);
     // The board has already played a sound for each pair.
     if (question.kind !== 'match') playSfx(correct ? 'correct' : 'wrong');
-    if (question.kind === 'pick') speak(question.item.say, language);
-    if (!answered.current.has(question)) {
-      answered.current.add(question);
+    if (question.kind === 'pick' || BY_HAND.has(question.kind)) speak(question.item.say, language);
+    if (!answered.current.has(asked)) {
+      answered.current.add(asked);
       onAnswer?.(question, correct);
       if (correct) setCorrect((n) => n + 1);
-      if (!correct && question.kind !== 'match') setQueue((q) => [...q, question]);
+      if (!correct && question.kind !== 'match') setQueue((q) => [...q, asked]);
     }
   };
 
@@ -181,7 +192,12 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
           </div>
         )}
         {kind === 'pick' && <p className="quiz__sentence">{item.meaning}</p>}
-        {(kind === 'listen' || (kind === 'hear' && !question.written)) && (
+        {(kind === 'write' || kind === 'finish') && (
+          <p className="spell__target">
+            <b>{item.roman}</b> · “{item.meaning}”
+          </p>
+        )}
+        {(kind === 'listen' || kind === 'dictate' || (kind === 'hear' && !question.written)) && (
           <button type="button" className="quiz__listen" onClick={() => speak(item.say, language)} aria-label="Play the sound again">
             <Icon name="sound" />
           </button>
@@ -207,7 +223,17 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
         {kind === 'choice' && <p className="quiz__sentence quiz__sentence--plain">{question.prompt}</p>}
         {(kind === 'translate' || kind === 'order') && <p className="quiz__sentence">“{question.prompt}”</p>}
 
-        {kind === 'match' ? (
+        {BY_HAND.has(kind) ? (
+          <Suspense fallback={<p className="muted">Loading…</p>}>
+            <WriteAnswer
+              key={index}
+              question={question}
+              answered={picked !== null}
+              onAnswer={(right) => choose(right ? question.answer : 'missed')}
+              onCannotWrite={() => setTapOnly(true)}
+            />
+          </Suspense>
+        ) : kind === 'match' ? (
           <MatchBoard key={index} pairs={question.pairs ?? []} meanings={question.options} lang={lang} onDone={(clean) => choose(clean ? question.answer : 'missed')} />
         ) : tiled ? (
           <>

@@ -259,6 +259,9 @@ type Choose = (meaning: string, options: string[]) => string | undefined;
 
 /** Answers the question on screen with the keyboard only, with the first option unless `choose` knows better. */
 async function answerByKeys(page: Page, choose?: Choose) {
+  // Questions answered by hand have their own test; here they become ones to tap.
+  const cannotWrite = page.getByRole('button', { name: 'Can’t write now' });
+  if (/^Write /.test(await page.getByRole('heading', { level: 1 }).innerText())) await cannotWrite.click();
   const heading = await page.getByRole('heading', { level: 1 }).innerText();
   if (heading.startsWith('Match')) {
     const words = page.getByRole('group', { name: 'Words' }).getByRole('button');
@@ -298,7 +301,7 @@ async function study(page: Page) {
   let screens = 1;
   await expect(page.locator('.study')).toBeVisible();
   while (!(await page.getByRole('button', { name: 'Start the quiz' }).isVisible())) {
-    await page.getByRole('button', { name: /^(Next (word|radical)|Grammar)$/ }).click();
+    await page.getByRole('button', { name: /^(Next (word|radical)|Write|Grammar)$/ }).click();
     screens++;
   }
   return screens;
@@ -329,6 +332,8 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   const lit = page.locator('.lesson-done .tower > svg .lamp.is-lit');
   await expect(page.getByText('New radical', { exact: true })).toBeVisible();
   while (!(await page.getByText('Word 1 of 1').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await page.getByRole('button', { name: 'Write', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Write the new word' })).toBeVisible();
   await page.getByRole('button', { name: 'Grammar' }).click();
   await expect(page.getByRole('heading', { name: 'Examples' })).toBeVisible();
   await page.getByRole('button', { name: 'Start the quiz' }).click();
@@ -401,6 +406,49 @@ test('asks a question early, and brings a missed word back in the next part', as
     if (!asked) await answerByKeys(page);
   }
   expect(asked).toBe(true);
+});
+
+/** Writes a character in the open box, stroke by stroke from its data, like a careful hand. */
+async function writeCharacter(page: Page, char: string, from = 0) {
+  const { medians } = (await (await page.request.get(`/char-data/${encodeURIComponent(char)}.json`)).json()) as { medians: [number, number][][] };
+  const box = (await (await drawingCanvas(page)).boundingBox())!;
+  const pad = Math.round(box.width * 0.05);
+  const scale = (box.width - 2 * pad) / 1024;
+  const at = ([x, y]: [number, number]) => [box.x + pad + x * scale, box.y + pad + (900 - y) * scale] as const;
+  for (const median of medians.slice(from)) {
+    await page.mouse.move(...at(median[0]));
+    await page.mouse.down();
+    for (const point of median.slice(1)) await page.mouse.move(...at(point), { steps: 4 });
+    await page.mouse.up();
+  }
+}
+
+test('writes the new word by hand, on the page and in the quiz', async ({ page }) => {
+  test.slow();
+  await muteVoices(page);
+  await page.goto('/zh/lessons/tones');
+  while (!(await page.getByRole('heading', { name: 'Write the new word' }).isVisible())) await page.getByRole('button', { name: /^(Next (word|radical)|Write)$/ }).click();
+  const boxes = page.locator('.sheet .char-canvas');
+  await expect(boxes).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  // Traced, then finished from the first stroke, then written alone.
+  for (const [i, drawn] of [0, 1, 0].entries()) {
+    await expect(boxes.nth(i)).toHaveClass(/is-interactive/);
+    await writeCharacter(page, '好', drawn);
+  }
+  await expect(page.locator('.sheet__done')).toBeVisible();
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await expect(boxes.nth(0)).toHaveClass(/is-interactive/);
+
+  await page.getByRole('button', { name: 'Grammar' }).click();
+  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  for (let i = 0; i < 20 && (await heading.innerText()) !== 'Write this word'; i++) await answerByKeys(page);
+  await expect(page.getByText('hǎo · “good')).toBeVisible();
+  await writeCharacter(page, '好');
+  await expect(page.locator('.feedback')).toContainText('Correct');
+  await page.getByRole('button', { name: 'Continue' }).click();
 });
 
 test('remembers finished parts and leaves the others open', async ({ page }) => {
