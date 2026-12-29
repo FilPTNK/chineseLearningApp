@@ -23,7 +23,7 @@ const STUDY_LABEL: Record<string, string> = { dialogue: 'Dialogue', words: 'New 
  * Finishing the quiz adds the lesson's words and its grammar pattern to the review deck.
  */
 export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: CourseLesson }) {
-  const { completeLessonWord } = useProgress();
+  const { completeLessonWord, logStudy } = useProgress();
   const voice = useVoice(course.language);
   const { lang, language, path, wordByWord } = course;
   // Study steps before the quiz. With `wordByWord` the dialogue comes after it.
@@ -59,6 +59,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
   const finish = (r: QuizResult) => {
     for (const word of lesson.words) completeLessonWord(lesson.id, course.wordId(word.text));
     completeLessonWord(lesson.id, lesson.id);
+    if (language === 'zh') logStudy({ kind: 'lesson', words: saved ? 0 : lesson.words.length, score: (r.correct / r.total) * 100, slug: lesson.slug });
     setResult(r);
     // The dialogue is the reward for the first round; repeating the quiz goes straight to the end.
     setStep(wordByWord && !saved ? 'dialogue' : 'done');

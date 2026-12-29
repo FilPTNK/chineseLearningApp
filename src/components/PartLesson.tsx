@@ -67,7 +67,8 @@ interface Outcome extends QuizResult {
 }
 
 function PartRun({ course, lesson, parts, part, review }: Props & { parts: LessonPart[]; part: LessonPart; review: boolean }) {
-  const { state, finishPart } = useProgress();
+  const { state, finishPart, logStudy } = useProgress();
+  const [params] = useSearchParams();
   const voice = useVoice(course.language);
   const { lang, language, path } = course;
   const cards = useMemo(() => (part.kind === 'words' ? cardsOf(lesson, part.from, part.to) : []), [lesson, part]);
@@ -115,8 +116,8 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, round]);
 
-  // Back to this lesson's tower on the map.
-  const map = `${path}?level=${unitOfLesson(course, lesson).level.replace('HSK ', '')}#${lesson.id}`;
+  // Back to this lesson's tower on the map, or to the study plan it was opened from.
+  const map = params.has('plan') ? '/zh/plan' : `${path}?level=${unitOfLesson(course, lesson).level.replace('HSK ', '')}#${lesson.id}`;
   const partLabel = review ? 'Review' : `Part ${part.number} of ${parts.length}`;
   const label = `${lesson.title} · ${partLabel}`;
 
@@ -136,6 +137,8 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
       lights: !before.has(part.number),
     });
     finishPart(result);
+    const right = answers.current.filter((a) => a.correct).length;
+    logStudy({ kind: 'lesson', words: newWordIds.length, score: (right / answers.current.length) * 100, slug: lesson.slug, part: part.number });
     setStep('done');
   };
 

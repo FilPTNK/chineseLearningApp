@@ -24,6 +24,8 @@ import { useSync } from './sync/SyncProvider';
 const LessonsPage = lazy(() => import('./pages/Lessons'));
 const ChineseLessonPage = lazy(() => import('./pages/ChineseLesson'));
 const LessonReviewPage = lazy(() => import('./pages/LessonReview'));
+const StudyPlanPage = lazy(() => import('./pages/StudyPlan'));
+const StudyPlanSettingsPage = lazy(() => import('./pages/StudyPlanSettings'));
 const LessonPage = lazy(() => import('./pages/Lesson').then((module) => ({ default: module.LessonPage })));
 const RadicalsPage = lazy(() => import('./pages/Radicals').then((module) => ({ default: module.RadicalsPage })));
 const KoreanLessonsPage = lazy(() => import('./pages/korean/KoreanLessons'));
@@ -40,6 +42,8 @@ interface Destination {
   end?: boolean;
   /** Shows the number of these cards that are due for review. */
   due?: 'writing' | 'course' | 'ko';
+  /** Left out of the bottom bar on phones, which holds five. Home links to it there. */
+  wide?: boolean;
   /** Other pages that belong to this destination, so it stays highlighted there. */
   also?: string[];
 }
@@ -47,6 +51,7 @@ interface Destination {
 const NAV: Record<Language, Destination[]> = {
   zh: [
     { path: '/zh', label: 'Home', icon: 'home', end: true },
+    { path: '/zh/plan', label: 'Plan', icon: 'calendar', wide: true },
     { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review'] },
     { path: '/zh/vocabulary', label: 'Vocabulary', icon: 'list', due: 'writing', also: ['/zh/practice'] },
     { path: '/zh/flashcards', label: 'Flashcards', icon: 'cards' },
@@ -160,7 +165,7 @@ export function App() {
         </Link>
         {showNav && (
           <nav className="nav" aria-label="Learning">
-            {NAV[language].map(({ path, label, icon, end, due: deck, also }) => {
+            {NAV[language].map(({ path, label, icon, end, due: deck, also, wide }) => {
               const due = deck ? dueCounts[deck] : 0;
               const content = (
                 <>
@@ -175,7 +180,7 @@ export function App() {
                   {content}
                 </Link>
               ) : (
-                <NavLink key={path} to={path} end={end}>
+                <NavLink key={path} to={path} end={end} className={({ isActive }) => [isActive && 'active', wide && 'is-wide'].filter(Boolean).join(' ')}>
                   {content}
                 </NavLink>
               );
@@ -210,6 +215,8 @@ export function App() {
             <Route path="/zh" element={<HomePage />} />
             <Route path="/zh/lessons" element={<Lazy label="lessons"><LessonsPage /></Lazy>} />
             <Route path="/zh/lessons/:slug" element={<Lazy label="lesson"><ChineseLessonPage /></Lazy>} />
+            <Route path="/zh/plan" element={<Lazy label="your plan"><StudyPlanPage /></Lazy>} />
+            <Route path="/zh/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage /></Lazy>} />
             <Route path="/zh/review" element={<Lazy label="review"><LessonReviewPage /></Lazy>} />
             <Route path="/zh/vocabulary/:lessonId" element={<Lazy label="lesson"><LessonPage /></Lazy>} />
             <Route path="/zh/vocabulary" element={<VocabularyPage />} />

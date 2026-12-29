@@ -8,6 +8,7 @@ import { buildQueue, isPass, type Card } from '../lib/srs';
 import type { LessonProgress } from '../lib/storage';
 import { LESSONS, levelOf } from '../lib/vocab';
 import { useProgress } from '../state/ProgressContext';
+import { endOfDay } from '../lib/studyPlan';
 import { useWords } from '../state/useWords';
 import '../styles/listening.css';
 
@@ -26,12 +27,13 @@ function startedLessonWordIds(lessons: Record<string, LessonProgress>): string[]
   return LESSONS.filter((l) => lessons[l.id]?.completedWordIds.some((id) => l.wordIds.includes(id))).flatMap((l) => l.wordIds);
 }
 
-function makeQueue(srs: Record<string, Card>, lessons: Record<string, LessonProgress>, includeNotDue = false) {
+function makeQueue(srs: Record<string, Card>, lessons: Record<string, LessonProgress>, includeNotDue = false, plan = false) {
   // Skip cards for words no longer in the vocabulary.
   const known = Object.fromEntries(Object.entries(srs).filter(([id]) => levelOf(id) !== undefined));
-  return buildQueue(known, Date.now(), {
+  // The study plan asks for what is due today, and nothing new.
+  return buildQueue(known, plan ? endOfDay(Date.now()) : Date.now(), {
     size: SESSION_SIZE,
-    newWordIds: startedLessonWordIds(lessons),
+    newWordIds: plan ? [] : startedLessonWordIds(lessons),
     includeNotDue,
   });
 }
@@ -47,15 +49,15 @@ export function PracticePage() {
       </nav>
       {listening ? (
         <Suspense fallback={<p className="page muted" role="status">Loading recordings…</p>}><ListeningPractice /></Suspense>
-      ) : <WritingPractice />}
+      ) : <WritingPractice plan={params.has('plan')} />}
     </>
   );
 }
 
-function WritingPractice() {
-  const { state, recordReview } = useProgress();
+function WritingPractice({ plan }: { plan: boolean }) {
+  const { state, recordReview, logStudy } = useProgress();
   const { settings } = state;
-  const [queue, setQueue] = useState<string[]>(() => makeQueue(state.srs, state.lessons));
+  const [queue, setQueue] = useState<string[]>(() => makeQueue(state.srs, state.lessons, false, plan));
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [tally, setTally] = useState({ passed: 0, failed: 0 });
@@ -68,8 +70,8 @@ function WritingPractice() {
 
   // Cloud sync can bring in due words after the page opened; pick them up while idle.
   useEffect(() => {
-    if (queue.length === 0) setQueue(makeQueue(state.srs, state.lessons));
-  }, [state.srs, state.lessons, queue.length]);
+    if (queue.length === 0) setQueue(makeQueue(state.srs, state.lessons, false, plan));
+  }, [state.srs, state.lessons, queue.length, plan]);
 
   const finish = (mistakes: number, passed: boolean, gaveUp: boolean) => {
     if (!word || result) return;
@@ -84,13 +86,15 @@ function WritingPractice() {
   };
 
   const next = () => {
+    const total = tally.passed + tally.failed;
+    if (index + 1 >= queue.length) logStudy({ kind: 'writing', words: total, score: (tally.passed / total) * 100 });
     setResult(null);
     setIndex((i) => i + 1);
   };
 
   const restart = (includeNotDue: boolean) => {
     requeued.current.clear();
-    setQueue(makeQueue(state.srs, state.lessons, includeNotDue));
+    setQueue(makeQueue(state.srs, state.lessons, includeNotDue, plan));
     setIndex(0);
     setResult(null);
     setTally({ passed: 0, failed: 0 });
@@ -137,8 +141,8 @@ function WritingPractice() {
           <button className="btn btn-primary" onClick={() => restart(false)}>
             Practice more
           </button>
-          <Link to="/zh" className="btn">
-            Home
+          <Link to={plan ? '/zh/plan' : '/zh'} className="btn">
+            {plan ? 'Study plan' : 'Home'}
           </Link>
         </div>
       </section>

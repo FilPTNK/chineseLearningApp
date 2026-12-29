@@ -23,10 +23,13 @@ interface Props {
   round: number;
   /** Starts another round; `ahead` also takes cards that are not due. */
   onStart: (ahead: boolean) => void;
+  /** A checkpoint asks words before their time, which must not make them wait longer. */
+  checkpoint?: boolean;
+  onDone?: (result: QuizResult) => void;
 }
 
 /** A review round as a quiz, with its loading, empty and finished screens. Shared by both languages. */
-export function ReviewRound({ language, questions, error, hasCards, emptyHint, exitTo, round, onStart }: Props) {
+export function ReviewRound({ language, questions, error, hasCards, emptyHint, exitTo, round, onStart, checkpoint = false, onDone }: Props) {
   const { recordReview } = useProgress();
   const [result, setResult] = useState<QuizResult | null>(null);
   const start = () => {
@@ -40,7 +43,7 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
         <p className="done-mark" aria-hidden="true">
           <Icon name="check" />
         </p>
-        <h1>Review complete</h1>
+        <h1>{checkpoint ? 'Checkpoint complete' : 'Review complete'}</h1>
         <p className="muted">
           {result.correct} of {result.total} right on the first try. Missed ones come back sooner.
         </p>
@@ -48,9 +51,11 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
           <Link to={exitTo} className="btn btn-primary btn-large">
             Done
           </Link>
-          <button className="btn" onClick={start}>
-            Keep practicing
-          </button>
+          {!checkpoint && (
+            <button className="btn" onClick={start}>
+              Keep practicing
+            </button>
+          )}
         </div>
       </section>
     );
@@ -91,11 +96,14 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
     <QuizRunner
       key={round}
       questions={questions}
-      label="Review"
+      label={checkpoint ? 'Checkpoint' : 'Review'}
       language={language}
       exitTo={exitTo}
-      onAnswer={(question, correct) => recordReview(question.item.id, correct)}
-      onFinish={setResult}
+      onAnswer={(question, correct) => recordReview(question.item.id, correct, checkpoint)}
+      onFinish={(r) => {
+        setResult(r);
+        onDone?.(r);
+      }}
     />
   );
 }

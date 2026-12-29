@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChartCard, ColumnChart, DonutChart, Heatmap, ProgressBars, useContainerWidth } from '../components/Charts';
 import { GoalCard, greeting, Tiles } from '../components/HomeParts';
 import { Icon } from '../components/Icon';
+import { doneOn, minutesLabel, PlanTasks, totalMinutes } from '../components/PlanTasks';
 import { CHINESE_OUTLINE } from '../lib/chineseCourse';
 import { lessonLabel, unitOfLesson } from '../lib/course';
 import { bestStreak, heatmapWeeks, lastDays, levelProgress, STAGES, stageCounts } from '../lib/dashboard';
@@ -13,6 +14,7 @@ import { LESSONS, levelName } from '../lib/vocab';
 import { learnedWords } from '../lib/vocabSource';
 import type { Lesson } from '../lib/types';
 import { useProgress } from '../state/ProgressContext';
+import { useStudyPlan } from '../state/useStudyPlan';
 import { useSync } from '../sync/SyncProvider';
 
 const STAGE_COLORS = STAGES.map((_, i) => `var(--chart-stage-${i + 1})`);
@@ -53,6 +55,8 @@ export function HomePage() {
           )}
         </div>
       </header>
+
+      <TodayPlan />
 
       <div className="grid-top">
         {nextLesson ? (
@@ -162,6 +166,41 @@ export function HomePage() {
       </div>
       {isNew ? <p className="dash-empty">Finish your first lesson to see your progress charts here.</p> : <Dashboard />}
     </section>
+  );
+}
+
+/** Today's tasks from the study plan, or an invitation to make one. */
+function TodayPlan() {
+  const view = useStudyPlan();
+  if (!view) {
+    return (
+      <article className="card plan-invite">
+        <Icon name="calendar" />
+        <div>
+          <h2>Make a study plan</h2>
+          <p className="muted small">Choose a goal date and get lessons and reviews for each day.</p>
+        </div>
+        <Link to="/zh/plan/settings" className="btn">
+          Make my plan
+        </Link>
+      </article>
+    );
+  }
+  const [today] = view.days;
+  const done = doneOn(view.log, dayKey(view.now));
+  return (
+    <article className="card plan-home">
+      <div className="section-head">
+        <h2>Today’s plan</h2>
+        <Link to="/zh/plan" className="text-link">
+          See the whole plan
+        </Link>
+      </div>
+      <p className="muted small">
+        {today?.tasks.length ? `~${minutesLabel(totalMinutes(today.tasks))} left` : today?.rest && !done.length ? 'Rest day' : 'Done for today'}
+      </p>
+      <PlanTasks done={done} tasks={today?.tasks ?? []} open />
+    </article>
   );
 }
 

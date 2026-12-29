@@ -1,6 +1,7 @@
 import type { CustomDeck } from './decks';
 import type { FlashcardFront } from './flashcards';
 import type { Card } from './srs';
+import type { StudyPlan } from './studyPlan';
 
 export interface Settings {
   /** Hanzi Writer stroke-matching leniency; higher is more forgiving. */
@@ -12,6 +13,8 @@ export interface Settings {
   dailyGoal: number;
   /** Side shown first on flashcards. */
   flashcardFront: FlashcardFront;
+  /** Missing until the learner makes one. Read it with readPlan(). */
+  studyPlan?: StudyPlan;
 }
 
 export interface LessonProgress {

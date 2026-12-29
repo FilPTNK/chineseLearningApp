@@ -1,14 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { newDeckId } from '../lib/decks';
-import { applyPart, type PartResult } from '../lib/lessonParts';
+import { applyPart, reviewInLesson, type PartResult } from '../lib/lessonParts';
 import { newCard, review } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState, type Settings } from '../lib/storage';
 import { addActivity } from '../lib/streak';
+import { LOG_ID, logLine, type LogEntry } from '../lib/studyPlan';
 
 interface ProgressApi {
   state: AppState;
-  /** Records a practice result for a word already in (or new to) the deck. */
-  recordReview: (wordId: string, passed: boolean) => void;
+  /** Records a practice result for a word already in (or new to) the deck. `gentle` leaves a word that is right before its time where it is. */
+  recordReview: (wordId: string, passed: boolean, gentle?: boolean) => void;
+  /** Notes a finished task in the study plan, if there is one. */
+  logStudy: (entry: Omit<LogEntry, 'at'>) => void;
   /** Adds a newly learned word to lesson progress, the review deck and daily activity. */
   completeLessonWord: (lessonId: string, wordId: string) => void;
   /** Saves a finished part of a lesson: its words, their cards and today's activity, in one update. */
@@ -31,13 +34,13 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
     saveState(state);
   }, [state]);
 
-  const recordReview = useCallback((wordId: string, passed: boolean) => {
+  const recordReview = useCallback((wordId: string, passed: boolean, gentle = false) => {
     setState((s) => {
       const now = Date.now();
       const card = s.srs[wordId] ?? newCard(now);
       return {
         ...s,
-        srs: { ...s.srs, [wordId]: review(card, passed, now) },
+        srs: { ...s.srs, [wordId]: gentle ? reviewInLesson(card, passed, now) : review(card, passed, now) },
         activity: addActivity(s.activity, new Date(now)),
       };
     });
@@ -55,6 +58,14 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
         lessons,
         activity: addActivity(s.activity, new Date(now)),
       };
+    });
+  }, []);
+
+  const logStudy = useCallback((entry: Omit<LogEntry, 'at'>) => {
+    setState((s) => {
+      if (!s.settings.studyPlan) return s;
+      const lines = s.lessons[LOG_ID]?.completedWordIds ?? [];
+      return { ...s, lessons: { ...s.lessons, [LOG_ID]: { completedWordIds: [...lines, logLine({ ...entry, at: Date.now() })] } } };
     });
   }, []);
 
@@ -97,8 +108,8 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
   const replaceState = useCallback((update: (current: AppState) => AppState) => setState(update), []);
 
   const api = useMemo(
-    () => ({ state, recordReview, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
-    [state, recordReview, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
+    () => ({ state, recordReview, logStudy, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
+    [state, recordReview, logStudy, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
   );
 
   return <ProgressContext.Provider value={api}>{children}</ProgressContext.Provider>;

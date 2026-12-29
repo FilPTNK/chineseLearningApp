@@ -185,7 +185,8 @@ test('shows the Chinese links and opens settings from the gear', async ({ page, 
 
   const header = page.getByRole('banner');
   const learning = header.getByRole('navigation', { name: 'Learning', exact: true });
-  await expect(learning.getByRole('link')).toHaveText(['Home', 'Lessons', 'Vocabulary', 'Flashcards', 'Radicals']);
+  // Phones have room for five; the plan is reached from Home there.
+  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Vocabulary', 'Flashcards', 'Radicals']);
   await expect(learning.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'page');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
@@ -673,4 +674,43 @@ test('builds the wall while scrolling, and shows it whole under reduced motion',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.wall.is-live')).toHaveCount(0);
   expect(await rise(20)).toBe('');
+});
+
+test('makes a study plan, reviews from it and changes it', async ({ page, isMobile }) => {
+  await muteVoices(page);
+  await page.addInitScript(() => {
+    if (localStorage.getItem('hanzi-trainer:v1:guest')) return;
+    const card = { box: 2, nextDue: Date.now() - 1000, lastReviewed: Date.now() - 86_400_000, reviews: 1, lapses: 0 };
+    const srs = Object.fromEntries(['zh:好', 'zh:你好', 'zh:再见', 'zh:lesson:tones'].map((id) => [id, card]));
+    localStorage.setItem('hanzi-trainer:v1:guest', JSON.stringify({ version: 1, syncedUserId: null, srs, lessons: {} }));
+  });
+  await page.goto('/zh');
+  await page.getByRole('link', { name: 'Make my plan' }).click();
+  const outlook = page.locator('.plan-outlook').getByRole('status');
+  await expect(outlook).toContainText('On track');
+
+  // A date that is too near asks for more time; a rest day has nothing planned.
+  const goal = await page.getByLabel('Goal date').inputValue();
+  await page.getByLabel('Goal date').fill(await page.evaluate(() => new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)));
+  await expect(outlook).toContainText('too soon');
+  await page.getByLabel('Goal date').fill(goal);
+  await expect(outlook).toContainText('On track');
+  await page.getByRole('button', { name: 'Create my plan' }).click();
+
+  await expect(page).toHaveURL(/\/zh\/plan$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const today = page.locator('.plan-day.is-today');
+  await expect(today.getByRole('link', { name: /4 cards/ })).toBeVisible();
+  await expect(today.getByRole('link', { name: /First consonants/ })).toBeVisible();
+  await today.getByRole('link', { name: /4 cards/ }).click();
+  await finishQuiz(page);
+  await page.getByRole('link', { name: 'Done' }).click();
+  await expect(today.locator('.is-done')).toContainText('4 questions');
+
+  await page.getByRole('link', { name: 'Study plan settings' }).click();
+  await page.getByRole('button', { name: 'Remove plan' }).click();
+  await page.getByRole('button', { name: 'Yes, remove the plan' }).click();
+  await expect(page.getByRole('link', { name: 'Make my plan' })).toBeVisible();
+  // Phones have five places in the bar, so the plan is reached from Home.
+  await expect(page.getByRole('navigation', { name: 'Learning', exact: true }).getByRole('link', { name: 'Plan' })).toBeVisible({ visible: !isMobile });
 });

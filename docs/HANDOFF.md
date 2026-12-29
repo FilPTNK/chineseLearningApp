@@ -2,7 +2,15 @@
 
 Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: chia bài HSK 1 thành nhiều lượt ngắn (2026-12-29, đã push lên `hgt`)
+## Mới nhất: Study plan (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** làm study plan giống Aniko (aniko.ai/sat/study-plan), kèm trang cài đặt, thêm spaced repetition. Chỉ có cho tiếng Trung.
+- **Trang:** `/zh/plan` (lịch theo tuần, việc hôm nay, số ngày còn lại) và `/zh/plan/settings` (cấp, ngày đích, phút mỗi thứ, checkpoint, làm lại kế hoạch; dự đoán ngày xong cập nhật khi chỉnh). Trang chủ có thẻ "Today's plan". Trên điện thoại vào từ trang chủ vì thanh dưới chỉ chứa 5 mục.
+- **Cách tính:** `src/lib/studyPlan.ts` chạy trước lịch ôn Leitner, mỗi ngày xếp từ đến hạn trước rồi mới tới bài mới. Không lưu lịch, chỉ lưu cài đặt và nhật ký việc đã xong, nên không cần sửa Supabase.
+- **Người dùng đã yêu cầu bỏ** phần Focus (tỉ lệ bài mới/ôn, chọn loại ôn) và mục "How words come back", đừng thêm lại. Tỉ lệ cố định: ôn tối đa 40% thời gian mỗi ngày khi còn bài mới.
+- **Chưa đo:** số phút mỗi việc là ước lượng (ôn 12 giây một thẻ, viết 24 giây một từ, mỗi phần bài 5 phút cộng 1 phút mỗi từ mới).
+
+## Chia bài HSK 1 thành nhiều lượt ngắn (2026-12-29, đã push lên `hgt`)
 
 - **Người dùng yêu cầu** vì một bài dồn quá nhiều từ. Bản 1 dồn từ vào các phần đầu và bị người dùng trả lại. **Bản 2 (hiện tại):** từ mới chia đều cho mọi phần, tối đa 3 từ mỗi phần (9 từ → 3/3/3). 40 bài HSK 1 thành 146 phần, 10–18 câu hỏi mỗi phần. HSK 2–5 và tiếng Hàn giữ nguyên; bật thêm cấp bằng `SPLIT_LEVELS` trong `src/lib/lessonParts.ts`.
 - **Thắp đèn:** mỗi phần xong thì một đèn trên tháp sáng; đủ đèn thì tháp mới vàng và sang bài sau. Đèn chỉ là ô cửa đen chuyển sang vàng; người dùng đã yêu cầu bỏ hình ngọn lửa trong cửa, đừng thêm lại. Tháp là `src/components/LessonTower.tsx`. Người dùng đã yêu cầu bỏ trang bài học ở giữa (2026-12-30): chạm tháp là vào thẳng phần kế tiếp như Duolingo, xong thì về lại đúng tháp trên bản đồ; bài đã xong thì mở phần ôn mọi từ.
