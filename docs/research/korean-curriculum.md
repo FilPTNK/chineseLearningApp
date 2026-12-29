@@ -61,7 +61,7 @@ Chỉ ghi tên mẫu ngữ pháp, không chép câu ví dụ.
 
 **Cấu trúc một bài Mirinae:** giới thiệu ngắn (About) → hội thoại 2 câu → tab Vocab, Grammar, Practice, Culture → tag. Mirinae xếp bài theo ngữ pháp, không theo chủ đề; Sejong và KIIP thì ngược lại.
 
-## 4. Giáo trình đề xuất cho Glyphwise
+## 4. Giáo trình đề xuất cho Globally
 
 Ý chính: **giữ cách chia nhỏ của Mirinae (1 mẫu ngữ pháp mỗi bài), nhưng gom bài theo chủ đề giao tiếp như Sejong/KIIP**, để mỗi unit kết thúc bằng một việc làm được ("tự giới thiệu", "gọi món").
 

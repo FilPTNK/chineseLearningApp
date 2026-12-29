@@ -2,6 +2,31 @@
 
 Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
+## Mới nhất: chia bài HSK 1 thành nhiều lượt ngắn (2026-12-29, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** vì một bài dồn quá nhiều từ. Bản 1 dồn từ vào các phần đầu và bị người dùng trả lại. **Bản 2 (hiện tại):** từ mới chia đều cho mọi phần, tối đa 3 từ mỗi phần (9 từ → 3/3/3). 40 bài HSK 1 thành 146 phần, 10–18 câu hỏi mỗi phần. HSK 2–5 và tiếng Hàn giữ nguyên; bật thêm cấp bằng `SPLIT_LEVELS` trong `src/lib/lessonParts.ts`.
+- **Thắp đèn:** mỗi phần xong thì một đèn trên tháp sáng; đủ đèn thì tháp mới vàng và sang bài sau. Đèn chỉ là ô cửa đen chuyển sang vàng; người dùng đã yêu cầu bỏ hình ngọn lửa trong cửa, đừng thêm lại. Tháp là `src/components/LessonTower.tsx`. Trang bài học vẽ lại thành tháp nhìn từ mặt trước, mỗi phần là một tầng (người dùng không thích bản danh sách thẻ trắng).
+- **Tường thành tự xây theo tay cuộn** (2026-12-29): `src/components/useWallScroll.ts` và `src/lib/wallScroll.ts`. Móng, thân, mặt gạch xây dần; tháp và cổng nhô lên; lữ khách đội nón lá đi dọc tường. Tất cả tính từ vị trí cuộn, không ghim màn hình, không thêm thư viện, không có nền. Bật giảm chuyển động thì mọi thứ đứng sẵn.
+- **Dấu tiến độ** đổi thành `part:1/4`; dấu `part:1` của bản 1 bị bỏ qua, thẻ từ đã học vẫn còn.
+- **Đặc tả:** `company/learning/thiet-ke-chia-luot-hsk1.md`, mục "Bản 2" (chỉ có trên máy này). Hai dạng câu mới: `pick` (thấy nghĩa, chọn chữ) và `match` (nối cặp).
+- **Ôn ngắt quãng:** từ cũ đến hạn trộn vào từng lượt; đúng khi chưa đến hạn thì không lên hộp.
+- **Tiến độ cũ còn nguyên**, không có migration. Bài đã xong trước đây tính là xong mọi lượt.
+- **Cần làm tiếp:** đo thời gian thật với người học; người bản ngữ xem danh sách `NEAR` trong `src/lib/clashes.ts` và cách đổi thanh trong câu `read`.
+
+## 0.0a Đổi tên thành Globally và đội agent (2026-12-25)
+
+- **Tên và logo:** Glyphwise đổi thành **Globally**. Logo là quyển sách mở trong bong bóng hội thoại (học và nói). Người dùng đã loại các hướng chữ G (giống Grammarly), chữ Hán và máy bay (giống app du lịch). Hình gốc ở `src/lib/logo.json`; `npm run icons` tạo lại icon.
+- **Đội agent** (mở rộng 2026-12-26): skill `globally` ở `.claude/skills/` là điều phối, chạy ngay trong phiên chính vì subagent không hỏi được người dùng; `CLAUDE.local.md` nhắc phiên mới nạp skill này. Các ban ở `.claude/agents/`: `learning-expert`, `product-engineer`, `reels-producer`, `marketing-planner`, `founder-assistant`. Bảng việc chung ở `company/board.md`. Skill marketing lấy từ coreyhaines31/marketingskills (MIT). Không agent nào được tự đăng bài hay tiêu tiền.
+- **Hồ sơ công ty** ở `company/`, video ở `video/`. Cả hai và `.claude/` đều bị git bỏ qua vì repo công khai, nên chỉ có trên máy này.
+- **Tài khoản thật** đầu tiên đã đăng ký, có hồ sơ trên Supabase. Chưa thử tài khoản thứ hai và xoá tài khoản trên project thật.
+
+## 0.0 Thương mại hoá, bước 1: tài khoản trên Supabase thật (2026-12-25)
+
+- **Project Supabase** bị tạm dừng do gói Free không có hoạt động; đã khôi phục và chạy `supabase/setup.sql`. Site URL và Redirect URL đang là `localhost:5173`; phải thêm domain thật khi deploy.
+- **Đã thêm:** hỏi gộp tiến độ khách vào tài khoản, hồ sơ tự tạo (tên, ngày tạo, ngôn ngữ), tải dữ liệu, xoá tài khoản, giới hạn dung lượng, trang `/privacy` và `/terms` (bản nháp, chưa có người rành luật xem).
+- **Test bảo mật** `database.test.ts` chạy đúng file SQL đó trên Postgres (PGlite) với hai tài khoản.
+- **Còn lại trước khi mở cho công chúng:** thử luồng thật với hai tài khoản, SMTP riêng, `VITE_CONTACT_EMAIL`, deploy, nâng gói để project không bị tạm dừng. Google đang tắt và nút đăng nhập Google không hiện trong app. Chưa có thanh toán.
+
 ## 0. Mới nhất (2026-12-24, phiên 8): viết tiếp HSK 3 → 7–9
 
 Người dùng đã duyệt: viết liền từ HSK 3 đến HSK 7–9, xong cấp nào thì kiểm tra, commit và push cấp đó lên remote `hgt`.
@@ -12,7 +37,7 @@ Người dùng đã duyệt: viết liền từ HSK 3 đến HSK 7–9, xong c�
 - **Dữ liệu tải theo unit:** app chỉ mang theo mục lục, mỗi unit là một file trong `public/course/` do `npm run course` tạo ra.
 - **Tiếp theo:** HSK 6, 7–9. Đề cương chính thức có thêm từ mà app còn thiếu (khoảng 93 và 686 từ), nên bổ sung vào `MISSING` khi viết từng cấp.
 - **Tên bộ và chữ thành phần ghi bằng pinyin** ("Bộ xīn", "Chữ nǐ"), theo yêu cầu người dùng; không dùng tên Hán Việt như "Bộ Tâm". Cách đọc nằm ở `src/lib/partNames.ts`. Trang Radicals vẫn giữ tên Hán Việt.
-- **Dạy bộ thủ bằng hình trong Lessons:** 59 bộ, đủ các bộ vẽ được hình của HSK 1, mỗi bộ đứng ngay trước từ đầu tiên có nó. Người dùng đã duyệt kiểu này: không mô tả hình, không biến hình, không giải thích nét; slide dạng khác chỉ dành cho bộ đổi hẳn hình (人 → 亻). Các bộ trừu tượng (一, 厶, 冖, 彡…) không có thẻ. Bộ mới của HSK 2 trở lên (足, 衣, 车, 立…) chưa làm.
+- **Dạy bộ thủ bằng hình trong Lessons:** 59 bộ, đủ các bộ vẽ được hình của HSK 1, mỗi bộ đứng ngay trước từ đầu tiên có nó. Người dùng đã duyệt kiểu này: không mô tả hình, không biến hình, không giải thích nét; slide dạng khác chỉ dành cho bộ đổi hẳn hình (人 → 亻). Theo góp ý của người dùng, 23 bộ mà nét hiện đại không giống hình (gồm mọi bộ con vật) không viết chữ đè lên hình nữa, mà đặt cạnh nhau: hình → chữ cổ → chữ hiện tại. Chữ cổ lấy từ mẫu giáp cốt văn thật trên Wikimedia (`src/lib/ancientCharacters.ts`), hình vẽ phải giống chữ cổ. Các bộ trừu tượng (一, 厶, 冖, 彡…) không có thẻ. Bộ mới của HSK 2 trở lên (足, 衣, 车, 立…) chưa làm.
 - **Chưa có người bản ngữ soát** nội dung.
 
 ## 0.0d Phiên 7 (2026-12-24): roadmap dọc và khoá HSK 2

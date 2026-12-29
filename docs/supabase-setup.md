@@ -63,111 +63,16 @@ Mọi mốc thời gian là **mili-giây tính từ 1/1/1970** (kiểu `bigint`)
 ### Cách chạy
 
 1. Ở thanh bên trái, mở **SQL Editor** và bấm **New query**.
-2. Dán **toàn bộ** đoạn SQL dưới đây vào, rồi bấm **Run** (hoặc Ctrl+Enter).
+2. Dán **toàn bộ** nội dung file [`supabase/setup.sql`](../supabase/setup.sql) vào, rồi bấm **Run** (hoặc Ctrl+Enter). Nếu Supabase cảnh báo câu lệnh có `drop`, đó là các dòng xoá rồi tạo lại policy và trigger, không xoá dữ liệu.
 3. Kết quả đúng là dòng `Success. No rows returned`.
 
-Đoạn SQL này chạy lại nhiều lần vẫn an toàn: bảng đã có sẽ được giữ nguyên, còn policy được xoá rồi tạo lại.
+File này gộp từ mọi file trong `supabase/migrations/` (tạo lại bằng `npm run setup-sql`). Chạy lại nhiều lần vẫn an toàn và không xoá dữ liệu: bảng đã có được giữ nguyên, policy và trigger được tạo lại.
 
-```sql
--- =====================================================================
--- Hanzi Trainer: lưu tiến độ của từng người dùng (đồng bộ từ trình duyệt)
--- Mốc thời gian là mili-giây kể từ epoch, giống phía client.
--- Row Level Security giới hạn mỗi dòng cho đúng chủ sở hữu.
--- =====================================================================
+Ngoài 5 bảng, file còn tạo:
 
--- 1) Cài đặt và mốc thời gian chung của mỗi người dùng
-create table if not exists public.profiles (
-  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  settings jsonb not null default '{}'::jsonb,
-  settings_updated_at bigint not null default 0,
-  reset_at bigint not null default 0
-);
-
--- 2) Lịch ôn tập của từng từ (Leitner: hộp 1 đến 5)
-create table if not exists public.cards (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  word_id text not null,
-  box smallint not null check (box between 1 and 5),
-  next_due bigint not null,
-  last_reviewed bigint,
-  reviews integer not null default 0,
-  lapses integer not null default 0,
-  primary key (user_id, word_id)
-);
-
--- 3) Các từ đã học xong trong mỗi bài
-create table if not exists public.lesson_words (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  lesson_id text not null,
-  word_id text not null,
-  primary key (user_id, lesson_id, word_id)
-);
-
--- 4) Số từ đã luyện mỗi ngày
-create table if not exists public.daily_activity (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  day date not null,
-  count integer not null default 0,
-  primary key (user_id, day)
-);
-
--- 5) Bộ flashcard tự tạo. Bộ bị xoá vẫn giữ dòng với deleted = true để
---    việc xoá đồng bộ sang thiết bị khác; bản có updated_at mới nhất thắng.
-create table if not exists public.decks (
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  deck_id text not null,
-  name text not null,
-  word_ids text[] not null default '{}',
-  created_at bigint not null,
-  updated_at bigint not null,
-  deleted boolean not null default false,
-  primary key (user_id, deck_id)
-);
-
--- Bật Row Level Security cho mọi bảng
-alter table public.profiles       enable row level security;
-alter table public.cards          enable row level security;
-alter table public.lesson_words   enable row level security;
-alter table public.daily_activity enable row level security;
-alter table public.decks          enable row level security;
-
--- Mỗi người dùng đã đăng nhập chỉ được đọc/ghi/xoá dòng của chính mình
-drop policy if exists "own profile" on public.profiles;
-create policy "own profile" on public.profiles
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "own cards" on public.cards;
-create policy "own cards" on public.cards
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "own lesson words" on public.lesson_words;
-create policy "own lesson words" on public.lesson_words
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "own daily activity" on public.daily_activity;
-create policy "own daily activity" on public.daily_activity
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "own decks" on public.decks;
-create policy "own decks" on public.decks
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
--- Cho phép người dùng đã đăng nhập truy cập bảng qua API.
--- (RLS ở trên vẫn giới hạn họ vào dòng của chính mình.)
-grant select, insert, update, delete
-  on public.profiles, public.cards, public.lesson_words, public.daily_activity, public.decks
-  to authenticated;
-```
+- **Hồ sơ tự động:** mỗi tài khoản mới có ngay một dòng trong `profiles`, gồm tên hiển thị và ngày tạo.
+- **`delete_account()`:** người dùng tự xoá tài khoản của mình; mọi dữ liệu xoá theo.
+- **Giới hạn dung lượng:** chặn một tài khoản ghi quá nhiều hoặc quá lớn.
 
 ### Kiểm tra lại
 
@@ -184,7 +89,7 @@ Kết quả phải có đủ 5 bảng `cards`, `daily_activity`, `decks`, `lesso
 
 Bạn cũng có thể mở **Table Editor**: mỗi bảng phải có nhãn **RLS enabled** và 1 policy.
 
-> Bảng `profiles` ở đây chỉ lưu **cài đặt học**. **Tên hiển thị** không nằm trong bảng này. Supabase lưu nó trong dữ liệu của tài khoản (`auth.users.raw_user_meta_data`), xem [mục 8](#8-kiểm-tra-toàn-bộ-luồng).
+> **Tên hiển thị** gốc nằm trong dữ liệu tài khoản (`auth.users.raw_user_meta_data`); cột `profiles.display_name` là bản sao do máy chủ tự cập nhật. App không ghi được vào cột này.
 
 ---
 

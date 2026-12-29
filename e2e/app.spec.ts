@@ -171,6 +171,14 @@ test('explains that sync is off when no backend is configured', async ({ page })
   await expect(page.getByRole('link', { name: 'Arphic Public License' })).toHaveAttribute('href', '/char-data/ARPHICPL.TXT');
 });
 
+test('opens the privacy policy and terms from the footer', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { name: 'Privacy policy' })).toBeVisible();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click();
+  await expect(page.getByRole('heading', { name: 'Terms of use' })).toBeVisible();
+});
+
 test('shows the Chinese links and opens settings from the gear', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/zh/lessons');
@@ -243,38 +251,196 @@ test('shows the lessons as a road, level by level', async ({ page }) => {
   await expect(page.getByText('Unit 29 · Lesson 2')).toBeVisible();
 });
 
-test('works through an HSK 1 lesson, then reviews it apart from writing', async ({ page }) => {
-  test.slow(); // about 20 questions
-  // Without a voice there are no listening questions, whichever machine runs this.
-  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
+/** Without a voice there are no listening questions, whichever machine runs this. */
+const muteVoices = (page: Page) => page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
+
+/** Picks an option for "Which word means this?" from the meaning shown. */
+type Choose = (meaning: string, options: string[]) => string | undefined;
+
+/** Answers the question on screen with the keyboard only, with the first option unless `choose` knows better. */
+async function answerByKeys(page: Page, choose?: Choose) {
+  const heading = await page.getByRole('heading', { level: 1 }).innerText();
+  if (heading.startsWith('Match')) {
+    const words = page.getByRole('group', { name: 'Words' }).getByRole('button');
+    const meanings = page.getByRole('group', { name: 'Meanings' }).getByRole('button');
+    const count = await words.count();
+    for (let w = 0; w < count; w++)
+      for (let m = 0; m < count && (await words.nth(w).getAttribute('aria-disabled')) !== 'true'; m++) {
+        if ((await meanings.nth(m).getAttribute('aria-disabled')) === 'true') continue;
+        await page.keyboard.press(String(w + 1));
+        await page.keyboard.press(String(count + m + 1));
+      }
+    await expect(page.getByRole('status')).toContainText('All matched');
+  } else if (await page.locator('.spell__slots').isVisible()) {
+    const slots = await page.locator('.spell__slot').count();
+    for (let i = 1; i <= slots; i++) await page.keyboard.press(String(i));
+  } else {
+    const options = (await page.getByRole('group', { name: 'Answers' }).getByRole('button').allInnerTexts()).map((t) => t.replace(/^\d\s*/, '').trim());
+    const picked = choose && heading === 'Which word means this?' ? choose(await page.locator('.quiz__sentence').innerText(), options) : undefined;
+    await page.keyboard.press(String(Math.max(0, options.indexOf(picked ?? '')) + 1));
+  }
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  return heading;
+}
+
+/** Answers until the quiz is over; missed questions come back once. Returns the kinds of question met. */
+async function finishQuiz(page: Page, choose?: Choose) {
+  const met = new Set<string>();
+  await expect(page.locator('.quiz')).toBeVisible();
+  for (let i = 0; i < 60 && (await page.locator('.quiz').isVisible()); i++) met.add(await answerByKeys(page, choose));
+  await expect(page.locator('.quiz')).toHaveCount(0);
+  return met;
+}
+
+/** Moves through the words, radicals and grammar page of a part. Returns how many screens there were. */
+async function study(page: Page) {
+  let screens = 1;
+  await expect(page.locator('.study')).toBeVisible();
+  while (!(await page.getByRole('button', { name: 'Start the quiz' }).isVisible())) {
+    await page.getByRole('button', { name: /^(Next (word|radical)|Grammar)$/ }).click();
+    screens++;
+  }
+  return screens;
+}
+
+/** Saved progress: some parts of a lesson done, with its first words in the review deck. */
+const withParts = (page: Page, slug: string, words: string[], parts: number[], total: number) =>
+  page.addInitScript(
+    ({ slug, words, parts, total }) => {
+      if (localStorage.getItem('hanzi-trainer:v1:guest')) return;
+      const card = { box: 2, nextDue: Date.now() + 86_400_000, lastReviewed: Date.now(), reviews: 1, lapses: 0 };
+      const ids = words.map((w) => `zh:${w}`);
+      const lessons = { [`zh:lesson:${slug}`]: { completedWordIds: [...ids, ...parts.map((n) => `part:${n}/${total}`)] } };
+      localStorage.setItem('hanzi-trainer:v1:guest', JSON.stringify({ version: 1, syncedUserId: null, srs: Object.fromEntries(ids.map((id) => [id, card])), lessons }));
+    },
+    { slug, words, parts, total },
+  );
+
+test('works through an HSK 1 lesson in parts, then reviews it apart from writing', async ({ page }) => {
+  test.slow(); // three quizzes
+  await muteVoices(page);
   await page.goto('/zh/lessons');
   await expect(page.getByRole('heading', { name: 'HSK 1', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /I am a student/ }).click();
-  await expect(page).toHaveURL(/\/zh\/lessons\/to-be$/);
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await page.getByRole('link', { name: /Four tones/ }).click();
+  await expect(page).toHaveURL(/\/zh\/lessons\/tones$/);
+  const floors = page.getByRole('list', { name: 'Parts of this lesson' }).getByRole('listitem');
+  await expect(floors).toHaveCount(3);
 
-  // Words come one at a time, never as a list, with new radicals in between.
+  // Every part teaches a new word and lights a lamp. This lesson explains its sounds in the first one.
+  const lit = page.locator('.lesson-done .tower > svg .lamp.is-lit');
+  await page.getByRole('link', { name: 'Start part 1' }).click();
   await expect(page.getByText('New radical', { exact: true })).toBeVisible();
-  while (!(await page.getByText('Word 11 of 11').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('row', { name: /Nationality/ })).toContainText('你是哪国人？');
+  while (!(await page.getByText('Word 1 of 1').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await page.getByRole('button', { name: 'Grammar' }).click();
+  await expect(page.getByRole('heading', { name: 'Examples' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  await finishQuiz(page);
+  await expect(page.getByRole('heading', { name: 'Part 1 of 3 done' })).toBeVisible();
+  await expect(lit).toHaveCount(1);
+  await expect(page.locator('.lesson-done .tower.is-gold')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Start part 2' }).click();
+  await study(page);
+  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  await finishQuiz(page);
+  await expect(lit).toHaveCount(2);
+
+  // Part 3 ends with the dialogue. With every lamp lit, the tower turns gold and the next lesson is up.
+  await page.getByRole('link', { name: 'Start part 3' }).click();
+  await study(page);
+  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  await finishQuiz(page);
+  await expect(page.getByRole('heading', { name: 'Dialogue' })).toBeVisible();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+  await expect(lit).toHaveCount(3);
+  await expect(page.locator('.lesson-done .tower.is-gold')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Next: First consonants' })).toBeVisible();
+  await page.getByRole('link', { name: 'All lessons' }).click();
+  await expect(page.locator('.wall__stop.is-next')).toContainText('First consonants');
+  await expect(page.locator('.wall__stop .tower.is-gold')).toHaveCount(1);
+
+  // The words and the pattern belong to Lessons; the writing deck stays empty.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hanzi-trainer:v1:guest')!));
+  expect(Object.keys(saved.srs).sort()).toEqual(['zh:lesson:tones', 'zh:你好', 'zh:再见', 'zh:好'].sort());
+  await page.goto('/zh');
+  await expect(page.getByRole('link', { name: /0\s*Due for review/ })).toBeVisible();
+  await page.goto('/zh/review');
+  await expect(page.getByRole('group', { name: /Answers|Words/ }).or(page.getByRole('button', { name: 'Practice ahead' }))).toBeVisible();
+  await page.goto('/zh/practice');
+  await expect(page.getByRole('heading', { name: 'Nothing to review right now' })).toBeVisible();
+});
+
+test('asks a question early, and brings a missed word back in the next part', async ({ page }) => {
+  test.slow(); // two quizzes
+  await muteVoices(page);
+  await page.goto('/zh/lessons/name');
+  await page.getByRole('link', { name: 'Start part 1' }).click();
+  // Four screens of teaching at most before the first question; it used to be fifteen.
+  expect(await study(page)).toBeLessThanOrEqual(4);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
 
-  // Answer with whatever comes first; missed questions come back once.
-  const dialogue = page.getByRole('heading', { name: 'Dialogue' });
-  for (let i = 0; i < 40 && !(await dialogue.isVisible()); i++) {
-    const words = page.getByRole('group', { name: 'Words' });
-    if (await words.isVisible()) {
-      const count = await words.getByRole('button').count();
-      for (let t = 0; t < count; t++) await words.getByRole('button').nth(t).click();
-    } else {
-      await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
-    }
-    await page.getByRole('button', { name: 'Continue' }).click();
+  // Get 我 wrong, and every other word right.
+  const unit = await (await page.request.get('/course/u2.json')).json();
+  const meaning: Record<string, string> = Object.fromEntries(unit.unit.lessons[0].words.map((w: { text: string; en: string }) => [w.en, w.text]));
+  const met = await finishQuiz(page, (shown, options) => (meaning[shown] === '我' ? options.find((o) => o !== '我') : meaning[shown]));
+  expect(met).toContain('Which word means this?');
+  expect(met).toContain('Match the words with their meanings');
+  await expect(page.locator('.missed')).toContainText('我');
+
+  await page.getByRole('link', { name: 'Start part 2' }).click();
+  await page.getByRole('button', { name: 'Skip to the quiz' }).click();
+  let asked = false;
+  await expect(page.locator('.quiz')).toBeVisible();
+  for (let i = 0; i < 60 && !asked && (await page.locator('.quiz').isVisible()); i++) {
+    asked = (await page.locator('.quiz__glyph').allInnerTexts()).includes('我');
+    if (!asked) await answerByKeys(page);
   }
-  // The dialogue closes the lesson. New words are marked, and pinyin and meaning can be hidden.
-  await expect(dialogue).toBeVisible();
-  await expect(page.locator('mark.new-word', { hasText: '中国' }).first()).toBeVisible();
+  expect(asked).toBe(true);
+});
+
+test('remembers finished parts and leaves the others open', async ({ page }) => {
+  await withParts(page, 'name', ['我', '你', '叫'], [1], 4);
+  await page.goto('/zh/lessons');
+  // The lesson left halfway is up next, and says how far it is.
+  await expect(page.locator('.wall__stop.is-next')).toContainText('What is your name?');
+  await expect(page.locator('.wall__stop.is-next')).toContainText('1 of 4 parts done');
+  // One lamp is lit; the tower stays plain stone until all of them are.
+  await expect(page.locator('.wall__stop.is-next .lamp.is-lit')).toHaveCount(1);
+  await expect(page.locator('.wall__stop.is-next .tower.is-gold')).toHaveCount(0);
+  await page.locator('.wall__stop.is-next').getByRole('link').click();
+
+  const parts = page.getByRole('list', { name: 'Parts of this lesson' }).getByRole('listitem');
+  await expect(parts).toHaveCount(4);
+  // A finished part shows its words again. The words of the others are counted, not listed.
+  await expect(parts.nth(0)).toContainText('Part 1, done');
+  await expect(parts.nth(0)).toContainText('叫 jiào');
+  await expect(parts.nth(1)).toContainText('3 new words');
+  await expect(parts.nth(2)).toContainText('grammar');
+  await expect(parts.nth(3)).toContainText('3 new words · dialogue');
+  await expect(page.getByText('认识')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start part 2' })).toBeVisible();
+
+  // Nothing is locked.
+  await parts.nth(3).getByRole('link').click();
+  await expect(page.getByText('Word 1 of 3')).toBeVisible();
+  await page.getByRole('link', { name: 'Leave' }).click();
+  await expect(page.getByRole('link', { name: 'Start part 2' })).toBeVisible();
+});
+
+test('ends the last part with the dialogue, new words of the whole lesson in red', async ({ page }) => {
+  test.slow();
+  await muteVoices(page);
+  await withParts(page, 'to-be', ['是', '吗', '他', '她', '人', '国', '哪', '中国', '学生'], [1, 2, 3], 4);
+  await page.goto('/zh/lessons/to-be');
+  await page.getByRole('link', { name: 'Start part 4' }).click();
+  await page.getByRole('button', { name: 'Skip to the quiz' }).click();
+  await expect(page.getByRole('heading', { name: 'Dialogue' })).toHaveCount(0);
+  await finishQuiz(page);
+  await expect(page.getByRole('heading', { name: 'Dialogue' })).toBeVisible();
+  for (const word of ['是', '哪', '中国', '学生', '老师']) await expect(page.locator('mark.new-word', { hasText: word }).first()).toBeVisible();
+  // Pinyin and meaning can be hidden.
   const pinyin = page.getByText('Nǐ shì nǎ guó rén?');
   await expect(pinyin).toBeVisible();
   await page.getByRole('button', { name: 'Hide pinyin' }).click();
@@ -283,28 +449,47 @@ test('works through an HSK 1 lesson, then reviews it apart from writing', async 
   await expect(page.getByText('What country are you from?')).toBeHidden();
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+  await page.goto('/zh/lessons');
+  await expect(page.getByRole('link', { name: /I am a student.*Done/ })).toBeVisible();
+});
 
-  // 11 words and the pattern are due under Lessons; the writing deck stays empty.
-  await page.goto('/zh');
-  await expect(page.getByRole('link', { name: /Review your lessons/ })).toContainText('12');
-  await expect(page.getByRole('link', { name: /0\s*Due for review/ })).toBeVisible();
-  await page.goto('/zh/review');
-  await expect(page.getByRole('group', { name: /Answers|Words/ })).toBeVisible();
-  await page.goto('/zh/practice');
-  await expect(page.getByRole('heading', { name: 'Nothing to review right now' })).toBeVisible();
+test('keeps a lesson part within a phone screen, with room to tap', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await muteVoices(page);
+  await withParts(page, 'friends', ['我们'], [1], 5);
+  const fits = async (what: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), what).toBeLessThanOrEqual(375);
+    const small = await page.locator('main a.btn, main button, .floor__room').evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+    expect(small, what).toEqual([]);
+  };
+  await page.goto('/zh/lessons/friends');
+  // All five parts are on one screen.
+  await expect(page.getByRole('listitem').last()).toBeInViewport({ ratio: 1 });
+  await fits('lesson page');
+  await page.getByRole('link', { name: 'Start part 2' }).click();
+  await page.getByRole('button', { name: 'Skip to the quiz' }).click();
+  await expect(page.locator('.quiz')).toBeVisible();
+  for (let i = 0; i < 60 && (await page.locator('.quiz').isVisible()); i++) {
+    await fits(await page.getByRole('heading', { level: 1 }).innerText());
+    await answerByKeys(page);
+  }
+  await expect(page.getByRole('heading', { name: 'Part 2 of 5 done' })).toBeVisible();
+  await fits('done');
 });
 
 test('teaches a radical with a picture before the first word that has it', async ({ page }) => {
   await page.goto('/zh/lessons/tones');
-  await expect(page.getByText('3 new words and 4 new radicals')).toBeVisible();
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await expect(page.getByRole('heading', { name: '1 new word' })).toBeVisible();
+  await expect(page.getByText('2 radicals · grammar')).toBeVisible();
+  await page.getByRole('link', { name: 'Start part 1' }).click();
   // 好 is 女 and 子, so both come first.
   await expect(page.getByText('Bộ nǚ (女) · phụ nữ')).toBeVisible();
   await page.getByRole('button', { name: 'Next radical' }).click();
   await expect(page.getByText('Bộ zǐ (子) · đứa trẻ')).toBeVisible();
   await page.getByRole('button', { name: 'Next word' }).click();
-  await expect(page.getByText('Word 1 of 3')).toBeVisible();
-  while (!(await page.getByText('New radical', { exact: true }).isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await expect(page.getByText('Word 1 of 1')).toBeVisible();
+  await page.goto('/zh/lessons/tones?part=2');
 
   await expect(page.getByText('Bộ rén (人) · người')).toBeVisible();
   // 人 is written on top of the picture, then becomes the left side of 你.
@@ -318,13 +503,28 @@ test('teaches a radical with a picture before the first word that has it', async
   await expect(page.locator('.radical__examples li')).toHaveCount(3);
   await expect(next).toBeDisabled();
   await page.getByRole('button', { name: 'Next word' }).click();
-  await expect(page.getByText(/^Word \d of 3$/)).toBeVisible();
+  await expect(page.getByText('Word 1 of 1')).toBeVisible();
+});
+
+test('shows a radical growing from picture to old to modern character', async ({ page }) => {
+  await page.goto('/zh/lessons/measure-words?part=2');
+  await expect(page.getByText('Word 1 of 3')).toBeVisible();
+  while (!(await page.getByText('New radical', { exact: true }).isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await expect(page.getByText('Bộ quǎn (犬)')).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next scene' });
+  await next.click();
+  await expect(page.locator('.radical__path').getByRole('img')).toHaveCount(2);
+  await next.click();
+  await expect(page.locator('.radical__path').getByRole('img')).toHaveCount(3);
+  await expect(page.getByRole('img', { name: 'Chữ cổ của 犬' })).toBeVisible();
+  // Nothing is written over the picture.
+  await expect(page.locator('.pic.is-faded')).toHaveCount(0);
 });
 
 test('takes a character apart like a short video', async ({ page }) => {
   await page.goto('/zh/lessons/to-be');
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
-  while (!(await page.getByText('Word 3 of 11').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await page.getByRole('link', { name: 'Start part 1' }).click();
+  while (!(await page.getByText('Word 3 of 3').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
 
   // 他 plays by itself: writing with its meaning, then each part in red.
   await expect(page.locator('.player__meaning')).toHaveText('anh ấy, ông ấy');
@@ -342,9 +542,9 @@ test('takes a character apart like a short video', async ({ page }) => {
 
 test('keeps the Chinese pages within a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ['/zh', '/zh/lessons', '/zh/lessons/numbers', '/zh/review', '/zh/vocabulary', '/zh/vocabulary?hsk=7']) {
+  for (const path of ['/zh', '/zh/lessons', '/zh/lessons/numbers', '/zh/lessons/numbers?part=4', '/zh/review', '/zh/vocabulary', '/zh/vocabulary?hsk=7']) {
     await page.goto(path);
-    await expect(page.locator('h1').first()).toBeVisible();
+    await expect(page.locator('h1, .study').first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
   }
 });
@@ -405,4 +605,21 @@ test('builds a custom deck from picked words and studies it', async ({ page }) =
   await page.getByRole('button', { name: 'Remove 米饭' }).click();
   await page.getByRole('button', { name: 'Save deck' }).click();
   await expect(page.getByText('(1 word)')).toBeVisible();
+});
+
+test('builds the wall while scrolling, and shows it whole under reduced motion', async ({ page }) => {
+  const rise = (n: number) => page.locator('.wall__stop').nth(n).evaluate((el) => getComputedStyle(el).getPropertyValue('--rise'));
+  await page.goto('/zh/lessons?level=1');
+  await expect(page.locator('.wall.is-live')).toBeVisible();
+  expect(Number(await rise(20))).toBe(0);
+  await page.locator('.wall__stop').nth(20).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect.poll(async () => Number(await rise(20))).toBe(1);
+  // The last tower stands once the page can't scroll any further.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(async () => Number(await rise(39))).toBe(1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.wall.is-live')).toHaveCount(0);
+  expect(await rise(20)).toBe('');
+  await expect(page.locator('.traveller')).toBeHidden();
 });

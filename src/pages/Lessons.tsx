@@ -35,7 +35,7 @@ export default function LessonsPage() {
           to <Link to="/zh/vocabulary">Vocabulary</Link>.
         </>
       ),
-      units: courseRoad(CHINESE_OUTLINE, name, state.srs),
+      units: courseRoad(CHINESE_OUTLINE, name, state),
     };
   });
   return (

@@ -4,12 +4,12 @@ import { StrictMode } from 'react';
 import { createInitialState, type AppState } from '../lib/storage';
 import { useProgress } from '../state/ProgressContext';
 import { getSupabase } from '../sync/client';
-import { fetchRemote, pushChanges } from '../sync/remote';
+import { deleteRemoteAccount, fetchRemote, pushChanges } from '../sync/remote';
 import { SyncProvider, useSync } from '../sync/SyncProvider';
 
 vi.mock('../lib/monitoring', () => ({ reportError: vi.fn() }));
 vi.mock('../sync/client', () => ({ getSupabase: vi.fn(), isCloudEnabled: true }));
-vi.mock('../sync/remote', () => ({ fetchRemote: vi.fn(), pushChanges: vi.fn() }));
+vi.mock('../sync/remote', () => ({ fetchRemote: vi.fn(), pushChanges: vi.fn(), saveLanguage: vi.fn(async () => {}), deleteRemoteAccount: vi.fn(async () => {}) }));
 
 const listeners = new Set<(event: AuthChangeEvent, session: Session | null) => void>();
 const sessionFor = (id: string) => ({ user: { id, email: id + '@example.test', user_metadata: {} } }) as Session;
@@ -39,6 +39,8 @@ function ProgressView() {
       <p data-testid="words">{Object.keys(progress.state.srs).join(', ')}</p>
       <button onClick={() => progress.completeLessonWord('lesson', sync.email ?? 'guest')}>Learn a word</button>
       <button onClick={() => void sync.signOut()}>Log out</button>
+      {sync.guest && <button onClick={sync.addGuestProgress}>Add {sync.guest.words}</button>}
+      <button onClick={() => void sync.deleteAccount()}>Delete</button>
     </>
   );
 }
@@ -106,4 +108,35 @@ it('discards a cloud response from a previously active account', async () => {
   expect(screen.getByText('second@example.test')).toBeVisible();
   expect(screen.getByTestId('words')).toBeEmptyDOMElement();
   expect(vi.mocked(pushChanges).mock.calls.every(([, id]) => id === 'second')).toBe(true);
+});
+
+it('adds guest progress to the account only when asked, and uploads it', async () => {
+  await start();
+  fireEvent.click(screen.getByText('Learn a word'));
+  act(() => emitAuth('SIGNED_IN', sessionFor('first')));
+  const add = await screen.findByText('Add 1');
+  expect(screen.getByTestId('words')).toBeEmptyDOMElement();
+
+  fireEvent.click(add);
+  expect(screen.getByTestId('words')).toHaveTextContent(/^guest$/);
+  expect(screen.queryByText('Add 1')).toBeNull();
+  await waitFor(
+    () => expect(pushChanges).toHaveBeenCalledWith(client, 'first', expect.anything(), expect.objectContaining({ srs: { guest: expect.anything() } })),
+    { timeout: 3000 },
+  );
+  fireEvent.click(screen.getByText('Log out'));
+  expect(await screen.findByText('Guest')).toBeVisible();
+  expect(screen.getByTestId('words')).toBeEmptyDOMElement();
+});
+
+it('deletes the account and its copy on this device', async () => {
+  await start();
+  act(() => emitAuth('SIGNED_IN', sessionFor('first')));
+  await waitFor(() => expect(screen.getByTestId('sync-status')).toHaveTextContent('synced'));
+  fireEvent.click(screen.getByText('Learn a word'));
+  expect(localStorage.getItem('hanzi-trainer:v1:account:first')).not.toBeNull();
+  fireEvent.click(screen.getByText('Delete'));
+  expect(await screen.findByText('Guest')).toBeVisible();
+  expect(deleteRemoteAccount).toHaveBeenCalledWith(client);
+  await waitFor(() => expect(localStorage.getItem('hanzi-trainer:v1:account:first')).toBeNull());
 });

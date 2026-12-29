@@ -31,7 +31,7 @@ export function KoreanHomePage() {
   const lesson = unit ? undefined : nextLesson(KOREAN_COURSE, state.srs);
   // Home shows only the unit being studied; the whole road is on the Lessons page.
   const currentSlug = unitOfLesson(KOREAN_COURSE, lesson ?? COURSE_LESSONS[COURSE_LESSONS.length - 1]).slug;
-  const currentRoad = courseRoad(KOREAN_COURSE, 'Part 1', state.srs).filter((u) => u.id === currentSlug);
+  const currentRoad = courseRoad(KOREAN_COURSE, 'Part 1', state).filter((u) => u.id === currentSlug);
   const isNew = cards.length === 0;
 
   return (

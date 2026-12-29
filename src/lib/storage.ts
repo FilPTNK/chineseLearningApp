@@ -99,6 +99,15 @@ export function loadState(store: KeyValueStore = defaultStore(), userId: string 
   }
 }
 
+/** Removes an account's copy from this device, after the account itself is deleted. */
+export function forgetAccount(userId: string): void {
+  try {
+    localStorage.removeItem(progressKey(userId));
+  } catch {
+    memory.delete(progressKey(userId));
+  }
+}
+
 export function saveState(state: AppState, store: KeyValueStore = defaultStore()): boolean {
   try {
     store.setItem(progressKey(state.syncedUserId), JSON.stringify(state));

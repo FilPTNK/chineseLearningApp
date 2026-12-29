@@ -1,38 +1,35 @@
-// Generates the app icons from the stroke data of 字, so they don't depend on
-// installed fonts. Run once (output is committed): npm run icons
+// Generates the app icons from the logo shapes in src/lib/logo.json.
+// Run once (output is committed): npm run icons
 // Renders PNGs with Playwright using the locally installed Chrome.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(import.meta.url);
-const { strokes } = JSON.parse(readFileSync(require.resolve('hanzi-writer-data/字.json'), 'utf8'));
+const { bubble, left, right } = JSON.parse(readFileSync(join(root, 'src/lib/logo.json'), 'utf8'));
 
 const RED = '#c2410c';
+const PAGE = '#ffc48a';
 
-/** Character data spans x 0–1024 and y -124–900 with y pointing up. */
 function iconSvg(size, { padding, radius }) {
-  const scale = (size - 2 * padding) / 1024;
-  const transform = `translate(${padding} ${size - padding - 124 * scale}) scale(${scale} ${-scale})`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
 <rect width="${size}" height="${size}" rx="${radius}" fill="${RED}"/>
-<g transform="${transform}" fill="#fff">${strokes.map((d) => `<path d="${d}"/>`).join('')}</g>
+<g transform="translate(${padding} ${padding}) scale(${(size - 2 * padding) / 100})" stroke-width="4" stroke-linejoin="round">
+<path d="${bubble}" fill="#fff" stroke="#fff"/><path d="${left}" fill="${PAGE}" stroke="${PAGE}"/><path d="${right}" fill="${RED}" stroke="${RED}"/></g>
 </svg>
 `;
 }
 
 const icons = [
-  { file: 'icon-192.png', size: 192, padding: 28, radius: 40 },
-  { file: 'icon-512.png', size: 512, padding: 72, radius: 108 },
+  { file: 'icon-192.png', size: 192, padding: 13, radius: 40 },
+  { file: 'icon-512.png', size: 512, padding: 36, radius: 108 },
   // Maskable icons are cropped to a circle by some launchers: full bleed, wide safe zone.
-  { file: 'icon-maskable-512.png', size: 512, padding: 120, radius: 0 },
-  { file: 'apple-touch-icon.png', size: 180, padding: 26, radius: 0 },
+  { file: 'icon-maskable-512.png', size: 512, padding: 80, radius: 0 },
+  { file: 'apple-touch-icon.png', size: 180, padding: 16, radius: 0 },
 ];
 
-writeFileSync(join(root, 'public/icon.svg'), iconSvg(64, { padding: 6, radius: 14 }));
+writeFileSync(join(root, 'public/icon.svg'), iconSvg(64, { padding: 3, radius: 14 }));
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage();

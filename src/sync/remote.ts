@@ -130,6 +130,16 @@ export async function fetchRemote(client: SupabaseClient, userId: string): Promi
   return state;
 }
 
+/** Remembers which language the user studies. */
+export async function saveLanguage(client: SupabaseClient, userId: string, language: string) {
+  check(await client.from('profiles').upsert({ user_id: userId, language }));
+}
+
+/** Deletes the signed-in user's account and everything stored with it. */
+export async function deleteRemoteAccount(client: SupabaseClient) {
+  check(await client.rpc('delete_account'));
+}
+
 /** Deletes all of the user's progress in the cloud and records when. Decks are kept. */
 export async function resetRemote(client: SupabaseClient, userId: string, resetAt: number) {
   for (const table of ['cards', 'lesson_words', 'daily_activity']) {

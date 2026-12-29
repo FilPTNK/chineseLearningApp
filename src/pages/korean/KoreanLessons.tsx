@@ -61,7 +61,7 @@ export default function KoreanLessonsPage() {
             tab: 'Part 1',
             heading: 'Beginner Korean · Part 1',
             intro: `${COURSE_LESSONS.length} lessons in ${COURSE_UNITS.length} units, from saying hello to making weekend plans. Every lesson is open, so start wherever you like.`,
-            units: courseRoad(KOREAN_COURSE, 'Part 1', state.srs),
+            units: courseRoad(KOREAN_COURSE, 'Part 1', state),
           },
         ]}
       />

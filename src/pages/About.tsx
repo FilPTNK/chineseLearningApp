@@ -52,6 +52,11 @@ export function AboutPage() {
           been shortened, and the split into TOPIK 1–6 is our own estimate, not an official list.
         </li>
         <li>
+          Old characters next to the radicals: traced from the{' '}
+          <a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters">Ancient Chinese characters</a> project on
+          Wikimedia Commons (public domain).
+        </li>
+        <li>
           English definitions: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, licensed{' '}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Definitions have been shortened
           and some were rewritten for use as prompts.
@@ -61,8 +66,8 @@ export function AboutPage() {
       <h2>Privacy</h2>
       <p>
         Your progress is stored in your browser. If you sign in, it is also stored in your account so it can sync
-        between devices. The account holds only your email address and learning progress. If anonymous page analytics or
-        error reporting are switched on for this site, they don’t use cookies or collect your progress.
+        between devices. The account holds only your email address, display name and learning progress. If anonymous page analytics or
+        error reporting are switched on for this site, they don’t use cookies or collect your progress. Read the full <a href={`${base}privacy`}>privacy policy</a>.
       </p>
     </section>
   );

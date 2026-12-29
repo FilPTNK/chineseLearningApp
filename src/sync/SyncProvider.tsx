@@ -1,11 +1,13 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AppState } from '../lib/storage';
+import { addGuest, clearGuest, guestProgressFor, guestSummary, keepGuestSeparate } from '../lib/guestProgress';
+import { useLastLanguage } from '../lib/language';
+import { forgetAccount, type AppState } from '../lib/storage';
 import { reportError } from '../lib/monitoring';
 import { ProgressProvider, useProgress } from '../state/ProgressContext';
 import { getSupabase, isCloudEnabled } from './client';
 import { mergeStates } from './merge';
-import { fetchRemote, pushChanges } from './remote';
+import { deleteRemoteAccount, fetchRemote, pushChanges, saveLanguage } from './remote';
 
 export type SyncStatus = 'local-only' | 'signed-out' | 'syncing' | 'synced' | 'offline' | 'error';
 
@@ -30,6 +32,14 @@ interface SyncApi {
   /** Signs out on this device and returns to guest progress. */
   signOut: () => Promise<void>;
   syncNow: () => void;
+  /** What was studied on this device while logged out and isn't in this account yet. */
+  guest: { words: number; decks: number } | null;
+  addGuestProgress: () => void;
+  keepGuestSeparate: () => void;
+  /** Everything stored for this account, as JSON. */
+  exportData: () => string;
+  /** Deletes the account and its data everywhere, then returns to guest progress. */
+  deleteAccount: () => Promise<void>;
 }
 
 const SyncContext = createContext<SyncApi | null>(null);
@@ -196,6 +206,30 @@ function AccountSync({
     return () => clearTimeout(timer);
   }, [state, status, syncProgress]);
 
+  // Ask about guest progress only once the cloud copy is in, so the two merge correctly.
+  const [guest, setGuest] = useState<AppState | null>(null);
+  const loaded = lastSyncedAt !== null;
+  useEffect(() => {
+    if (userId && loaded) setGuest(guestProgressFor(userId));
+  }, [userId, loaded]);
+
+  const addGuestProgress = useCallback(() => {
+    if (!guest) return;
+    replaceState((current) => addGuest(current, guest));
+    clearGuest();
+    setGuest(null);
+  }, [guest, replaceState]);
+
+  const declineGuest = useCallback(() => {
+    if (userId) keepGuestSeparate(userId);
+    setGuest(null);
+  }, [userId]);
+
+  const language = useLastLanguage();
+  useEffect(() => {
+    if (client && userId && loaded && language) saveLanguage(client, userId, language).catch(reportError);
+  }, [client, userId, loaded, language]);
+
   const requireClient = useCallback(() => {
     if (!client) throw new Error('Accounts aren’t available right now. Try again in a moment.');
     return client;
@@ -266,6 +300,32 @@ function AccountSync({
     if (error) throw error;
   }, [requireClient, syncProgress]);
 
+  const deleteAccount = useCallback(async () => {
+    const sb = requireClient();
+    if (!userId) return;
+    await deleteRemoteAccount(sb);
+    // The account is gone, so signing out can only fail on the server; the device still forgets it.
+    await sb.auth.signOut({ scope: 'local' }).catch(reportError);
+    forgetAccount(userId);
+  }, [requireClient, userId]);
+
+  const exportData = useCallback(() => {
+    const { settings, srs, lessons, activity, decks } = stateRef.current;
+    return JSON.stringify(
+      {
+        exportedAt: new Date().toISOString(),
+        account: { email: session?.user.email ?? null, displayName: displayNameOf(session), createdAt: session?.user.created_at ?? null },
+        settings,
+        cards: srs,
+        lessons,
+        activity,
+        decks,
+      },
+      null,
+      2,
+    );
+  }, [session]);
+
   const api = useMemo<SyncApi>(
     () => ({
       enabled: isCloudEnabled,
@@ -282,6 +342,11 @@ function AccountSync({
       updatePassword,
       signOut,
       syncNow: fullSync,
+      guest: guest && guestSummary(guest),
+      addGuestProgress,
+      keepGuestSeparate: declineGuest,
+      exportData,
+      deleteAccount,
     }),
     [
       session,
@@ -296,6 +361,11 @@ function AccountSync({
       updatePassword,
       signOut,
       fullSync,
+      guest,
+      addGuestProgress,
+      declineGuest,
+      exportData,
+      deleteAccount,
     ],
   );
 

@@ -2,6 +2,7 @@ import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exe
 import type { HangulItem } from './hangul';
 import type { Question } from './hangulQuiz';
 import { conjugate, ENDING_NAMES, infinitive, stemOf, type Ending } from './koreanGrammar';
+import { clashes, soundsAlike } from './clashes';
 import { shuffle, type Random } from './random';
 
 /**
@@ -20,7 +21,7 @@ import { shuffle, type Random } from './random';
 const OPTIONS = 4;
 
 /** The item a sentence question grades and speaks: the lesson's pattern card. */
-const sentenceItem = (lesson: CourseLesson, sentence: Sentence): HangulItem => ({
+export const sentenceItem = (lesson: CourseLesson, sentence: Sentence): HangulItem => ({
   id: lesson.id,
   text: sentence.text,
   roman: '',
@@ -91,10 +92,17 @@ export function exerciseQuestion(lesson: CourseLesson, exercise: Exercise, rando
 }
 
 /** A time word may go before or after the subject (今天我… / 我今天…), so both orders are right. */
-const TIME = new Set(['今天', '明天', '昨天', '现在', '今年', '明年', '去年', '早上', '上午', '中午', '下午', '晚上']);
+const TIME = new Set(['今天', '明天', '昨天', '现在', '今年', '明年', '去年', '早上', '上午', '中午', '下午', '晚上', '早饭', '午饭', '晚饭', '这个星期', '下个星期', '上个星期']);
+/** Only a person can trade places with the time: 几 in 今天几月几号 can't. */
+const PERSON = new Set(['我', '你', '您', '他', '她', '我们', '你们', '他们', '她们', '大家', '爸爸', '妈妈', '老师', '经理', '大明', '小林', '小张']);
 function swapTime(pieces: string[]): string[] {
-  const [a, b, ...rest] = pieces;
-  return TIME.has(a) !== TIME.has(b) ? [[b, a, ...rest].join('')] : [];
+  for (const length of [1, 2, 3]) {
+    const [first, afterTime] = [pieces.slice(0, length).join(''), pieces[length]];
+    if (TIME.has(first) && PERSON.has(afterTime)) return [[afterTime, first, ...pieces.slice(length + 1)].join('')];
+    const afterPerson = pieces.slice(1, 1 + length).join('');
+    if (PERSON.has(pieces[0]) && TIME.has(afterPerson)) return [[afterPerson, pieces[0], ...pieces.slice(1 + length)].join('')];
+  }
+  return [];
 }
 
 /** Put a sentence's words in order. Only for sentences of three to seven words. */
@@ -122,15 +130,15 @@ export function hearQuestion(lesson: CourseLesson, sentence: Sentence, pool: Sen
   };
 }
 
-/** See a word, pick its meaning. Wrong meanings come from the same unit first. */
-export function meaningQuestion(course: Course, item: HangulItem, pool: HangulItem[], random: Random = Math.random): Question {
+/** See a word, pick its meaning. Wrong meanings come from the same unit first; `avoid` leaves out ones that fit too. */
+export function meaningQuestion(course: Course, item: HangulItem, pool: HangulItem[], random: Random = Math.random, avoid?: (other: HangulItem) => boolean): Question {
   const answer = item.meaning ?? item.roman;
   const wrong: string[] = [];
   for (const candidates of [shuffle(pool, random), shuffle(course.items, random)]) {
     for (const other of candidates) {
       if (wrong.length === OPTIONS - 1) break;
       const meaning = other.meaning;
-      if (!meaning || meaning === answer || wrong.includes(meaning)) continue;
+      if (!meaning || meaning === answer || wrong.includes(meaning) || avoid?.(other)) continue;
       wrong.push(meaning);
     }
   }
@@ -195,12 +203,18 @@ export function buildPatternQuestion(course: Course, lesson: CourseLesson, rando
 /** A review question for a course word: its meaning, or (with a voice, now and then) hearing it. */
 export function buildWordQuestion(course: Course, item: HangulItem, lesson: CourseLesson, listen: boolean, random: Random = Math.random): Question {
   const pool = unitWords(course, lesson);
+  // Chinese has many words that mean or sound the same (商店 and 店, 他 and 她): only one may be offered.
+  const avoid = course.language === 'zh' ? (other: HangulItem) => clashes(item, other) : undefined;
   if (course.language === 'zh' && random() < 1 / 3) return readQuestion(item, pool, random);
   if (listen && random() < 1 / 3) {
-    const others = unique(shuffle(pool, random).map((w) => w.text)).filter((t) => t !== item.text);
+    const others = unique(
+      shuffle(pool, random)
+        .filter((w) => !avoid?.(w) && !(avoid && soundsAlike(item, w)))
+        .map((w) => w.text),
+    ).filter((t) => t !== item.text);
     return { kind: 'listen', item, answer: item.text, options: shuffle([item.text, ...others.slice(0, OPTIONS - 1)], random) };
   }
-  return meaningQuestion(course, item, pool, random);
+  return meaningQuestion(course, item, pool, random, avoid);
 }
 
 /** One question per course card (a lesson or a word); ids the course doesn't know are skipped. */

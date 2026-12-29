@@ -1,6 +1,6 @@
 {
-  "name": "Glyphwise",
-  "short_name": "Glyphwise",
+  "name": "Globally",
+  "short_name": "Globally",
   "description": "Write Chinese characters stroke by stroke and learn to read Korean Hangul.",
   "start_url": "./",
   "scope": "./",

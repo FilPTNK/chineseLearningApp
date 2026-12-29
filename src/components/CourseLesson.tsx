@@ -1,50 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
+import { DialogueScreen, GrammarScreen, Say } from './LessonScreens';
 import { QuizRunner, type QuizResult } from './QuizRunner';
 import { RadicalPlayer } from './RadicalPlayer';
 import { WordPlayer } from './WordPlayer';
 import { VoiceNote } from './korean/SoundButton';
 import type { Question } from '../lib/hangulQuiz';
-import { lessonLabel, type Course, type CourseLesson, type CourseWord, type Line } from '../lib/course';
+import { lessonLabel, type Course, type CourseLesson } from '../lib/course';
 import { buildLessonQuiz } from '../lib/courseQuiz';
-import type { Language } from '../lib/language';
-import type { Radical } from '../lib/radicalScenes';
-import { speak, useVoice } from '../lib/speech';
-import { knownCharacters, markNewWords, wordNote } from '../lib/wordScenes';
+import { cardsOf } from '../lib/lessonParts';
+import { useVoice } from '../lib/speech';
+import { knownCharacters } from '../lib/wordScenes';
 import { useProgress } from '../state/ProgressContext';
 
 type Step = 'intro' | 'dialogue' | 'words' | 'grammar' | 'quiz' | 'done';
 const STUDY_LABEL: Record<string, string> = { dialogue: 'Dialogue', words: 'New words', grammar: 'Grammar' };
-
-/** A round play button for one line. Hidden when the device has no voice for the language. */
-function Say({ text, language }: { text: string; language: Language }) {
-  const voice = useVoice(language);
-  if (!voice) return null;
-  return (
-    <button type="button" className="icon-button say" onClick={() => speak(text, language)} aria-label={`Play: ${text}`}>
-      <Icon name="sound" />
-    </button>
-  );
-}
-
-/** The new words used in one dialogue line, with their meanings. */
-function LineGlossary({ line, words }: { line: Line; words: CourseWord[] }) {
-  const used = [...new Set(markNewWords(line, words).flatMap((s) => (s.word ? [s.word] : [])))];
-  if (!used.length) return null;
-  return (
-    <ul className="dialogue__glossary" aria-label="New words in this line">
-      {used.map((w) => {
-        const vi = wordNote(w.text)?.vi;
-        return (
-          <li key={w.text}>
-            <b lang="zh-Hans">{w.text}</b> {w.roman} · <span lang={vi ? 'vi' : undefined}>{vi ?? w.en}</span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 /**
  * One lesson of a course. Korean: intro → dialogue → new words → grammar → quiz → done.
@@ -58,17 +29,13 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
   // Study steps before the quiz. With `wordByWord` the dialogue comes after it.
   const study: Step[] = !wordByWord ? ['dialogue', 'words', 'grammar'] : lesson.words.length ? ['words', 'grammar'] : ['grammar'];
   // Each word is a card of its own. A radical comes on a card right before the first word that has it.
-  const cards = useMemo(
-    () => lesson.words.flatMap((_, word) => [...(lesson.radicals ?? []).filter((r) => r.before === word).map((r) => ({ word, radical: r.radical as Radical | null })), { word, radical: null }]),
-    [lesson],
-  );
+  const cards = useMemo(() => cardsOf(lesson), [lesson]);
   const [cardAt, setCardAt] = useState(0);
   const { word: wordAt, radical } = cards[cardAt] ?? { word: 0, radical: null };
   const known = useMemo(() => knownCharacters(lesson, wordAt), [lesson, wordAt]);
   const [saved, setSaved] = useState(false);
   const [step, setStep] = useState<Step>('intro');
-  const [showEnglish, setShowEnglish] = useState(true);
-  const [showPinyin, setShowPinyin] = useState(true);
+  const [dialogueView, setDialogueView] = useState({ pinyin: true, english: true });
   const [result, setResult] = useState<QuizResult | null>(null);
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -210,51 +177,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
       <article className="card study" aria-live={oneByOne ? undefined : 'polite'}>
         <p className="eyebrow">{label}</p>
 
-        {step === 'dialogue' && (
-          <>
-            <div className="study__head">
-              <h2>Dialogue</h2>
-              <div className="study__toggles">
-                {lesson.dialogue.some((l) => l.roman) && (
-                  <button type="button" className="btn btn-ghost btn-small" onClick={() => setShowPinyin((v) => !v)} aria-pressed={!showPinyin}>
-                    {showPinyin ? 'Hide pinyin' : 'Show pinyin'}
-                  </button>
-                )}
-                <button type="button" className="btn btn-ghost btn-small" onClick={() => setShowEnglish((v) => !v)} aria-pressed={!showEnglish}>
-                  {showEnglish ? 'Hide' : 'Show'} {wordByWord ? 'meaning' : 'English'}
-                </button>
-              </div>
-            </div>
-            <ol className="dialogue">
-              {lesson.dialogue.map((l, i) => (
-                <li key={i} className={`dialogue__line${l.who === lesson.dialogue[0].who ? '' : ' is-other'}`}>
-                  <span className="dialogue__who" lang={lang}>
-                    {l.who}
-                  </span>
-                  <div className="dialogue__bubble">
-                    <p lang={lang}>
-                      {wordByWord
-                        ? markNewWords(l, lesson.words).map((s, n) =>
-                            s.word ? (
-                              <mark key={n} className="new-word">
-                                {s.text}
-                              </mark>
-                            ) : (
-                              s.text
-                            ),
-                          )
-                        : l.text}
-                    </p>
-                    {l.roman && showPinyin && <p className="dialogue__roman">{l.roman}</p>}
-                    {showEnglish && <p className="muted">{l.en}</p>}
-                    {wordByWord && showEnglish && <LineGlossary line={l} words={lesson.words} />}
-                  </div>
-                  <Say text={l.text} language={language} />
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+        {step === 'dialogue' && <DialogueScreen lesson={lesson} lang={lang} language={language} markNew={wordByWord} view={dialogueView} onView={setDialogueView} />}
 
         {oneByOne && radical && <RadicalPlayer key={radical.id} radical={radical} />}
         {oneByOne && !radical && <WordPlayer key={lesson.words[wordAt].text} word={lesson.words[wordAt]} known={known} />}
@@ -286,39 +209,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
           </>
         )}
 
-        {step === 'grammar' && (
-          <>
-            <h2 className="pattern" lang={lang}>
-              {lesson.pattern}
-            </h2>
-            {lesson.explain.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <table className="rule-table">
-              <tbody>
-                {lesson.table.map(([when, example]) => (
-                  <tr key={when}>
-                    <th scope="row">{when}</th>
-                    <td lang={lang}>{example}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <h3>Examples</h3>
-            <ul className="examples">
-              {lesson.examples.map((ex) => (
-                <li key={ex.text}>
-                  <span>
-                    <span lang={lang}>{ex.text}</span>
-                    {ex.roman && <span className="dialogue__roman">{ex.roman}</span>}
-                    <span className="muted">{ex.en}</span>
-                  </span>
-                  <Say text={ex.text} language={language} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        {step === 'grammar' && <GrammarScreen lesson={lesson} lang={lang} language={language} />}
       </article>
 
       <div className="quiz-nav">

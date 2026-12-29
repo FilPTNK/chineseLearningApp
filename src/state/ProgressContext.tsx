@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { newDeckId } from '../lib/decks';
+import { applyPart, type PartResult } from '../lib/lessonParts';
 import { newCard, review } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState, type Settings } from '../lib/storage';
 import { addActivity } from '../lib/streak';
@@ -10,6 +11,8 @@ interface ProgressApi {
   recordReview: (wordId: string, passed: boolean) => void;
   /** Adds a newly learned word to lesson progress, the review deck and daily activity. */
   completeLessonWord: (lessonId: string, wordId: string) => void;
+  /** Saves a finished part of a lesson: its words, their cards and today's activity, in one update. */
+  finishPart: (result: PartResult) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   /** Creates a deck (no id) or replaces an existing one's name and words; returns its id. */
   saveDeck: (deck: { name: string; wordIds: string[] }, id?: string) => string;
@@ -55,6 +58,8 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
     });
   }, []);
 
+  const finishPart = useCallback((result: PartResult) => setState((s) => applyPart(s, result, Date.now())), []);
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
   }, []);
@@ -92,8 +97,8 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
   const replaceState = useCallback((update: (current: AppState) => AppState) => setState(update), []);
 
   const api = useMemo(
-    () => ({ state, recordReview, completeLessonWord, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
-    [state, recordReview, completeLessonWord, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
+    () => ({ state, recordReview, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
+    [state, recordReview, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
   );
 
   return <ProgressContext.Provider value={api}>{children}</ProgressContext.Provider>;

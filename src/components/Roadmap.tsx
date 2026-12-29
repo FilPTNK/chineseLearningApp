@@ -111,7 +111,8 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
   const nextRef = useRef<HTMLAnchorElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const level = levels.find((l) => l.key === params.get('level')) ?? levelToOpen(levels);
-  const started = doneStops(level.units) > 0 && doneStops(level.units) < allStops(level.units);
+  const begun = level.units.some((u) => u.stops.some((s) => s.state === 'done' || s.parts?.done));
+  const started = begun && doneStops(level.units) < allStops(level.units);
 
   // On a phone the row of levels scrolls sideways: bring the open one into view without moving the page.
   useEffect(() => {

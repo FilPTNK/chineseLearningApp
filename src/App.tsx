@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'reac
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Icon, type IconName } from './components/Icon';
+import { Logo } from './components/Logo';
 import { APP_NAME } from './lib/brand';
 import { courseCards, forLanguage, LANGUAGE_INFO, LANGUAGES, languageOfPath, setLastLanguage, useLastLanguage, writingCards, type Language } from './lib/language';
 import { isDue, type Card } from './lib/srs';
@@ -12,6 +13,7 @@ import { DeckEditorPage } from './pages/DeckEditor';
 import { FlashcardsPage } from './pages/Flashcards';
 import { HomePage } from './pages/Home';
 import { KoreanHomePage } from './pages/korean/KoreanHome';
+import { PrivacyPage, TermsPage } from './pages/Legal';
 import { PracticePage } from './pages/Practice';
 import { SettingsPage } from './pages/Settings';
 import { VocabularyPage } from './pages/Vocabulary';
@@ -151,8 +153,8 @@ export function App() {
       <ScrollToTop />
       <header className="topbar">
         <Link to={showNav ? `/${language}` : '/'} className="brand">
-          <span className="brand__seal" lang="zh-Hans" aria-hidden="true">
-            字
+          <span className="brand__seal">
+            <Logo />
           </span>
           <span className="brand__name">{APP_NAME}</span>
         </Link>
@@ -232,6 +234,8 @@ export function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             {LEGACY_PATHS.map((path) => (
               <Route key={path} path={path} element={<LegacyRedirect />} />
             ))}
@@ -241,6 +245,8 @@ export function App() {
       </main>
       <footer className="footer">
         <Link to="/about">About &amp; credits</Link>
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
       </footer>
     </div>
   );

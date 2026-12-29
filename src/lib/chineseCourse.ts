@@ -81,9 +81,9 @@ export async function loadUnits(numbers: number[]): Promise<Course> {
   });
 }
 
-/** Loads the units that teach these review cards. */
-export async function loadCards(ids: string[]): Promise<Course> {
+/** Loads the units that teach these review cards, and any others asked for. */
+export async function loadCards(ids: string[], units: number[] = []): Promise<Course> {
   const words = await load<Record<string, number>>('words');
   const numbers = ids.map((id) => (id.startsWith('zh:lesson:') ? unitNumberOf(id.slice('zh:lesson:'.length)) : words[id.slice('zh:'.length)]));
-  return loadUnits(numbers.filter((n) => n !== undefined));
+  return loadUnits([...units, ...numbers.filter((n) => n !== undefined)]);
 }

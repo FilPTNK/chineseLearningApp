@@ -15,6 +15,11 @@ const sync = {
   updatePassword: vi.fn(),
   signOut: vi.fn(),
   syncNow: vi.fn(),
+  guest: null as { words: number; decks: number } | null,
+  addGuestProgress: vi.fn(),
+  keepGuestSeparate: vi.fn(),
+  exportData: vi.fn(() => '{}'),
+  deleteAccount: vi.fn(),
 };
 
 vi.mock('../sync/SyncProvider', () => ({ useSync: () => sync }));
@@ -24,7 +29,7 @@ const type = (label: RegExp | string, value: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(sync, { enabled: true, email: null, displayName: null, recovering: false });
+  Object.assign(sync, { enabled: true, email: null, displayName: null, recovering: false, guest: null });
   window.history.replaceState(null, '', '/account');
 });
 
@@ -158,5 +163,29 @@ describe('authMessage', () => {
     expect(authMessage(new Error('Email not confirmed'))).toMatch(/Confirm your email/);
     expect(authMessage(new Error('User already registered'))).toMatch(/already exists/);
     expect(authMessage(new Error('Failed to fetch'))).toMatch(/connection/);
+  });
+
+  it('asks before adding guest progress', () => {
+    sync.email = 'me@example.com';
+    sync.guest = { words: 1, decks: 2 };
+    render(<AccountPage />);
+    expect(screen.getByText(/1 word and 2 custom decks studied/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Not mine' }));
+    expect(sync.keepGuestSeparate).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Add to my account' }));
+    expect(sync.addGuestProgress).toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('Progress added');
+  });
+
+  it('deletes the account only after the word is typed', () => {
+    sync.email = 'me@example.com';
+    sync.deleteAccount.mockResolvedValue(undefined);
+    render(<AccountPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete account…' }));
+    const confirm = screen.getByRole('button', { name: 'Delete my account' });
+    expect(confirm).toBeDisabled();
+    type('Type DELETE to confirm', 'DELETE');
+    fireEvent.click(confirm);
+    expect(sync.deleteAccount).toHaveBeenCalledOnce();
   });
 });

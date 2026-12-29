@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { CHINESE_COURSE, COURSE_CHARACTERS } from '../data/chinese/source';
+import { ANCIENT } from '../lib/ancientCharacters';
 import { PICTURES } from '../lib/radicalPictures';
 import { blend, buildRadical, RADICAL_LIST, radicalScenes, radicalsOf, resample } from '../lib/radicalScenes';
 
@@ -21,6 +22,12 @@ describe('radicals taught with a picture', () => {
     const scenes = (id: string) => radicalScenes(buildRadical(RADICAL_LIST.find((r) => r.id === id)!, COURSE_CHARACTERS));
     expect(scenes('人')).toEqual(['picture', 'write', 'side', 'examples']);
     expect(scenes('木')).toEqual(['picture', 'write', 'examples']);
+  });
+
+  it('shows the old character between the picture and the modern one for animals', () => {
+    for (const id of ['豕', '牛', '鸟', '虫']) expect(radicalScenes({ id })).toEqual(['picture', 'ancient', 'write', 'examples']);
+    const ids = RADICAL_LIST.map((r) => r.id);
+    for (const id of Object.keys(ANCIENT)) expect(ids).toContain(id);
   });
 
   it('teaches each one once in HSK 1, before the first word that has it', () => {

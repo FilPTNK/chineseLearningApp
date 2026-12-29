@@ -1,4 +1,4 @@
-# Glyphwise
+# Globally
 
 A web app for learning new scripts, formerly Hanzi Trainer. Pick a language on the first visit and switch at any time from the header; each language keeps its own progress.
 
@@ -81,7 +81,7 @@ Progress always saves to the browser first. When logged in, the app merges with 
 - the latest settings win, and each custom flashcard deck keeps its most recent edit (deleting a deck removes it everywhere)
 - resetting progress erases it on every device
 
-Each account has its own local copy, including changes waiting to sync. Logging out returns to guest progress. Signing back in restores that account’s local copy and syncs any pending changes. Guest progress stays separate.
+Each account has its own local copy, including changes waiting to sync. Logging out returns to guest progress. Signing back in restores that account’s local copy and syncs any pending changes. Guest progress stays separate until the user chooses “Add to my account” on the Account page.
 
 ## Data and licenses
 

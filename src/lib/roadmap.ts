@@ -1,4 +1,6 @@
-import { lessonDone, type Outline } from './course';
+import type { Outline } from './course';
+import { lessonUpNext, partProgress } from './lessonParts';
+import type { AppState } from './storage';
 
 /** The lesson roadmap: units as milestones on one vertical path, lessons as the stops between them. */
 export interface RoadmapStop {
@@ -12,6 +14,8 @@ export interface RoadmapStop {
   state: 'done' | 'next' | 'open';
   /** Label of the button on the next stop. */
   action?: string;
+  /** Set for lessons studied in several parts. */
+  parts?: { done: number; total: number };
 }
 
 export interface RoadmapUnit {
@@ -22,24 +26,29 @@ export interface RoadmapUnit {
   stops: RoadmapStop[];
 }
 
-/** The units of one level of a course. The first lesson not done yet in that level is up next. */
-export function courseRoad(course: Outline, level: string, cards: Record<string, unknown>): RoadmapUnit[] {
+/** The units of one level of a course. Up next is the lesson left halfway in that level, else the first one not done. */
+export function courseRoad(course: Outline, level: string, progress: Pick<AppState, 'srs' | 'lessons'>): RoadmapUnit[] {
   const units = course.units.filter((u) => u.level === level);
-  const next = units.flatMap((u) => u.lessons).find((l) => !lessonDone(cards, l));
+  const next = lessonUpNext(units, progress);
   return units.map((unit) => ({
     id: unit.slug,
     label: `Unit ${course.units.indexOf(unit) + 1}`,
     title: unit.title,
     summary: unit.summary,
-    stops: unit.lessons.map((lesson, i) => ({
-      id: lesson.id,
-      to: `${course.path}/${lesson.slug}`,
-      mark: String(i + 1),
-      title: lesson.title,
-      sub: lesson.pattern,
-      state: lessonDone(cards, lesson) ? 'done' : lesson === next ? 'next' : 'open',
-      action: 'Start',
-    })),
+    stops: unit.lessons.map((lesson, i) => {
+      const parts = partProgress(progress, level, lesson);
+      const done = parts ? parts.done === parts.total : lesson.id in progress.srs;
+      return {
+        id: lesson.id,
+        to: `${course.path}/${lesson.slug}`,
+        mark: String(i + 1),
+        title: lesson.title,
+        sub: lesson.pattern,
+        state: done ? 'done' : lesson === next ? 'next' : 'open',
+        action: parts?.done ? 'Continue' : 'Start',
+        parts,
+      };
+    }),
   }));
 }
 

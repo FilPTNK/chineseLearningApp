@@ -11,4 +11,7 @@ test-results
 
 # Local tools and side projects, not part of the app
 .claude/
+CLAUDE.local.md
 video/
+# Business plans and customer notes: this repo is public
+company/

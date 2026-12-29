@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CHINESE_COURSE } from '../data/chinese/source';
 import { allStops, courseRoad, doneStops, laneX, levelToOpen } from '../lib/roadmap';
+import { newCard } from '../lib/srs';
 
-const road = (level: string, done: string[] = []) => courseRoad(CHINESE_COURSE, level, Object.fromEntries(done.map((id) => [id, {}])));
+const road = (level: string, done: string[] = []) => courseRoad(CHINESE_COURSE, level, { srs: Object.fromEntries(done.map((id) => [id, newCard(0)])), lessons: {} });
 const levels = (done: string[] = []) => ['HSK 1', 'HSK 2'].map((name) => ({ name, units: road(name, done) }));
 const lessonsOf = (level: string) => CHINESE_COURSE.units.filter((u) => u.level === level).flatMap((u) => u.lessons.map((l) => l.id));
 

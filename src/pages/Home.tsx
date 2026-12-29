@@ -3,9 +3,10 @@ import { ChartCard, ColumnChart, DonutChart, Heatmap, ProgressBars, useContainer
 import { GoalCard, greeting, Tiles } from '../components/HomeParts';
 import { Icon } from '../components/Icon';
 import { CHINESE_OUTLINE } from '../lib/chineseCourse';
-import { lessonLabel, nextLesson as nextCourseLesson, unitOfLesson } from '../lib/course';
+import { lessonLabel, unitOfLesson } from '../lib/course';
 import { bestStreak, heatmapWeeks, lastDays, levelProgress, STAGES, stageCounts } from '../lib/dashboard';
 import { courseCards, writingCards } from '../lib/language';
+import { lessonUpNext, partProgress } from '../lib/lessonParts';
 import { isDue } from '../lib/srs';
 import { currentStreak, dayKey } from '../lib/streak';
 import { LESSONS, levelName } from '../lib/vocab';
@@ -32,7 +33,8 @@ export function HomePage() {
   const nextLesson = LESSONS.find((l) => doneCount(l) < l.wordIds.length);
   const course = courseCards(state.srs);
   const courseDue = Object.values(course).filter((c) => isDue(c, now.getTime())).length;
-  const courseNext = nextCourseLesson(CHINESE_OUTLINE, course);
+  const courseNext = lessonUpNext(CHINESE_OUTLINE.units, state);
+  const courseParts = courseNext && partProgress(state, unitOfLesson(CHINESE_OUTLINE, courseNext).level, courseNext);
   const today = state.activity[dayKey(now)] ?? 0;
   const goal = state.settings.dailyGoal;
   const streak = currentStreak(state.activity, now);
@@ -123,6 +125,11 @@ export function HomePage() {
               <div className="unit__body">
                 <h3>{courseNext.title}</h3>
                 <p>{unitOfLesson(CHINESE_OUTLINE, courseNext).level} · {lessonLabel(CHINESE_OUTLINE, courseNext)}</p>
+                {courseParts && courseParts.done > 0 && (
+                  <p>
+                    {courseParts.done} of {courseParts.total} parts done
+                  </p>
+                )}
               </div>
               <span className="pill">Up next</span>
             </Link>

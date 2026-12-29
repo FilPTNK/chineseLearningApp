@@ -16,9 +16,17 @@ export { shuffle };
  *           the tiles (a syllable can appear twice, as in 요요) and `answer` is the whole word.
  *
  * The beginner course adds meaning, fill, conjugate, order, translate and hear questions; they are
- * built in courseQuiz.ts.
+ * built in courseQuiz.ts. Split Chinese lessons also use pick (see a meaning, pick the word) and match (pair words
+ * with meanings); see partQuiz.ts.
  */
-export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice';
+export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match';
+
+/** One row of a matching question: a word and a short form of its meaning. */
+export interface MatchPair {
+  id: string;
+  text: string;
+  meaning: string;
+}
 
 export interface Question {
   kind: QuestionKind;
@@ -33,12 +41,16 @@ export interface Question {
   pieces?: string[];
   /** Sentence questions: what is shown (a sentence with a blank, a verb, an English sentence). */
   prompt?: string;
-  /** Sentence questions: a gloss shown under the prompt. */
+  /** A gloss shown under the prompt: what the sentence means, or the word of a read question. */
   hint?: string;
   /** Sentence questions: the finished sentence and its meaning, shown after answering. */
   full?: Sentence;
   /** A tip shown after answering. */
   note?: string;
+  /** Hear questions: show the sentence and its pinyin instead of playing it. */
+  written?: boolean;
+  /** Match questions: the words in the order shown. `options` holds the meanings in theirs. */
+  pairs?: MatchPair[];
 }
 
 export interface SpellWord {

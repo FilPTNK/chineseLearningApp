@@ -1,8 +1,9 @@
 import type { CharNote } from '../data/chinese/characters';
+import { ANCIENT } from './ancientCharacters';
 
 /**
- * Radicals taught with a picture: the thing itself, then the character written on top of it, then (when it looks
- * clearly different inside other characters) that form, and a few characters that have it.
+ * Radicals taught with a picture: the thing itself, then the character. When the strokes still look like the
+ * picture they are written on top of it; otherwise the picture, the old character and today's stand side by side, then (when it looks clearly different inside other characters) that form, and a few characters that have it.
  * No explanations: the learner makes the link between picture and strokes. The drawings are in radicalPictures.ts.
  */
 export type Point = [x: number, y: number];
@@ -138,8 +139,8 @@ export function radicalsOf(char: string, note?: CharNote): Entry[] {
   return [...itself, ...parts];
 }
 
-export type RadicalScene = 'picture' | 'write' | 'side' | 'examples';
-export const radicalScenes = (radical: Pick<Radical, 'side'>): RadicalScene[] => ['picture', 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
+export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples';
+export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'>): RadicalScene[] => ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
 
 /** The same line with `count` evenly spaced points, so two lines can be blended point by point. */
 export function resample(line: Point[], count = 32): Point[] {

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { CourseLessonFlow } from '../components/CourseLesson';
+import { PartLessonFlow } from '../components/PartLesson';
 import { loadUnits, unitNumberOf } from '../lib/chineseCourse';
-import type { Course } from '../lib/course';
+import { unitOfLesson, type Course } from '../lib/course';
+import { SPLIT_LEVELS } from '../lib/lessonParts';
 
 export default function ChineseLessonPage() {
   const { slug = '' } = useParams();
@@ -28,7 +30,10 @@ export default function ChineseLessonPage() {
   if (/^hsk\d+-\d+$/.test(slug)) return <Navigate to={`/zh/vocabulary/${slug}`} replace />;
   if (!number) return <Navigate to="/zh/lessons" replace />;
   const lesson = course?.lessons.find((l) => l.slug === slug);
-  if (course && lesson) return <CourseLessonFlow key={lesson.id} course={course} lesson={lesson} />;
+  if (course && lesson) {
+    const Flow = SPLIT_LEVELS.has(unitOfLesson(course, lesson).level) ? PartLessonFlow : CourseLessonFlow;
+    return <Flow key={lesson.id} course={course} lesson={lesson} />;
+  }
   return (
     <section className="page quiz-page">
       <Link to="/zh/lessons" className="back-link">

@@ -1,4 +1,4 @@
-# Nghiên cứu giáo trình Mirinae và đề xuất cho Glyphwise
+# Nghiên cứu giáo trình Mirinae và đề xuất cho Globally
 
 Ngày: 2026-12-21. Nguồn: xem trực tiếp trên mirinae.io bằng trình duyệt. Trang này cần JavaScript, nên công cụ fetch thông thường không đọc được.
 
@@ -9,7 +9,7 @@ Ngày: 2026-12-21. Nguồn: xem trực tiếp trên mirinae.io bằng trình duy
 - https://mirinae.io/lessons/course/Beginner/1 (danh sách bài Lv.1)
 - Bài "Vowels (2)" và "Consonants (3)" của Lv.0 (vài slide đầu, chưa học hết bài).
 
-Tài liệu này chỉ ghi lại cách Mirinae tổ chức giáo trình, viết bằng lời của mình. Glyphwise không chép nội dung, hình ảnh, âm thanh hay tên thương hiệu của Mirinae.
+Tài liệu này chỉ ghi lại cách Mirinae tổ chức giáo trình, viết bằng lời của mình. Globally không chép nội dung, hình ảnh, âm thanh hay tên thương hiệu của Mirinae.
 
 ## 1. Mirinae tổ chức giáo trình thế nào
 
@@ -77,7 +77,7 @@ Gồm 2 bài phụ (bonus) và 10 bài chính, mỗi bài chỉ 4–6 chữ:
 - Mình không thấy hoạt hình "ㅏ thêm một nét thành ㅑ". Mirinae chỉ nối các chữ với nhau bằng lời chú thích.
 - Mình chưa học hết bài nào, nên chưa thấy màn tổng kết cuối bài.
 
-## 2. Glyphwise nên học theo những gì
+## 2. Globally nên học theo những gì
 
 | Ý tưởng | Lý do |
 | --- | --- |
@@ -95,7 +95,7 @@ Không áp dụng:
 - Ảnh minh hoạ cho từng từ (tốn công vẽ). Mình dùng một biểu tượng chung hoặc chỉ dùng chữ.
 - Lời chào kiểu marketing, gói Pro, mời bạn bè.
 
-## 3. Đề xuất giáo trình Hangul mới cho Glyphwise
+## 3. Đề xuất giáo trình Hangul mới cho Globally
 
 Mỗi bài gồm:
 

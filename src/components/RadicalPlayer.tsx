@@ -1,12 +1,14 @@
 import type { CharacterJson } from 'hanzi-writer';
 import { useEffect, useMemo, useState } from 'react';
+import { ANCIENT } from '../lib/ancientCharacters';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
 import { lessMotion, usePlayback } from '../lib/playback';
 import { blend, flipLine, radicalScenes, resample, type Point, type Radical, type RadicalScene } from '../lib/radicalScenes';
 import { speak, useVoice } from '../lib/speech';
 import { STROKE_MS } from '../lib/wordScenes';
+import { Icon } from './Icon';
 import { PlayerControls, PlayerTrack } from './PlayerControls';
-import { RadicalPicture } from './RadicalPicture';
+import { AncientCharacter, RadicalPicture } from './RadicalPicture';
 import { WrittenStrokes } from './WrittenStrokes';
 
 const FLIP = 'translate(0 900) scale(1 -1)';
@@ -101,6 +103,7 @@ function Example({ example }: { example: Radical['examples'][number] }) {
 
 function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalScene; paused: boolean }) {
   const { glyph, side } = radical;
+  const ancient = ANCIENT[radical.id];
   const own = useCharData(glyph);
   const beside = useCharData(side?.char ?? glyph);
   if (scene === 'examples') {
@@ -119,6 +122,27 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
       <svg className="player__svg" viewBox="-60 -60 1144 1144" role="img" aria-label={side.form}>
         <SideMorph strokes={side.strokes} from={own} to={beside} paused={paused} />
       </svg>
+    );
+  }
+  if (ancient && scene !== 'picture') {
+    return (
+      <div className="radical__path">
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={radical.meaning}>
+          <RadicalPicture id={radical.id} turned={ancient.turn} />
+        </svg>
+        <Icon name="arrow" />
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={`Chữ cổ của ${glyph}`}>
+          <AncientCharacter id={radical.id} />
+        </svg>
+        {scene === 'write' && (
+          <>
+            <Icon name="arrow" />
+            <svg viewBox="0 0 1024 1024" role="img" aria-label={glyph}>
+              <g transform={FLIP}>{own && <WrittenStrokes data={own} ghost={false} />}</g>
+            </svg>
+          </>
+        )}
+      </div>
     );
   }
   return (

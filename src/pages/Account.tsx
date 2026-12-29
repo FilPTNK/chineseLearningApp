@@ -1,4 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { APP_NAME } from '../lib/brand';
+import { Logo } from '../components/Logo';
 import { useSync, type SyncStatus } from '../sync/SyncProvider';
 
 const STATUS_TEXT: Record<SyncStatus, string> = {
@@ -91,7 +93,7 @@ function AuthPanel({ title, description, children }: { title: string; descriptio
       <div className="auth-panel">
         <header className="auth-panel__heading">
           <div className="auth-panel__seal" aria-hidden="true">
-            <span className="brand__seal" lang="zh-Hans">字</span>
+            <span className="brand__seal"><Logo /></span>
           </div>
           <h1 id="auth-heading">{title}</h1>
           {description && <p>{description}</p>}
@@ -258,6 +260,13 @@ function AuthPage() {
             {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : 'Send reset link'}
           </button>
 
+          {mode === 'signup' && (
+            <small className="muted">
+              By creating an account you agree to the{' '}
+              <a href={`${import.meta.env.BASE_URL}terms`} target="_blank" rel="noreferrer">Terms</a> and{' '}
+              <a href={`${import.meta.env.BASE_URL}privacy`} target="_blank" rel="noreferrer">Privacy policy</a>.
+            </small>
+          )}
           {mode === 'login' && (
             <button type="button" className="link-button" onClick={() => switchTo('forgot')}>
               Forgot your password?
@@ -359,6 +368,7 @@ function SignedInPage() {
   return (
     <section className="page account">
       <h1>Account</h1>
+      <GuestOffer />
       <div className="field">
         <p>
           Logged in as <strong>{sync.displayName ?? sync.email}</strong>
@@ -383,7 +393,114 @@ function SignedInPage() {
       </div>
       <DisplayNameSection />
       <PasswordSection />
+      <DataSection />
     </section>
+  );
+}
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Asked, never automatic: on a shared device the guest may be somebody else. */
+function GuestOffer() {
+  const { guest, addGuestProgress, keepGuestSeparate } = useSync();
+  const [added, setAdded] = useState(false);
+  if (added) return <p className="auth-notice" role="status">Progress added to your account.</p>;
+  if (!guest) return null;
+  const parts = [guest.words && count(guest.words, 'word'), guest.decks && count(guest.decks, 'custom deck')];
+  return (
+    <section className="field" aria-labelledby="guest-heading">
+      <h2 id="guest-heading">Add this progress to your account?</h2>
+      <p>
+        {parts.filter(Boolean).join(' and ')} studied on this device before you logged in.
+      </p>
+      <div className="button-row">
+        <button
+          className="btn btn-primary"
+          onClick={() => {
+            addGuestProgress();
+            setAdded(true);
+          }}
+        >
+          Add to my account
+        </button>
+        <button className="btn btn-ghost" onClick={keepGuestSeparate}>
+          Not mine
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const CONFIRM_WORD = 'DELETE';
+
+function DataSection() {
+  const sync = useSync();
+  const [deleting, setDeleting] = useState(false);
+  const [typed, setTyped] = useState('');
+  const { busy, error, setError, run } = useAction();
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([sync.exportData()], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${APP_NAME.toLowerCase()}-data.json`;
+    link.click();
+    // Some browsers read the file after the click returns.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+
+  return (
+    <>
+      <div className="field">
+        <h2>Your data</h2>
+        <p className="hint">Download everything stored in your account: progress, decks and settings.</p>
+        <button className="btn" onClick={download}>
+          Download my data
+        </button>
+      </div>
+      <div className="field">
+        <h2>Delete account</h2>
+        {deleting ? (
+          <form
+            className="auth-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(sync.deleteAccount);
+            }}
+          >
+            <p>This erases your account and all its progress on every device. It can’t be undone.</p>
+            <label className="auth-form__field">
+              <span>Type {CONFIRM_WORD} to confirm</span>
+              <input type="text" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+            </label>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="button-row auth-form__actions">
+              <button className="btn btn-danger" type="submit" disabled={busy || typed.trim() !== CONFIRM_WORD}>
+                {busy ? 'Deleting…' : 'Delete my account'}
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setDeleting(false)} disabled={busy}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <button
+            className="btn"
+            onClick={() => {
+              setTyped('');
+              setError(null);
+              setDeleting(true);
+            }}
+          >
+            Delete account…
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 
