@@ -14,6 +14,7 @@ const PATHS = {
   check: 'M20 6 9 17l-5-5',
   x: 'M18 6 6 18 M6 6l12 12',
   arrow: 'M5 12h14 M13 6l6 6-6 6',
+  plus: 'M12 5v14 M5 12h14',
   back: 'M19 12H5 M11 6l-6 6 6 6',
   play: 'M7 4.5v15l12-7.5z',
   pause: 'M8 5v14 M16 5v14',

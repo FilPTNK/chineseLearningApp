@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CHINESE_COURSE, COURSE_CHARACTERS } from '../data/chinese/source';
 import { ANCIENT } from '../lib/ancientCharacters';
 import { PICTURES } from '../lib/radicalPictures';
-import { blend, buildRadical, RADICAL_LIST, radicalScenes, radicalsOf, resample } from '../lib/radicalScenes';
+import { blend, buildRadical, BUILT, RADICAL_LIST, radicalScenes, radicalsOf, resample } from '../lib/radicalScenes';
 
 const require = createRequire(import.meta.url);
 const strokes = (char: string) => (JSON.parse(readFileSync(require.resolve(`hanzi-writer-data/${char}.json`), 'utf8')) as { strokes: string[] }).strokes.length;
@@ -28,6 +28,19 @@ describe('radicals taught with a picture', () => {
     for (const id of ['豕', '牛', '鸟', '虫']) expect(radicalScenes({ id })).toEqual(['picture', 'ancient', 'write', 'examples']);
     const ids = RADICAL_LIST.map((r) => r.id);
     for (const id of Object.keys(ANCIENT)) expect(ids).toContain(id);
+  });
+
+  it('explains 走 by its parts instead of one picture', () => {
+    expect(radicalScenes({ id: '走' })).toEqual(['write', 'part0', 'part1', 'join', 'examples']);
+    const order = CHINESE_COURSE.lessons.flatMap((l) => (l.radicals ?? []).map((r) => r.radical.id));
+    for (const [id, { needs, parts }] of Object.entries(BUILT)) {
+      for (const need of needs) {
+        expect(order).toContain(need);
+        expect(order.indexOf(need)).toBeLessThan(order.indexOf(id));
+      }
+      for (const part of parts) expect(PICTURES[part.picture]).toBeTruthy();
+      expect(parts.flatMap((p) => p.strokes).sort((a, b) => a - b)).toEqual(Array.from({ length: strokes(id) }, (_, i) => i));
+    }
   });
 
   it('teaches each one once in HSK 1, before the first word that has it', () => {

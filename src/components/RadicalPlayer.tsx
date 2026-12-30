@@ -1,9 +1,9 @@
 import type { CharacterJson } from 'hanzi-writer';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ANCIENT } from '../lib/ancientCharacters';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
 import { lessMotion, usePlayback } from '../lib/playback';
-import { blend, flipLine, radicalScenes, resample, type Point, type Radical, type RadicalScene } from '../lib/radicalScenes';
+import { blend, BUILT, flipLine, radicalScenes, resample, type Point, type Radical, type RadicalScene } from '../lib/radicalScenes';
 import { speak, useVoice } from '../lib/speech';
 import { STROKE_MS } from '../lib/wordScenes';
 import { Icon } from './Icon';
@@ -104,6 +104,7 @@ function Example({ example }: { example: Radical['examples'][number] }) {
 function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalScene; paused: boolean }) {
   const { glyph, side } = radical;
   const ancient = ANCIENT[radical.id];
+  const built = BUILT[radical.id];
   const own = useCharData(glyph);
   const beside = useCharData(side?.char ?? glyph);
   if (scene === 'examples') {
@@ -122,6 +123,42 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
       <svg className="player__svg" viewBox="-60 -60 1144 1144" role="img" aria-label={side.form}>
         <SideMorph strokes={side.strokes} from={own} to={beside} paused={paused} />
       </svg>
+    );
+  }
+  if (built && scene === 'join') {
+    return (
+      <div className="radical__path">
+        {built.parts.map((part, i) => (
+          <Fragment key={part.picture}>
+            {i > 0 && <Icon name="plus" />}
+            <svg viewBox="0 0 1024 1024" role="img" aria-label={part.label}>
+              <RadicalPicture id={part.picture} />
+            </svg>
+          </Fragment>
+        ))}
+        <Icon name="arrow" />
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={radical.meaning}>
+          <RadicalPicture id={radical.id} />
+        </svg>
+      </div>
+    );
+  }
+  if (built && scene !== 'write') {
+    const part = built.parts[Number(scene.slice('part'.length))];
+    return (
+      <div className="radical__path">
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={part.label}>
+          <RadicalPicture id={part.picture} />
+        </svg>
+        <Icon name="arrow" />
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={glyph}>
+          <g transform={FLIP}>
+            {own?.strokes.map((d, i) => (
+              <path key={i} d={d} className={`player__stroke ${part.strokes.includes(i) ? 'is-lit' : 'is-dim'}`} />
+            ))}
+          </g>
+        </svg>
+      </div>
     );
   }
   if (ancient && scene !== 'picture') {
@@ -147,7 +184,7 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
   }
   return (
     <svg className="player__svg" viewBox="-60 -60 1144 1144" role="img" aria-label={scene === 'picture' ? radical.meaning : glyph}>
-      {!radical.plain && <RadicalPicture id={radical.id} faded={scene === 'write'} />}
+      {!radical.plain && !built && <RadicalPicture id={radical.id} faded={scene === 'write'} />}
       {scene === 'write' && own && (
         <g transform={FLIP}>
           <WrittenStrokes data={own} ghost={false} />
@@ -161,7 +198,12 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
 export function RadicalPlayer({ radical }: { radical: Radical }) {
   const voice = useVoice('zh');
   const scenes = useMemo(() => radicalScenes(radical), [radical]);
-  const captionOf = (scene: RadicalScene) => (scene === 'side' ? radical.side!.caption : scene === 'examples' ? radical.caption : '');
+  const captionOf = (scene: RadicalScene) => {
+    if (scene === 'side') return radical.side!.caption;
+    if (scene === 'examples') return radical.caption;
+    if (scene === 'join') return BUILT[radical.id].caption;
+    return scene.startsWith('part') ? BUILT[radical.id].parts[Number(scene.slice('part'.length))].caption : '';
+  };
   const playback = usePlayback(scenes.length, (at) => {
     if (scenes[at] === 'write') return loadCharData(radical.glyph).then((d) => d.strokes.length * STROKE_MS + 2000, () => 2000);
     return (scenes[at] === 'side' ? HOLD_MS + MORPH_MS : 0) + 2400 + captionOf(scenes[at]).length * 45;

@@ -92,6 +92,15 @@ export const PICTURES: Record<string, Shape[]> = {
     ['skin', 560, 130, 88],
     ['hair', 'M468 135A92 92 0 0 1 648 110Q610 110 580 75Q530 130 468 135Z'],
   ],
+  // The top of 走: someone swinging both arms.
+  swing: [
+    ['cloth', 'M500 600L400 890M520 600L630 890', 92],
+    ['skin', 'M490 340L300 400L190 270M540 340L720 410L850 540', 60],
+    ['dress', 'M515 340V570', 150],
+    ['skin', 515, 170, 98],
+    ['hair', 'M412 175A102 102 0 0 1 616 155Q570 145 540 105Q485 170 412 175Z'],
+    ['stone', 'M90 330Q80 220 160 140M950 480Q960 590 880 670', 20],
+  ],
   // A stream with water running off both sides.
   水: [
     ['water', 'M420 330Q330 590 130 790M850 300Q720 420 590 460M590 480Q720 680 920 740', 74],

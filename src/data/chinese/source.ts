@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { wordId } from '../../lib/chineseLesson';
 import { levelWords, parseCharacters, parseLessons, parseWordNotes } from '../../lib/chineseSource';
-import { buildRadical, radicalsOf } from '../../lib/radicalScenes';
+import { buildRadical, BUILT, RADICAL_LIST, radicalsOf } from '../../lib/radicalScenes';
 import { createCourse, type CourseUnit } from '../../lib/course';
 import { pinyinNames } from '../../lib/partNames';
 import hsk1 from '../hsk1-words.json';
@@ -55,7 +55,7 @@ for (const [char, note] of Object.entries(characters)) characters[char] = pinyin
 
 // Characters explained in earlier lessons only get a short reminder.
 const met = new Set<string>();
-// A radical is taught once, right before the first word that has it.
+// A radical is taught once, right before the first word that has it, after the radicals its own card mentions.
 const taught = new Set<string>();
 units.forEach((unit, i) => {
   unit.number = i + 1;
@@ -64,7 +64,7 @@ units.forEach((unit, i) => {
     lesson.known = [...own].filter((c) => met.has(c)).join('');
     own.forEach((c) => met.add(c));
     lesson.words.forEach((word, before) => {
-      for (const entry of [...word.text].flatMap((c) => radicalsOf(c, characters[c]))) {
+      for (const entry of [...word.text].flatMap((c) => radicalsOf(c, characters[c])).flatMap((r) => [...(BUILT[r.id]?.needs ?? []).map((id) => RADICAL_LIST.find((n) => n.id === id)!), r])) {
         if (taught.has(entry.id)) continue;
         taught.add(entry.id);
         (lesson.radicals ??= []).push({ radical: buildRadical(entry, characters), before });

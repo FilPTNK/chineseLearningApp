@@ -1,6 +1,8 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { APP_NAME } from '../lib/brand';
+import { currentStreak } from '../lib/streak';
 import { Logo } from '../components/Logo';
+import { useProgress } from '../state/ProgressContext';
 import { useSync, type SyncStatus } from '../sync/SyncProvider';
 
 const STATUS_TEXT: Record<SyncStatus, string> = {
@@ -288,12 +290,14 @@ function PasswordField({
   value,
   onChange,
   autoComplete,
+  autoFocus,
   hint,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete: 'current-password' | 'new-password';
+  autoFocus?: boolean;
   hint?: string;
 }) {
   const [visible, setVisible] = useState(false);
@@ -306,6 +310,7 @@ function PasswordField({
           required
           minLength={autoComplete === 'new-password' ? MIN_PASSWORD : undefined}
           autoComplete={autoComplete}
+          autoFocus={autoFocus}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -362,38 +367,133 @@ function NewPasswordPage() {
   );
 }
 
+/**
+ * One line of the account page: what it is, its value and one button. What the button opens replaces it below
+ * the line, and focus comes back to the button when that closes.
+ */
+function Row({
+  title,
+  detail,
+  action,
+  children,
+}: {
+  title: string;
+  detail?: ReactNode;
+  action?: { label: string; name?: string; onClick: () => void; disabled?: boolean; danger?: boolean };
+  /** The open form, or null while closed. */
+  children?: ReactNode;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const open = Boolean(children);
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    if (wasOpen.current && !open) button.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+  return (
+    <div className="account-row">
+      <div className="account-row__text">
+        <h3>{title}</h3>
+        {detail && <div className="account-row__detail">{detail}</div>}
+      </div>
+      {action && !open && (
+        <button
+          ref={button}
+          type="button"
+          className={`btn btn-small${action.danger ? ' account-row__danger' : ''}`}
+          onClick={action.onClick}
+          disabled={action.disabled}
+          aria-label={action.name}
+        >
+          {action.label}
+        </button>
+      )}
+      {open && <div className="account-row__form">{children}</div>}
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="account-group" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <div className="account-group__rows">{children}</div>
+    </section>
+  );
+}
+
+/** Who is logged in, next to the settings on wide screens. */
+function ProfileCard() {
+  const { displayName, email } = useSync();
+  const { state } = useProgress();
+  const name = displayName ?? email ?? '';
+  const streak = currentStreak(state.activity, new Date());
+  const days = Object.values(state.activity).filter((n) => n > 0).length;
+  return (
+    <aside className="account-profile" aria-label="Profile">
+      <span className="account-profile__avatar" aria-hidden="true">
+        {[...name][0]?.toUpperCase()}
+      </span>
+      <div className="account-profile__who">
+        <p className="account-profile__name">{name}</p>
+        {displayName && <p className="muted small">{email}</p>}
+      </div>
+      <dl className="account-profile__stats">
+        <div>
+          <dt>Day streak</dt>
+          <dd>{streak}</dd>
+        </div>
+        <div>
+          <dt>{days === 1 ? 'Day studied' : 'Days studied'}</dt>
+          <dd>{days}</dd>
+        </div>
+      </dl>
+    </aside>
+  );
+}
+
 function SignedInPage() {
   const sync = useSync();
   const { busy, error, run } = useAction();
+  const time = sync.lastSyncedAt && new Date(sync.lastSyncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   return (
-    <section className="page account">
+    <section className="page account is-signed-in">
       <h1>Account</h1>
       <GuestOffer />
-      <div className="field">
-        <p>
-          Logged in as <strong>{sync.displayName ?? sync.email}</strong>
-          {sync.displayName && <span className="muted"> · {sync.email}</span>}
-        </p>
-        <p className={`sync-status is-${sync.status}`} aria-live="polite">
-          {STATUS_TEXT[sync.status]}
-          {sync.lastSyncedAt && sync.status === 'synced' && (
-            <span className="muted"> · {new Date(sync.lastSyncedAt).toLocaleTimeString()}</span>
-          )}
-        </p>
-        <div className="button-row">
-          <button className="btn" onClick={sync.syncNow} disabled={busy || sync.status === 'syncing'}>
-            Sync now
-          </button>
-          <button className="btn btn-ghost" onClick={() => run(sync.signOut)} disabled={busy}>
-            {busy ? 'Logging out…' : 'Log out'}
-          </button>
+      <div className="account__grid">
+        <ProfileCard />
+        <div className="account__groups">
+          <Group title="Personal info">
+            <DisplayNameRow />
+            <Row title="Email" detail={sync.email} />
+            <PasswordRow />
+          </Group>
+          <Group title="Sync">
+            <Row
+              title="Progress"
+              detail={
+                <span className={`sync-status is-${sync.status}`} aria-live="polite">
+                  {STATUS_TEXT[sync.status]}
+                  {time && sync.status === 'synced' && <span className="muted"> · {time}</span>}
+                </span>
+              }
+              action={{ label: 'Sync now', onClick: sync.syncNow, disabled: busy || sync.status === 'syncing' }}
+            />
+            <Row
+              title="This device"
+              detail={
+                <>
+                  Your progress stays in your account when you log out.
+                  {error && <span className="error" role="alert"> {error}</span>}
+                </>
+              }
+              action={{ label: busy ? 'Logging out…' : 'Log out', onClick: () => void run(sync.signOut), disabled: busy }}
+            />
+          </Group>
+          <DataGroup />
         </div>
-        {error && <p className="error" role="alert">{error}</p>}
-        <p className="hint">You’ll return to guest progress when you log out. Log back in to pick up where you left off.</p>
       </div>
-      <DisplayNameSection />
-      <PasswordSection />
-      <DataSection />
     </section>
   );
 }
@@ -433,7 +533,7 @@ function GuestOffer() {
 
 const CONFIRM_WORD = 'DELETE';
 
-function DataSection() {
+function DataGroup() {
   const sync = useSync();
   const [deleting, setDeleting] = useState(false);
   const [typed, setTyped] = useState('');
@@ -450,17 +550,27 @@ function DataSection() {
   };
 
   return (
-    <>
-      <div className="field">
-        <h2>Your data</h2>
-        <p className="hint">Download everything stored in your account: progress, decks and settings.</p>
-        <button className="btn" onClick={download}>
-          Download my data
-        </button>
-      </div>
-      <div className="field">
-        <h2>Delete account</h2>
-        {deleting ? (
+    <Group title="Your data">
+      <Row
+        title="Download your data"
+        detail="Everything in your account: progress, decks and settings."
+        action={{ label: 'Download', name: 'Download my data', onClick: download }}
+      />
+      <Row
+        title="Delete account"
+        detail="Erases your account and all its progress on every device. It can’t be undone."
+        action={{
+          label: 'Delete',
+          name: 'Delete account…',
+          danger: true,
+          onClick: () => {
+            setTyped('');
+            setError(null);
+            setDeleting(true);
+          },
+        }}
+      >
+        {deleting && (
           <form
             className="auth-form"
             onSubmit={(e) => {
@@ -468,10 +578,9 @@ function DataSection() {
               void run(sync.deleteAccount);
             }}
           >
-            <p>This erases your account and all its progress on every device. It can’t be undone.</p>
             <label className="auth-form__field">
               <span>Type {CONFIRM_WORD} to confirm</span>
-              <input type="text" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+              <input type="text" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
             </label>
             {error && (
               <p className="error" role="alert">
@@ -487,24 +596,13 @@ function DataSection() {
               </button>
             </div>
           </form>
-        ) : (
-          <button
-            className="btn"
-            onClick={() => {
-              setTyped('');
-              setError(null);
-              setDeleting(true);
-            }}
-          >
-            Delete account…
-          </button>
         )}
-      </div>
-    </>
+      </Row>
+    </Group>
   );
 }
 
-function DisplayNameSection() {
+function DisplayNameRow() {
   const sync = useSync();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -526,20 +624,33 @@ function DisplayNameSection() {
   };
 
   return (
-    <div className="field">
-      <h2>Display name</h2>
-      {saved && !editing && (
-        <p className="auth-notice" role="status">
-          Display name updated.
-        </p>
-      )}
-      {editing ? (
+    <Row
+      title="Display name"
+      detail={
+        <>
+          {sync.displayName ?? 'Not set'}
+          {saved && !editing && <span className="account-row__saved" role="status">Display name updated.</span>}
+        </>
+      }
+      action={{
+        label: sync.displayName ? 'Change' : 'Add',
+        name: sync.displayName ? 'Change display name' : 'Add a display name',
+        onClick: () => {
+          setName(sync.displayName ?? '');
+          setEditing(true);
+          setSaved(false);
+          setError(null);
+        },
+      }}
+    >
+      {editing && (
         <form className="auth-form" onSubmit={save}>
           <label className="auth-form__field">
-            <span>Display name</span>
+            <span className="visually-hidden">Display name</span>
             <input
               type="text"
               required
+              autoFocus
               maxLength={MAX_NAME}
               autoComplete="nickname"
               value={name}
@@ -560,27 +671,12 @@ function DisplayNameSection() {
             </button>
           </div>
         </form>
-      ) : (
-        <>
-          <p>{sync.displayName ?? <span className="muted">Not set</span>}</p>
-          <button
-            className="btn"
-            onClick={() => {
-              setName(sync.displayName ?? '');
-              setEditing(true);
-              setSaved(false);
-              setError(null);
-            }}
-          >
-            {sync.displayName ? 'Change display name' : 'Add a display name'}
-          </button>
-        </>
       )}
-    </div>
+    </Row>
   );
 }
 
-function PasswordSection() {
+function PasswordRow() {
   const sync = useSync();
   const [changing, setChanging] = useState(false);
   const [password, setPassword] = useState('');
@@ -595,27 +691,34 @@ function PasswordSection() {
     }
     run(async () => {
       await sync.updatePassword(password);
-      setPassword('');
       setChanging(false);
       setSaved(true);
     });
   };
 
   return (
-    <div className="field">
-      <h2>Password</h2>
-      {saved && !changing && (
-        <p className="auth-notice" role="status">
-          Password updated.
-        </p>
-      )}
-      {changing ? (
+    <Row
+      title="Password"
+      detail={saved && !changing ? <span className="account-row__saved" role="status">Password updated.</span> : 'Used to log in on any device.'}
+      action={{
+        label: 'Change',
+        name: 'Change password',
+        onClick: () => {
+          setPassword('');
+          setError(null);
+          setChanging(true);
+          setSaved(false);
+        },
+      }}
+    >
+      {changing && (
         <form className="auth-form" onSubmit={changePassword}>
           <PasswordField
             label="New password"
             value={password}
             onChange={setPassword}
             autoComplete="new-password"
+            autoFocus
             hint={`At least ${MIN_PASSWORD} characters.`}
           />
           {error && (
@@ -632,17 +735,7 @@ function PasswordSection() {
             </button>
           </div>
         </form>
-      ) : (
-        <button
-          className="btn"
-          onClick={() => {
-            setChanging(true);
-            setSaved(false);
-          }}
-        >
-          Change password
-        </button>
       )}
-    </div>
+    </Row>
   );
 }

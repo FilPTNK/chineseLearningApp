@@ -32,6 +32,14 @@ test('teaches radicals with the pictures from Lessons', async ({ page }) => {
   await page.goBack();
   await expect(dialog).toHaveCount(0);
 
+  // One explained by its parts: each part beside its own picture.
+  await page.getByRole('button', { name: /Bộ zǒu/ }).click();
+  const built = page.getByRole('dialog', { name: 'Bộ zǒu' });
+  await built.getByRole('button', { name: 'Next scene' }).click();
+  await expect(built.getByRole('img', { name: 'người vung hai tay' })).toBeVisible();
+  await expect(built.getByText(/^Phần trên:/)).toBeVisible();
+  await page.keyboard.press('Escape');
+
   // One without a picture is written.
   await page.getByRole('button', { name: /Bộ mǎ/ }).click();
   await expect(page.getByRole('dialog', { name: 'Bộ mǎ' }).getByRole('img', { name: '马' })).toBeVisible();

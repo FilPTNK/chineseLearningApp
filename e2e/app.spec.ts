@@ -195,6 +195,9 @@ test('shows the Chinese links and opens settings from the gear', async ({ page, 
   await settings.click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(settings).toHaveAttribute('aria-current', 'page');
+  // Pages shared by both languages keep the navigation of the one used last.
+  await learning.getByRole('link', { name: 'Lessons' }).click();
+  await expect(page).toHaveURL(/\/zh\/lessons$/);
 });
 
 test('keeps the HSK word lessons in the Dictionary', async ({ page }) => {

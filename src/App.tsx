@@ -141,7 +141,8 @@ export function App() {
   const pathLanguage = languageOfPath(pathname);
   // Shared pages (settings, account, about) keep the skin of the language used last.
   const language: Language = pathLanguage ?? last ?? 'zh';
-  const showNav = pathLanguage !== null;
+  // They keep its navigation too. Only the language picker, before any language is chosen, has none.
+  const showNav = (pathLanguage ?? last) !== null;
   // Course lessons and quizzes are full screen; the page has its own close button.
   const immersive = /^\/(?:ko|zh)\/(lessons\/[^/]+|review)$/.test(pathname);
 
@@ -197,7 +198,7 @@ export function App() {
           </nav>
         )}
         <div className="topbar__end">
-          {(showNav || last) && <LanguageSwitch current={language} />}
+          {showNav && <LanguageSwitch current={language} />}
           <nav className="topbar__tools" aria-label="Personal">
             <ThemeToggle />
             <NavLink to="/settings" className="topbar__link topbar__link--icon" aria-label="Settings" title="Settings">

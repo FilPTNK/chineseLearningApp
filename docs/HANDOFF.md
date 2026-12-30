@@ -2,20 +2,33 @@
 
 Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: tiếng Hàn ngang tiếng Trung, bản đồ K-pop (2026-12-30, đã push lên `hgt`)
+## Mới nhất: trang Account mới (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** trang Account giống Facebook hoặc Claude, và không mất thanh điều hướng khi vào đó.
+- **Điều hướng:** Settings, Account, About, Privacy, Terms giờ giữ thanh Home, Plan, Lessons… của ngôn ngữ dùng gần nhất. Chỉ trang chọn ngôn ngữ lần đầu là không có.
+- **Trang Account:** thẻ hồ sơ bên trái, bên phải là ba nhóm Personal info, Sync, Your data; mỗi dòng một nút, form mở ngay dưới dòng. Chức năng giữ nguyên.
+- Settings vẫn theo kiểu cũ.
+
+## Bộ zǒu (走) dạy theo cấu tạo (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** không viết 走 đè lên hình người chạy nữa mà phân tích: phần trên là người vung hai tay, phần dưới 止 là bàn chân, ghép lại là người đang chạy.
+- Dữ liệu ở `BUILT` trong `src/lib/radicalScenes.ts`; bộ khác muốn dạy kiểu này thì thêm một mục và hình cho từng phần. Hiện chỉ có 走.
+- **Theo góp ý của người dùng**, bộ dà (大) và zhǐ (止) được dạy ngay trước 走 ở bài 3, vì chú thích của 走 nhắc tới chúng (`needs`). Trước đó chúng nằm ở bài 10 và 31.
+
+## Tiếng Hàn ngang tiếng Trung, bản đồ K-pop (2026-12-30, đã push lên `hgt`)
 
 - **Người dùng yêu cầu** chủ đề K-pop cho Lessons tiếng Hàn và đưa mọi tính năng bên Trung sang bên Hàn, trừ phần bộ thủ. Người dùng muốn biểu tượng ai cũng biết như K-pop, không phải hanok.
 - **Bản đồ:** `Concert.tsx`. Unit là sân khấu, bài là lightstick, mỗi phần xong thì sáng một đèn. Tự vẽ hoàn toàn, không dùng tên hay mẫu lightstick của nhóm nhạc thật.
 - **Bài học:** 13 unit Hangul và 36 bài Phần 1 chia phần ngắn, tối đa 3 chữ hoặc từ mới mỗi phần. Từng âm tiết được viết ra rồi sáng từng chữ cái kèm âm. Có trang viết và câu viết tay ở Hangul và Unit 1.
 - **Nét Hangul** ghép từ 40 chữ cái trong `jamo.ts` (`src/lib/hangulStrokes.ts`), nên mọi khung viết dùng được cho tiếng Hàn mà không cần tải dữ liệu.
-- **Còn lại:** Study plan `/ko/plan`, Dictionary `/ko/dictionary`, luyện viết `/ko/practice`, biểu đồ tiến độ ở trang chủ.
+- **Ngoài ra đã có:** Study plan `/ko/plan`, Dictionary `/ko/dictionary`, luyện viết `/ko/practice`, biểu đồ tiến độ ở trang chủ.
 - **Đã bỏ tab Review** theo yêu cầu người dùng, làm như bên Trung: số thẻ đến hạn hiện trên Lessons, vào ôn từ trang chủ hoặc nút trong Lessons.
 - **Không có ở bên Hàn:** câu ví dụ thu âm sẵn và nghĩa tiếng Việt, vì chưa có dữ liệu.
 - **Chưa kiểm tra:** giọng đọc tiếng Hàn (máy này không có), viết trên điện thoại thật, người bản ngữ soát.
 
 ## Study plan (2026-12-30, đã push lên `hgt`)
 
-- **Người dùng yêu cầu** làm study plan giống Aniko (aniko.ai/sat/study-plan), kèm trang cài đặt, thêm spaced repetition. Chỉ có cho tiếng Trung.
+- **Người dùng yêu cầu** làm study plan giống Aniko (aniko.ai/sat/study-plan), kèm trang cài đặt, thêm spaced repetition. Tiếng Hàn sau đó cũng có.
 - **Trang:** `/zh/plan` (lịch theo tuần, việc hôm nay, số ngày còn lại) và `/zh/plan/settings` (cấp, ngày đích, phút mỗi thứ, checkpoint, làm lại kế hoạch; dự đoán ngày xong cập nhật khi chỉnh). Trang chủ có thẻ "Today's plan". Trên điện thoại vào từ trang chủ vì thanh dưới chỉ chứa 5 mục.
 - **Cách tính:** `src/lib/studyPlan.ts` chạy trước lịch ôn Leitner, mỗi ngày xếp từ đến hạn trước rồi mới tới bài mới. Không lưu lịch, chỉ lưu cài đặt và nhật ký việc đã xong, nên không cần sửa Supabase.
 - **Người dùng đã yêu cầu bỏ** phần Focus (tỉ lệ bài mới/ôn, chọn loại ôn) và mục "How words come back", đừng thêm lại. Tỉ lệ cố định: ôn tối đa 40% thời gian mỗi ngày khi còn bài mới.
@@ -23,7 +36,7 @@ Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm v
 
 ## Dictionary: gộp Vocabulary và Radicals (2026-12-30, đã push lên `hgt`)
 
-- **Người dùng yêu cầu** gộp hai trang, bỏ số nét, một ô tìm kiếm chung, bộ thủ dạy bằng hình như trong Lessons. Trang mới là `/zh/dictionary`; link cũ tự chuyển. Tiếng Hàn giữ Vocabulary.
+- **Người dùng yêu cầu** gộp hai trang, bỏ số nét, một ô tìm kiếm chung, bộ thủ dạy bằng hình như trong Lessons. Trang mới là `/zh/dictionary`; link cũ tự chuyển. Tiếng Hàn sau đó cũng có Dictionary.
 - **Tìm kiếm** theo chữ Hán, pinyin, tiếng Anh, tiếng Việt. Nghĩa tiếng Việt chỉ có cho 3.557 từ HSK 1–5 đã soạn trong khoá học.
 - **Bộ thủ:** 59 bộ có hình và hoạt ảnh của Lessons; 155 bộ còn lại chưa có hình, chỉ viết từng nét rồi cho chữ ví dụ nếu có.
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AccountPage, authMessage } from '../pages/Account';
 
 const sync = {
@@ -23,6 +23,7 @@ const sync = {
 };
 
 vi.mock('../sync/SyncProvider', () => ({ useSync: () => sync }));
+vi.mock('../state/ProgressContext', () => ({ useProgress: () => ({ state: { activity: { '2026-01-01': 4, '2026-01-02': 0 } } }) }));
 
 const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -129,7 +130,8 @@ describe('AccountPage', () => {
     sync.displayName = 'Mei';
     sync.updateDisplayName.mockResolvedValue(undefined);
     render(<AccountPage />);
-    expect(screen.getByText('· me@example.com')).toBeInTheDocument();
+    expect(within(screen.getByRole('complementary', { name: 'Profile' })).getByText('me@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Day studied').nextSibling).toHaveTextContent('1');
     fireEvent.click(screen.getByRole('button', { name: 'Change display name' }));
     expect(screen.getByLabelText('Display name')).toHaveValue('Mei');
     type('Display name', ' Mei Lin ');
@@ -142,11 +144,12 @@ describe('AccountPage', () => {
     sync.email = 'me@example.com';
     sync.updatePassword.mockResolvedValue(undefined);
     render(<AccountPage />);
-    expect(screen.getByText('me@example.com')).toBeInTheDocument();
+    expect(screen.getAllByText('me@example.com')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
     type(/^New password/, 'another-pass');
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
     expect(await screen.findByText('Password updated.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change password' })).toHaveFocus();
   });
 
   it('shows the password only when asked', () => {

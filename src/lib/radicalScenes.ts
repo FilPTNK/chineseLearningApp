@@ -141,9 +141,29 @@ export function radicalsOf(char: string, note?: CharNote): Entry[] {
   return [...itself, ...parts];
 }
 
-export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples';
-export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'> & Partial<Radical>): RadicalScene[] =>
-  radical.plain ? ['write', ...(radical.examples?.length ? (['examples'] as const) : [])] : ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
+/**
+ * Radicals explained by what they are made of, because no single picture fits their strokes: the character, each
+ * part next to its own picture, then the pictures joined. The character is never written over a picture.
+ * `needs`: radicals the captions mention, so lessons teach them first.
+ */
+export const BUILT: Record<string, { needs: string[]; parts: { picture: string; label: string; strokes: number[]; caption: string }[]; caption: string }> = {
+  走: {
+    needs: ['大', '止'],
+    parts: [
+      { picture: 'swing', label: 'người vung hai tay', strokes: [0, 1, 2], caption: 'Phần trên: vốn là 大 (dà), một người đang vung hai tay. Nét chữ nay đã đổi khác.' },
+      { picture: '止', label: 'bàn chân', strokes: [3, 4, 5, 6], caption: 'Phần dưới: 止 (zhǐ), bàn chân đang bước. Nét cuối kéo dài để đỡ phần trên.' },
+    ],
+    caption: 'Tay vung hết cỡ, chân bước liên tục: một người đang chạy.',
+  },
+};
+
+/** `part0`, `part1`… are the parts of a radical in BUILT. */
+export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples' | 'join' | `part${number}`;
+export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'> & Partial<Radical>): RadicalScene[] => {
+  if (radical.plain) return ['write', ...(radical.examples?.length ? (['examples'] as const) : [])];
+  if (BUILT[radical.id]) return ['write', ...BUILT[radical.id].parts.map((_, i) => `part${i}` as const), 'join', 'examples'];
+  return ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
+};
 
 /** The same line with `count` evenly spaced points, so two lines can be blended point by point. */
 export function resample(line: Point[], count = 32): Point[] {
