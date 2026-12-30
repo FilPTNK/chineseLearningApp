@@ -63,7 +63,7 @@ export interface CourseLesson {
   words: CourseWord[];
   dialogue: Line[];
   practice: Exercise[];
-  /** Characters of the new words that earlier lessons explained. Chinese only. */
+  /** Characters or syllables of the new words that earlier lessons explained. */
   known?: string;
   /** Radicals to teach with a picture, each right before the word at that index. Chinese only. */
   radicals?: { radical: Radical; before: number }[];
@@ -100,7 +100,7 @@ export interface Course {
   wordId: (text: string) => string;
   /** The lesson after this one, when it may be in a unit that isn't loaded. */
   after?: (lesson: CourseLesson) => Pick<CourseLesson, 'slug' | 'title'> | undefined;
-  /** Teach words one at a time by taking characters apart, and keep the dialogue for last. */
+  /** Teach words one at a time by taking them apart, and keep the dialogue for last. */
   wordByWord?: boolean;
 }
 

@@ -13,6 +13,8 @@ export type Side = 'left' | 'right' | 'top' | 'bottom';
 export interface Radical {
   /** Its picture. The glyph itself, or the pinyin when two radicals look the same (月, 阝). */
   id: string;
+  /** Has no picture yet: only written, then shown in a few characters. Dictionary only. */
+  plain?: true;
   glyph: string;
   pinyin: string;
   meaning: string;
@@ -140,7 +142,8 @@ export function radicalsOf(char: string, note?: CharNote): Entry[] {
 }
 
 export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples';
-export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'>): RadicalScene[] => ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
+export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'> & Partial<Radical>): RadicalScene[] =>
+  radical.plain ? ['write', ...(radical.examples?.length ? (['examples'] as const) : [])] : ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
 
 /** The same line with `count` evenly spaced points, so two lines can be blended point by point. */
 export function resample(line: Point[], count = 32): Point[] {

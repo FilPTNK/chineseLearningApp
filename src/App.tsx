@@ -2,13 +2,16 @@ import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'reac
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Icon, type IconName } from './components/Icon';
+import { Loading } from './components/Loading';
 import { Logo } from './components/Logo';
 import { APP_NAME } from './lib/brand';
 import { courseCards, forLanguage, LANGUAGE_INFO, LANGUAGES, languageOfPath, setLastLanguage, useLastLanguage, writingCards, type Language } from './lib/language';
 import { isDue, type Card } from './lib/srs';
+import { useSplashDone } from './lib/splash';
 import { refreshThemeColor, toggleTheme, useTheme } from './lib/theme';
 import { AboutPage } from './pages/About';
 import { AccountPage } from './pages/Account';
+import { DictionaryPage } from './pages/Dictionary';
 import { DeckEditorPage } from './pages/DeckEditor';
 import { FlashcardsPage } from './pages/Flashcards';
 import { HomePage } from './pages/Home';
@@ -16,7 +19,6 @@ import { KoreanHomePage } from './pages/korean/KoreanHome';
 import { PrivacyPage, TermsPage } from './pages/Legal';
 import { PracticePage } from './pages/Practice';
 import { SettingsPage } from './pages/Settings';
-import { VocabularyPage } from './pages/Vocabulary';
 import { WelcomePage } from './pages/Welcome';
 import { useProgress } from './state/ProgressContext';
 import { useSync } from './sync/SyncProvider';
@@ -27,11 +29,11 @@ const LessonReviewPage = lazy(() => import('./pages/LessonReview'));
 const StudyPlanPage = lazy(() => import('./pages/StudyPlan'));
 const StudyPlanSettingsPage = lazy(() => import('./pages/StudyPlanSettings'));
 const LessonPage = lazy(() => import('./pages/Lesson').then((module) => ({ default: module.LessonPage })));
-const RadicalsPage = lazy(() => import('./pages/Radicals').then((module) => ({ default: module.RadicalsPage })));
 const KoreanLessonsPage = lazy(() => import('./pages/korean/KoreanLessons'));
 const KoreanUnitPage = lazy(() => import('./pages/korean/KoreanUnit'));
 const KoreanReviewPage = lazy(() => import('./pages/korean/KoreanReview'));
-const KoreanVocabularyPage = lazy(() => import('./pages/korean/KoreanVocabulary'));
+const KoreanDictionaryPage = lazy(() => import('./pages/korean/KoreanDictionary'));
+const KoreanPracticePage = lazy(() => import('./pages/korean/KoreanPractice'));
 const KoreanWordsPage = lazy(() => import('./pages/korean/KoreanWords'));
 const KoreanFlashcardsPage = lazy(() => import('./pages/korean/KoreanFlashcards'));
 
@@ -53,16 +55,15 @@ const NAV: Record<Language, Destination[]> = {
     { path: '/zh', label: 'Home', icon: 'home', end: true },
     { path: '/zh/plan', label: 'Plan', icon: 'calendar', wide: true },
     { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review'] },
-    { path: '/zh/vocabulary', label: 'Vocabulary', icon: 'list', due: 'writing', also: ['/zh/practice'] },
+    { path: '/zh/dictionary', label: 'Dictionary', icon: 'search', due: 'writing', also: ['/zh/practice'] },
     { path: '/zh/flashcards', label: 'Flashcards', icon: 'cards' },
-    { path: '/zh/radicals', label: 'Radicals', icon: 'radical' },
   ],
   ko: [
     { path: '/ko', label: 'Home', icon: 'home', end: true },
-    { path: '/ko/lessons', label: 'Lessons', icon: 'book' },
-    { path: '/ko/vocabulary', label: 'Vocabulary', icon: 'list' },
+    { path: '/ko/plan', label: 'Plan', icon: 'calendar', wide: true },
+    { path: '/ko/lessons', label: 'Lessons', icon: 'book', due: 'ko', also: ['/ko/review'] },
+    { path: '/ko/dictionary', label: 'Dictionary', icon: 'search', also: ['/ko/practice'] },
     { path: '/ko/flashcards', label: 'Flashcards', icon: 'cards' },
-    { path: '/ko/review', label: 'Review', icon: 'target', due: 'ko' },
   ],
 };
 
@@ -71,9 +72,16 @@ const LEGACY_PATHS = ['/lessons', '/lessons/*', '/radicals', '/skills', '/practi
 
 function LegacyRedirect() {
   const { pathname, search } = useLocation();
-  // The HSK lessons that used to live at /lessons are now in Vocabulary.
-  const path = pathname.replace(/^\/lessons/, '/vocabulary');
+  // The HSK lessons that used to live at /lessons are now in the Dictionary.
+  const path = pathname.replace(/^\/lessons/, '/dictionary');
   return <Navigate to={`/zh${path}${search}`} replace />;
+}
+
+function DictionaryRedirect() {
+  const { pathname, search } = useLocation();
+  if (pathname.includes('/vocabulary')) return <Navigate to={`${pathname.replace('/vocabulary', '/dictionary')}${search}`} replace />;
+  const q = new URLSearchParams(search).get('q');
+  return <Navigate to={`/zh/dictionary?hsk=radicals${q ? `&q=${encodeURIComponent(q)}` : ''}`} replace />;
 }
 
 function ScrollToTop() {
@@ -115,7 +123,7 @@ function LanguageSwitch({ current }: { current: Language }) {
 }
 
 function Lazy({ children, label }: { children: ReactNode; label: string }) {
-  return <Suspense fallback={<p className="page muted" role="status">Loading {label}…</p>}>{children}</Suspense>;
+  return <Suspense fallback={<Loading label={`Loading ${label}…`} />}>{children}</Suspense>;
 }
 
 /** The first visit shows the language picker; after that the root opens the language used last. */
@@ -125,6 +133,7 @@ function RootRoute() {
 }
 
 export function App() {
+  useSplashDone();
   const { state } = useProgress();
   const sync = useSync();
   const { pathname } = useLocation();
@@ -174,7 +183,7 @@ export function App() {
                   {due > 0 && <span className="badge">{due}</span>}
                 </>
               );
-              // A page that belongs to this destination (Practice under Vocabulary) highlights it too.
+              // A page that belongs to this destination (Practice under Dictionary) highlights it too.
               return also?.includes(pathname) ? (
                 <Link key={path} to={path} className="active" aria-current="page">
                   {content}
@@ -215,14 +224,16 @@ export function App() {
             <Route path="/zh" element={<HomePage />} />
             <Route path="/zh/lessons" element={<Lazy label="lessons"><LessonsPage /></Lazy>} />
             <Route path="/zh/lessons/:slug" element={<Lazy label="lesson"><ChineseLessonPage /></Lazy>} />
-            <Route path="/zh/plan" element={<Lazy label="your plan"><StudyPlanPage /></Lazy>} />
-            <Route path="/zh/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage /></Lazy>} />
+            <Route path="/zh/plan" element={<Lazy label="your plan"><StudyPlanPage key="zh" language="zh" /></Lazy>} />
+            <Route path="/zh/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage key="zh" language="zh" /></Lazy>} />
             <Route path="/zh/review" element={<Lazy label="review"><LessonReviewPage /></Lazy>} />
-            <Route path="/zh/vocabulary/:lessonId" element={<Lazy label="lesson"><LessonPage /></Lazy>} />
-            <Route path="/zh/vocabulary" element={<VocabularyPage />} />
+            <Route path="/zh/dictionary/:lessonId" element={<Lazy label="lesson"><LessonPage /></Lazy>} />
+            <Route path="/zh/dictionary" element={<DictionaryPage />} />
+            {/* Vocabulary and Radicals became the Dictionary. */}
+            <Route path="/zh/vocabulary/*" element={<DictionaryRedirect />} />
+            <Route path="/zh/radicals" element={<DictionaryRedirect />} />
             {/* The Skills page was removed; send old links home. */}
             <Route path="/zh/skills" element={<Navigate to="/zh" replace />} />
-            <Route path="/zh/radicals" element={<Lazy label="radicals"><RadicalsPage /></Lazy>} />
             <Route path="/zh/practice" element={<PracticePage />} />
             <Route path="/zh/flashcards" element={<FlashcardsPage />} />
             <Route path="/zh/flashcards/decks/new" element={<DeckEditorPage />} />
@@ -232,11 +243,15 @@ export function App() {
             <Route path="/ko/lessons" element={<Lazy label="lessons"><KoreanLessonsPage /></Lazy>} />
             <Route path="/ko/lessons/:slug" element={<Lazy label="lesson"><KoreanUnitPage /></Lazy>} />
             <Route path="/ko/review" element={<Lazy label="review"><KoreanReviewPage /></Lazy>} />
-            <Route path="/ko/vocabulary" element={<Lazy label="vocabulary"><KoreanVocabularyPage /></Lazy>} />
-            <Route path="/ko/vocabulary/:lessonId" element={<Lazy label="words"><KoreanWordsPage /></Lazy>} />
+            <Route path="/ko/plan" element={<Lazy label="your plan"><StudyPlanPage key="ko" language="ko" /></Lazy>} />
+            <Route path="/ko/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage key="ko" language="ko" /></Lazy>} />
+            <Route path="/ko/practice" element={<Lazy label="practice"><KoreanPracticePage /></Lazy>} />
+            <Route path="/ko/dictionary" element={<Lazy label="dictionary"><KoreanDictionaryPage /></Lazy>} />
+            <Route path="/ko/vocabulary/*" element={<DictionaryRedirect />} />
+            <Route path="/ko/dictionary/:lessonId" element={<Lazy label="words"><KoreanWordsPage /></Lazy>} />
             <Route path="/ko/flashcards/*" element={<Lazy label="flashcards"><KoreanFlashcardsPage /></Lazy>} />
-            {/* The chart is now the first tab of Vocabulary. */}
-            <Route path="/ko/chart" element={<Navigate to="/ko/vocabulary" replace />} />
+            {/* The chart is now the first tab of the Dictionary. */}
+            <Route path="/ko/chart" element={<Navigate to="/ko/dictionary" replace />} />
 
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />

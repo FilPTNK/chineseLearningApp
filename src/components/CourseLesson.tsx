@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FinishScreen } from './FinishScreen';
 import { Icon } from './Icon';
 import { DialogueScreen, GrammarScreen, Say } from './LessonScreens';
 import { QuizRunner, type QuizResult } from './QuizRunner';
@@ -12,6 +13,7 @@ import { buildLessonQuiz } from '../lib/courseQuiz';
 import { cardsOf } from '../lib/lessonParts';
 import { useVoice } from '../lib/speech';
 import { knownCharacters } from '../lib/wordScenes';
+import { askedWord } from '../lib/partQuiz';
 import { useProgress } from '../state/ProgressContext';
 
 type Step = 'intro' | 'dialogue' | 'words' | 'grammar' | 'quiz' | 'done';
@@ -50,7 +52,14 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
   const next = course.after ? course.after(lesson) : course.lessons[course.lessons.indexOf(lesson) + 1];
   const label = `${lessonLabel(course, lesson)} · ${lesson.title}`;
 
+  // Words answered wrong in this round, by their text.
+  const missed = useRef(new Set<string>());
+  const noteMiss = (question: Question, correct: boolean) => {
+    if (!correct && askedWord(question)) missed.current.add(question.item.text);
+  };
+
   const startQuiz = () => {
+    missed.current = new Set();
     setQuestions(buildLessonQuiz(course, lesson, { listen: voice }));
     setRound((r) => r + 1);
     setStep('quiz');
@@ -105,39 +114,40 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
   }
 
   if (step === 'quiz') {
-    return <QuizRunner key={round} questions={questions} label={label} language={language} exitTo={path} onFinish={finish} />;
+    return <QuizRunner key={round} questions={questions} label={label} language={language} exitTo={path} onAnswer={noteMiss} onFinish={finish} />;
   }
 
   if (step === 'done') {
     return (
-      <section className="page quiz-page lesson-done">
-        <p className="done-mark" aria-hidden="true">
-          <Icon name="check" />
-        </p>
-        <h1>Lesson complete</h1>
-        <p className="muted">
-          {result ? `${result.correct} of ${result.total} right on the first try. ` : ''}
-          The words and the <span lang={lang}>{lesson.pattern}</span> pattern are now in your review deck.
-        </p>
-        <div className="button-row">
-          {next ? (
-            <Link to={`${path}/${next.slug}`} className="btn btn-primary btn-large">
-              Next: {next.title}
-              <Icon name="arrow" />
+      <FinishScreen
+        title="Lesson complete"
+        score={result ?? undefined}
+        words={lesson.words.map((w) => ({ id: w.text, text: w.text, roman: w.roman, sound: '', say: w.text, meaning: w.en }))}
+        missed={missed.current}
+        lang={lang}
+        actions={
+          <>
+            {next ? (
+              <Link to={`${path}/${next.slug}`} className="btn btn-primary btn-large">
+                Next: {next.title}
+                <Icon name="arrow" />
+              </Link>
+            ) : (
+              <Link to={course.reviewPath} className="btn btn-primary btn-large">
+                Review now
+              </Link>
+            )}
+            <button className="btn" onClick={startQuiz}>
+              Quiz me again
+            </button>
+            <Link to={`/${language}`} className="btn btn-ghost">
+              Home
             </Link>
-          ) : (
-            <Link to={course.reviewPath} className="btn btn-primary btn-large">
-              Review now
-            </Link>
-          )}
-          <button className="btn" onClick={startQuiz}>
-            Quiz me again
-          </button>
-          <Link to={`/${language}`} className="btn btn-ghost">
-            Home
-          </Link>
-        </div>
-      </section>
+          </>
+        }
+      >
+        The words and the <span lang={lang}>{lesson.pattern}</span> pattern are now in your review deck.
+      </FinishScreen>
     );
   }
 

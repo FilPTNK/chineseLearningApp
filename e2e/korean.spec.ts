@@ -31,8 +31,11 @@ test.beforeEach(async ({ page }) => {
 
 const notes = (page: Page) => page.evaluate(() => (window as unknown as { __notes: number }).__notes);
 
-/** Answers the current question, right or wrong. Handles reading and word-building questions. */
+/** Answers the current question, right or wrong: reading, finding or building. Writing by hand is swapped for one to tap. */
 async function answer(page: Page, right: boolean) {
+  const heading = page.locator('h1').first();
+  if (/^Write /.test(await heading.innerText())) await page.getByRole('button', { name: 'Can’t write now' }).click();
+  const sought = (await page.locator('.quiz').innerText()).match(/Which one is read (\w+)\?/)?.[1];
   const target = page.locator('.spell__target b');
   if (await target.isVisible()) {
     const word = [...WORDS[(await target.textContent())!.trim()]];
@@ -42,16 +45,16 @@ async function answer(page: Page, right: boolean) {
     for (const syllable of picks) await tiles.nth(names.indexOf(syllable)).click();
     return;
   }
-  const glyph = (await page.locator('.quiz__glyph').textContent())!.trim();
+  const expected = sought ? Object.keys(VOWELS).find((l) => VOWELS[l] === sought) : VOWELS[(await page.locator('.quiz__glyph').textContent())!.trim()];
   const options = page.getByRole('group', { name: 'Answers' }).getByRole('button');
   const names = await options.evaluateAll((buttons) => buttons.map((b) => b.lastChild?.textContent ?? ''));
-  await options.nth(names.findIndex((name) => (name === VOWELS[glyph]) === right)).click();
+  await options.nth(names.findIndex((name) => (name === expected) === right)).click();
 }
 
 /** Answers every question correctly until the finish screen shows. */
 async function answerAll(page: Page) {
-  const done = page.getByRole('heading', { name: /complete$/ });
-  const question = page.locator('.quiz__glyph, .spell__target');
+  const done = page.getByRole('heading', { name: /(complete|done)$/ });
+  const question = page.locator('.quiz h1');
   for (let i = 0; i < 30; i++) {
     // Wait for the next question or the finish screen, whichever comes.
     await expect(question.or(done).first()).toBeVisible();
@@ -68,7 +71,7 @@ test('picks a language on the first visit and remembers it', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'What would you like to learn?' })).toBeVisible();
   await page.getByRole('link', { name: /Korean/ }).first().click();
   await expect(page).toHaveURL(/\/ko$/);
-  await expect(page.getByRole('heading', { name: 'Learn to read Korean' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Learn to read and write Korean' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-lang', 'ko');
 
   await page.goto('/');
@@ -80,41 +83,42 @@ test('picks a language on the first visit and remembers it', async ({ page }) =>
   await expect(page.locator('html')).toHaveAttribute('data-lang', 'zh');
 });
 
-test('learns the vowels, then reviews them', async ({ page }) => {
-  test.slow(); // a whole unit and a review: about 20 questions
+/** Opens the quiz of a lesson part without its study pages. */
+const skipToQuiz = (page: Page) => page.getByRole('button', { name: 'Skip to the quiz' }).click();
+
+test('learns the first vowels, then reviews them', async ({ page }) => {
+  test.slow();
   await page.goto('/ko');
   await page.getByRole('link', { name: 'Start the first unit' }).click();
-  await expect(page.getByRole('heading', { name: 'Basic vowels' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('no Korean voice');
-  await page.getByRole('button', { name: 'Learn them' }).click();
-
-  // Each letter card draws the letter stroke by stroke. ㅏ is not presented as "ㅣ plus a stroke":
-  // the two sound nothing alike, so only letters with a related sound are linked.
-  await expect(page.locator('.letter-card__roman')).toContainText('i');
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('img', { name: 'How to write ㅏ, stroke by stroke.' })).toBeVisible();
-  await expect(page.locator('.letter-build__from')).toHaveCount(0);
-  await expect(page.getByText('The short stroke points right.')).toBeVisible();
+  // Straight into the first two letters, each drawn stroke by stroke.
+  await expect(page.getByText('Letter 1 of 2')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'How to write ㅣ, stroke by stroke.' })).toBeVisible();
   await page.getByRole('button', { name: 'Watch again' }).click();
-  await expect(page.getByRole('img', { name: 'How to write ㅏ, stroke by stroke.' })).toBeVisible();
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Write', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Write the new letters' })).toBeVisible();
+  await page.getByRole('button', { name: 'How it works' }).click();
+  await expect(page.getByRole('heading', { name: 'Unit 1: Basic vowels' })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('no Korean voice');
   await page.getByRole('button', { name: 'Start the quiz' }).click();
 
-  // A wrong answer plays a sound and comes back at the end. Six letters plus three words to build.
+  // A wrong answer plays a sound and comes back at the end. Each letter is read, found and written.
   await answer(page, false);
   await expect(page.getByRole('status').filter({ hasText: 'come back at the end' })).toBeVisible();
   expect(await notes(page)).toBe(2);
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('2 / 10')).toBeVisible();
-
+  await expect(page.getByText('2 / 7')).toBeVisible();
   await answerAll(page);
-  await expect(page.getByText('8 of 9 right on the first try.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Part 1 of 3 done' })).toBeVisible();
+  await expect(page.getByText('1 of 3 parts done.')).toBeAttached();
 
-  // The home page counts the letters, and they are due for review.
-  await page.getByRole('link', { name: 'Home' }).last().click();
-  await expect(page.getByRole('link', { name: /6\s*Letters and words learned/ })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Learning', exact: true }).getByRole('link', { name: /Review/ }).click();
+  // Back at its lightstick on the map. The letters come back tomorrow, or now when asked.
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/ko\/lessons\?level=hangul#ko:basic-vowels$/);
+  await page.goto('/ko');
+  await expect(page.getByRole('link', { name: /2\s*Letters and words learned/ })).toBeVisible();
+  await page.getByRole('link', { name: /Due for review/ }).click();
+  await page.getByRole('button', { name: 'Practice ahead' }).click();
   await answerAll(page);
   await expect(page.getByRole('heading', { name: 'Review complete' })).toBeVisible();
 
@@ -122,11 +126,11 @@ test('learns the vowels, then reviews them', async ({ page }) => {
   await page.goto('/zh');
   await expect(page.getByRole('heading', { name: 'Learn to write Chinese, stroke by stroke' })).toBeVisible();
 
-  // The chart, now the first tab of Vocabulary, marks what was learned.
+  // The chart, now the first tab of the Dictionary, marks what was learned.
   await page.goto('/ko/chart');
-  await expect(page).toHaveURL(/\/ko\/vocabulary$/);
+  await expect(page).toHaveURL(/\/ko\/dictionary$/);
   await expect(page.locator('.jamo')).toHaveCount(40);
-  await expect(page.locator('.jamo.is-learned')).toHaveCount(6);
+  await expect(page.locator('.jamo.is-learned')).toHaveCount(2);
 });
 
 test('turns answer sounds off in Settings', async ({ page }) => {
@@ -138,9 +142,7 @@ test('turns answer sounds off in Settings', async ({ page }) => {
   await expect(toggle).not.toBeChecked();
 
   await page.goto('/ko/lessons/basic-vowels');
-  await page.getByRole('button', { name: 'Learn them' }).click();
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start the quiz' }).click();
+  await skipToQuiz(page);
   await answer(page, true);
   await expect(page.getByRole('status').filter({ hasText: 'Correct' })).toBeVisible();
   expect(await notes(page)).toBe(0);
@@ -148,7 +150,6 @@ test('turns answer sounds off in Settings', async ({ page }) => {
 
 test('builds ㅑ from ㅏ by adding one stroke', async ({ page }) => {
   await page.goto('/ko/lessons/y-vowels');
-  await page.getByRole('button', { name: 'Learn them' }).click();
   await expect(page.getByRole('img', { name: 'ㅑ is ㅏ with one more stroke.' })).toBeVisible();
   await expect(page.locator('.letter-build__from')).toBeVisible();
   await expect(page.locator('.letter-svg__stroke.is-new')).toHaveCount(1);
@@ -158,7 +159,6 @@ test('builds ㅑ from ㅏ by adding one stroke', async ({ page }) => {
 test('shows how a letter is built, without motion when asked', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/ko/lessons/aspirated-consonants');
-  await page.getByRole('button', { name: 'Learn them' }).click();
   await expect(page.getByRole('img', { name: 'ㅋ is ㄱ with one more stroke.' })).toBeVisible();
   await expect(page.getByText('ㄱ with one more stroke: g → k')).toBeVisible();
   // Under reduced motion the new stroke is already drawn.
@@ -168,44 +168,54 @@ test('shows how a letter is built, without motion when asked', async ({ page }) 
 
 test('sends old Chinese links to their new home', async ({ page }) => {
   await page.goto('/lessons?hsk=2');
-  await expect(page).toHaveURL(/\/zh\/vocabulary\?hsk=2$/);
+  await expect(page).toHaveURL(/\/zh\/dictionary\?hsk=2$/);
   await page.goto('/practice');
   await expect(page).toHaveURL(/\/zh\/practice$/);
 });
 
 test('works through a beginner lesson, then reviews its pattern', async ({ page }) => {
+  test.slow(); // a whole part, a second one up to its grammar, and the way to the review
   await page.goto('/ko/lessons');
   await expect(page.getByRole('heading', { name: 'Hangul course' })).toBeVisible();
   await page.getByRole('tab', { name: /Part 1/ }).click();
   await expect(page.getByRole('heading', { name: 'Beginner Korean · Part 1' })).toBeVisible();
+  await expect(page.locator('.wall__stop')).toHaveCount(36);
   await page.getByRole('link', { name: /I am a student/ }).click();
   await expect(page).toHaveURL(/\/ko\/lessons\/i-am$/);
-  await expect(page.getByRole('heading', { name: 'I am a student' })).toBeVisible();
-  await page.getByRole('button', { name: 'Start the lesson' }).click();
 
-  // Dialogue, with the English that can be hidden for self-testing.
-  await expect(page.getByRole('heading', { name: 'Dialogue' })).toBeVisible();
-  await expect(page.getByText('Hello. I am Minsu.')).toBeVisible();
-  await page.getByRole('button', { name: 'Hide English' }).click();
-  await expect(page.getByText('Hello. I am Minsu.')).toBeHidden();
-  await page.getByRole('button', { name: 'Next' }).click();
+  // One word at a time, three in a part, then the page to write them.
+  await expect(page.getByText('Word 1 of 3')).toBeVisible();
+  await expect(page.locator('.player')).toContainText('I, me (polite)');
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Next word' }).click();
+  await expect(page.getByText('Word 3 of 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Write', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Write the new words' })).toBeVisible();
 
-  await expect(page.getByRole('heading', { name: 'New words' })).toBeVisible();
-  await expect(page.getByText('office worker')).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-
-  await expect(page.getByRole('heading', { name: 'N이에요/예요' })).toBeVisible();
+  // The grammar and the dialogue wait for the later parts.
+  await page.goto('/ko/lessons/i-am?part=3');
+  while (!(await page.getByRole('heading', { name: 'N이에요/예요' }).isVisible())) await page.locator('.quiz-nav .btn-primary').click();
   await expect(page.getByRole('row', { name: /After a vowel/ })).toContainText('의사예요');
-  await page.getByRole('button', { name: 'Start the quiz' }).click();
 
   // Answer everything with the first option (or every tile in turn); missed questions come back once.
-  const done = page.getByRole('heading', { name: 'Lesson complete' });
-  const kinds = new Set<string>();
-  for (let i = 0; i < 40 && !(await done.isVisible()); i++) {
-    const heading = (await page.locator('h1').first().textContent()) ?? '';
-    kinds.add(heading);
+  await page.goto('/ko/lessons/i-am');
+  await skipToQuiz(page);
+  const done = page.getByRole('heading', { name: 'Part 1 of 4 done' });
+  for (let i = 0; i < 45 && !(await done.isVisible()); i++) {
+    if (/^Write /.test(await page.locator('h1').first().innerText())) await page.getByRole('button', { name: 'Can’t write now' }).click();
     const words = page.getByRole('group', { name: 'Words' });
-    if (await words.isVisible()) {
+    const meanings = page.getByRole('group', { name: 'Meanings' }).getByRole('button');
+    if (await meanings.count()) {
+      const count = await meanings.count();
+      for (let w = 0; w < count; w++)
+        for (let m = 0; m < count && (await words.getByRole('button').nth(w).getAttribute('aria-disabled')) !== 'true'; m++) {
+          if ((await meanings.nth(m).getAttribute('aria-disabled')) === 'true') continue;
+          await page.keyboard.press(String(w + 1));
+          await page.keyboard.press(String(count + m + 1));
+        }
+    } else if (await page.locator('.spell__slots').isVisible()) {
+      const slots = await page.locator('.spell__slot').count();
+      for (let t = 1; t <= slots; t++) await page.keyboard.press(String(t));
+    } else if (await words.isVisible()) {
       const count = await words.getByRole('button').count();
       for (let t = 0; t < count; t++) await words.getByRole('button').nth(t).click();
     } else {
@@ -214,26 +224,69 @@ test('works through a beginner lesson, then reviews its pattern', async ({ page 
     await page.getByRole('button', { name: 'Continue' }).click();
   }
   await expect(done).toBeVisible();
-  expect([...kinds]).toEqual(expect.arrayContaining(['What does this mean?', 'Fill in the blank', 'Put the words in order']));
-  await expect(page.getByRole('link', { name: /Next: My name is Linh/ })).toBeVisible();
 
-  await page.goto('/ko/lessons');
-  await expect(page.getByRole('link', { name: /I am a student/ })).toContainText('Done');
-
-  // The new words and the pattern are due right away.
-  await page.goto('/ko/review');
-  await expect(page.locator('h1')).toHaveText(
-    /What does this mean\?|Fill in the blank|Which sentence means this\?|Put the words in order|Pick the right form/,
-  );
+  // Its lightstick has one light on, and the new words are due right away.
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/ko\/lessons\?level=1#ko:lesson:i-am$/);
+  await expect(page.getByRole('link', { name: /I am a student/ })).toContainText('1 of 4 parts done');
+  await page.getByRole('link', { name: /^Review \d+ cards?$/ }).click();
+  await expect(page).toHaveURL(/\/ko\/review$/);
+  await expect(page.locator('h1')).toHaveText(/What does this mean\?|Which word means this\?|How is this read\?|Build the word/);
 });
 
-test('learns TOPIK words, then builds a flashcard deck from them', async ({ page }) => {
+test('writes a letter by hand', async ({ page }) => {
+  await page.goto('/ko/lessons/basic-vowels');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Write', exact: true }).click();
+  const steps = page.locator('.writing-steps li');
+  await expect(steps).toHaveText(['Trace', 'On your own']);
+  for (let i = 0; i < 2; i++) {
+    await expect(steps.nth(i)).toHaveAttribute('aria-current', 'step');
+    const canvas = page.locator('.char-canvas svg').first();
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, box.y + box.height * 0.17);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height * 0.83, { steps: 12 });
+    await page.mouse.up();
+    if (i === 0) await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step');
+  }
+  await expect(page.getByText('Written').first()).toBeVisible();
+});
+
+test('plans Korean by day, from the letters on', async ({ page }) => {
+  test.slow();
+  await page.goto('/ko');
+  await page.getByRole('link', { name: 'Make my plan' }).click();
+  await page.getByRole('button', { name: 'Create my plan' }).click();
+  await expect(page).toHaveURL(/\/ko\/plan$/);
+  await page.locator('.plan-day.is-today').getByRole('link', { name: /Basic vowels/ }).click();
+  await expect(page).toHaveURL(/\/ko\/lessons\/basic-vowels\?.*plan=1/);
+  await skipToQuiz(page);
+  await answerAll(page);
+  await page.getByRole('link', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/ko\/plan$/);
+  await expect(page.locator('.plan-day.is-today .is-done')).toContainText('Basic vowels');
+  // The Chinese plan is its own.
+  await page.goto('/zh');
+  await expect(page.getByRole('link', { name: 'Make my plan' })).toBeVisible();
+});
+
+test('learns TOPIK words, then builds a flashcard deck from them', async ({ page, isMobile }) => {
   await page.goto('/ko/vocabulary');
+  await expect(page).toHaveURL(/\/ko\/dictionary$/);
   const learning = page.getByRole('navigation', { name: 'Learning', exact: true });
-  await expect(learning.getByRole('link')).toHaveText(['Home', 'Lessons', 'Vocabulary', 'Flashcards', 'Review']);
+  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards']);
+  const search = page.getByRole('searchbox', { name: 'Search words and letters' });
+  await search.fill('namu');
+  await expect(page.locator('.word-row').first()).toContainText('tree');
+  await search.fill('');
   await page.getByRole('tab', { name: /TOPIK 1/ }).click();
   await page.getByRole('link', { name: /Lesson 1\b/ }).first().click();
-  await expect(page).toHaveURL(/\/ko\/vocabulary\/topik1-1$/);
+  await expect(page).toHaveURL(/\/ko\/dictionary\/topik1-1$/);
+  await expect(page.getByText('Word 1 of 10')).toBeVisible();
+  await page.getByRole('link', { name: 'Word list and quiz' }).click();
   await expect(page.locator('.vocab__row')).toHaveCount(10);
 
   await page.goto('/ko/flashcards/decks/new');
@@ -254,9 +307,9 @@ test('learns TOPIK words, then builds a flashcard deck from them', async ({ page
 
 test('keeps the Korean pages within a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ['/ko', '/ko/lessons', '/ko/lessons/first-consonants', '/ko/lessons/vowels', '/ko/lessons/i-am', '/ko/vocabulary', '/ko/vocabulary?level=1', '/ko/vocabulary/topik1-1', '/ko/flashcards', '/ko/flashcards/decks/new']) {
+  for (const path of ['/ko', '/ko/lessons', '/ko/lessons/first-consonants', '/ko/lessons/vowels', '/ko/lessons/i-am', '/ko/plan/settings', '/ko/practice', '/ko/dictionary', '/ko/dictionary?level=1', '/ko/dictionary?q=na', '/ko/dictionary/topik1-1', '/ko/dictionary/topik1-1?mode=quiz', '/ko/flashcards', '/ko/flashcards/decks/new']) {
     await page.goto(path);
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator(/lessons\/|practice/.test(path) ? 'main' : 'h1')).not.toBeEmpty();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
   }
 });

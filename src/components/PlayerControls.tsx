@@ -1,4 +1,5 @@
 import type { Playback } from '../lib/playback';
+import type { Language } from '../lib/language';
 import { speak, useVoice } from '../lib/speech';
 import { Icon } from './Icon';
 
@@ -14,8 +15,8 @@ export function PlayerTrack({ at, total }: Pick<Playback, 'at' | 'total'>) {
   );
 }
 
-export function PlayerControls({ playback, say }: { playback: Playback; say: string }) {
-  const voice = useVoice('zh');
+export function PlayerControls({ playback, say, language = 'zh' }: { playback: Playback; say: string; language?: Language }) {
+  const voice = useVoice(language);
   const { at, last, playing, total, replay, stepTo, toggle } = playback;
   return (
     <div className="player__controls">
@@ -41,7 +42,7 @@ export function PlayerControls({ playback, say }: { playback: Playback; say: str
         </button>
       )}
       {voice && (
-        <button type="button" className="icon-button say" onClick={() => speak(say, 'zh')} aria-label={`Play: ${say}`}>
+        <button type="button" className="icon-button say" onClick={() => speak(say, language)} aria-label={`Play: ${say}`}>
           <Icon name="sound" />
         </button>
       )}

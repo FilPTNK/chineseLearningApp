@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { FinishScreen } from '../components/FinishScreen';
+import { Loading } from '../components/Loading';
+import { vocabItem } from '../lib/koreanVocab';
 import { Icon } from '../components/Icon';
 import { WordWriter } from '../components/WordWriter';
 import { liveDecks } from '../lib/decks';
@@ -13,7 +16,7 @@ import {
   type FlashcardSession,
 } from '../lib/flashcards';
 import type { Word } from '../lib/types';
-import { LANGUAGE_INFO, textOfId, type Language } from '../lib/language';
+import { LANGUAGE_INFO, type Language } from '../lib/language';
 import { speak, useVoice } from '../lib/speech';
 import { CHINESE_VOCAB } from '../lib/vocab';
 import type { VocabSource } from '../lib/vocabSource';
@@ -160,54 +163,43 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
   if (isFinished(session)) {
     const firstTry = session.deck.length - session.missed.length;
     return (
-      <section className="page empty-state">
-        <h1>Deck complete</h1>
-        <p className="muted">
-          {firstTry} of {session.deck.length} known on the first try
-        </p>
-        {session.missed.length > 0 && (
-          <div className="word-chips" aria-label="Words to work on">
-            {session.missed.map((id) => (
-              <span key={id} className="chip" lang={LANGUAGE_INFO[vocab.language].lang}>
-                {textOfId(id)}
-              </span>
-            ))}
-          </div>
-        )}
-        <div className="button-row">
-          {session.missed.length > 0 && (
-            <button className="btn btn-primary" onClick={() => onRestart(`${title} · missed`, session.missed)}>
-              Review {session.missed.length} missed
+      <FinishScreen
+        title="Deck complete"
+        score={{ correct: firstTry, total: session.deck.length }}
+        words={session.deck.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
+        missed={new Set(session.missed)}
+        lang={LANGUAGE_INFO[vocab.language].lang}
+        actions={
+          <>
+            {session.missed.length > 0 && (
+              <button className="btn btn-primary" onClick={() => onRestart(`${title} · missed`, session.missed)}>
+                Review {session.missed.length} missed
+              </button>
+            )}
+            <button
+              className={`btn${session.missed.length ? '' : ' btn-primary'}`}
+              onClick={() => onRestart(title, session.deck)}
+            >
+              Go again
             </button>
-          )}
-          <button
-            className={`btn${session.missed.length ? '' : ' btn-primary'}`}
-            onClick={() => onRestart(title, session.deck)}
-          >
-            Go again
-          </button>
-          <button className="btn btn-ghost" onClick={onExit}>
-            Choose another deck
-          </button>
-        </div>
-      </section>
+            <button className="btn btn-ghost" onClick={onExit}>
+              Choose another deck
+            </button>
+          </>
+        }
+      />
     );
   }
 
+  if (!word && !error) return <Loading label="Loading cards…" />;
   if (!word) {
     return (
       <section className="page empty-state">
-        {error ? (
-          <>
-            <h1>Couldn’t load words</h1>
-            <p className="muted">Check your connection and try again.</p>
-            <button className="btn btn-primary" onClick={() => window.location.reload()}>
-              Retry
-            </button>
-          </>
-        ) : (
-          <p className="muted">Loading…</p>
-        )}
+        <h1>Couldn’t load words</h1>
+        <p className="muted">Check your connection and try again.</p>
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          Retry
+        </button>
       </section>
     );
   }

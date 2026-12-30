@@ -147,7 +147,7 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
   }
   return (
     <svg className="player__svg" viewBox="-60 -60 1144 1144" role="img" aria-label={scene === 'picture' ? radical.meaning : glyph}>
-      <RadicalPicture id={radical.id} faded={scene === 'write'} />
+      {!radical.plain && <RadicalPicture id={radical.id} faded={scene === 'write'} />}
       {scene === 'write' && own && (
         <g transform={FLIP}>
           <WrittenStrokes data={own} ghost={false} />

@@ -34,17 +34,14 @@ export function UnitList({ cards }: { cards: Cards }) {
                   {unit.title}
                 </h3>
                 <p>{unit.summary}</p>
+                {unit === current && <span className="pill">{learned > 0 ? 'In progress' : 'Up next'}</span>}
               </div>
-              {done ? (
+              {done && (
                 <span className="unit__state">
                   <Icon name="check" />
                   <span className="visually-hidden">Done</span>
                 </span>
-              ) : unit === current && learned > 0 ? (
-                <span className="pill">In progress</span>
-              ) : unit === current ? (
-                <span className="pill">Up next</span>
-              ) : null}
+              )}
             </Link>
           </li>
         );

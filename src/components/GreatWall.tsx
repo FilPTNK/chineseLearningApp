@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { laneX, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
+import { Lightstick, Stage } from './Concert';
 import { LessonTower } from './LessonTower';
 import { useWallScroll } from './useWallScroll';
 
@@ -8,23 +9,25 @@ interface Props {
   units: RoadmapUnit[];
   lang: string;
   nextRef?: RefObject<HTMLAnchorElement | null>;
+  /** Korean: the same road as a concert, with stages for gates, a catwalk for the wall and light sticks for towers. */
+  concert?: boolean;
 }
 
 /**
  * The roadmap as the Great Wall seen from above: units are gates, lessons are beacon towers. Scrolling builds it, from
  * the trace on the ground to the paving.
  */
-export function GreatWall({ units, lang, nextRef }: Props) {
+export function GreatWall({ units, lang, nextRef, concert = false }: Props) {
   const wall = useRef<HTMLDivElement>(null);
   useWallScroll(wall, units);
   return (
-    <div className="wall" ref={wall}>
+    <div className={concert ? 'wall concert' : 'wall'} ref={wall}>
       {units.map((unit, u) => {
         const done = unit.stops.filter((s) => s.state === 'done').length;
         return (
           <section key={unit.id} className="wall__unit" aria-labelledby={`road-${unit.id}`}>
             <header className={`gate${done === unit.stops.length ? ' is-done' : ''}`}>
-              <GateTower />
+              {concert ? <Stage screen={unit.screen ?? unit.stops[0].mark} /> : <GateTower />}
               <div className="gate__front">
                 <div className="gate__sign">
                   <div>
@@ -43,10 +46,10 @@ export function GreatWall({ units, lang, nextRef }: Props) {
             </header>
             <ol className="wall__stops">
               {unit.stops.map((stop, i) => (
-                <Stop key={stop.id} stop={stop} x={laneX(i, u % 2 === 1)} lang={lang} nextRef={nextRef} />
+                <Stop key={stop.id} stop={stop} x={laneX(i, u % 2 === 1)} lang={lang} nextRef={nextRef} concert={concert} />
               ))}
               <li className="wall__line" role="presentation">
-                <WallLine stops={unit.stops} mirrored={u % 2 === 1} last={u === units.length - 1} />
+                <WallLine stops={unit.stops} mirrored={u % 2 === 1} last={u === units.length - 1} concert={concert} />
               </li>
             </ol>
           </section>
@@ -58,9 +61,11 @@ export function GreatWall({ units, lang, nextRef }: Props) {
 
 /** Layers of one stretch of wall, in the order they are built: the body, then the battlements, then the paving. */
 const COURSES = [['side'], ['merlons', 'parapet'], ['walk', 'paving']];
+/** The catwalk always lies there: scrolling only switches on the lights along it. */
+const LIGHTS = [['edge', 'leds', 'floor', 'arrows']];
 
 /** The wall between the towers. Rows are equally tall, so each one is 100 units of the drawing. */
-function WallLine({ stops, mirrored, last }: { stops: RoadmapStop[]; mirrored: boolean; last: boolean }) {
+function WallLine({ stops, mirrored, last, concert }: { stops: RoadmapStop[]; mirrored: boolean; last: boolean; concert: boolean }) {
   const x = stops.map((_, i) => laneX(i, mirrored) * 100);
   const end = stops.length * 100;
   // The last stretch runs on behind the next gate, which may stand to one side. The whole wall ends at its last tower.
@@ -74,11 +79,11 @@ function WallLine({ stops, mirrored, last }: { stops: RoadmapStop[]; mirrored: b
   return (
     <>
       <svg {...box}>
-        <path className="wall__trace" d={all} />
+        {concert ? ['shadow', 'side', 'bulbs', 'walk', 'paving'].map((layer) => <path key={layer} className={`wall__${layer}`} d={all} />) : <path className="wall__trace" d={all} />}
       </svg>
-      {COURSES.map((layers, c) => (
+      {(concert ? LIGHTS : COURSES).map((layers, c) => (
         <svg key={c} {...box} className="wall__course">
-          {c === 0 && <path className="wall__shadow" d={all} />}
+          {c === 0 && !concert && <path className="wall__shadow" d={all} />}
           {layers.map((layer) => (
             <path key={layer} className={`wall__${layer}`} d={all} />
           ))}
@@ -95,13 +100,14 @@ function WallLine({ stops, mirrored, last }: { stops: RoadmapStop[]; mirrored: b
   );
 }
 
-function Stop({ stop, x, lang, nextRef }: { stop: RoadmapStop; x: number; lang: string; nextRef?: Props['nextRef'] }) {
+function Stop({ stop, x, lang, nextRef, concert }: { stop: RoadmapStop; x: number; lang: string; nextRef?: Props['nextRef']; concert: boolean }) {
+  const Piece = concert ? Lightstick : LessonTower;
   return (
     <li id={stop.id} className={`wall__stop is-${stop.state}${x < 0.5 ? ' is-left' : ''}`} style={{ '--x': x } as CSSProperties}>
       <Link to={stop.to} className="wall__link" ref={stop.state === 'next' ? nextRef : undefined}>
-        <LessonTower mark={stop.mark} lang={lang} done={stop.state === 'done'} lamps={stop.parts}>
-          {stop.state === 'next' && <Beacon />}
-        </LessonTower>
+        <Piece mark={stop.mark} lang={lang} done={stop.state === 'done'} lamps={stop.parts}>
+          {stop.state === 'next' && !concert && <Beacon />}
+        </Piece>
         <span className="wall__label">
           <span className="road__title">{stop.title}</span>
           <span className="road__sub" lang={lang}>

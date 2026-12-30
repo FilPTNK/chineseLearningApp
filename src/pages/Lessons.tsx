@@ -16,7 +16,7 @@ const INTRO: Record<string, string> = {
   'HSK 5': 'Argue a point, follow the news and read formal Chinese.',
 };
 
-/** The structured course, level by level. Writing characters is taught in Vocabulary. */
+/** The structured course, level by level. Writing characters is taught in the Dictionary. */
 export default function LessonsPage() {
   const { state } = useProgress();
   const now = Date.now();
@@ -32,7 +32,7 @@ export default function LessonsPage() {
         <>
           {INTRO[name]} {lessons.length} lessons teach all {lessons.reduce((n, l) => n + l.words, 0).toLocaleString('en')} {name} words in our list,
           which follows the HSK 3.0 syllabus. Every lesson is open, so start wherever you like. To write the characters, go
-          to <Link to="/zh/vocabulary">Vocabulary</Link>.
+          to the <Link to="/zh/dictionary">Dictionary</Link>.
         </>
       ),
       units: courseRoad(CHINESE_OUTLINE, name, state),

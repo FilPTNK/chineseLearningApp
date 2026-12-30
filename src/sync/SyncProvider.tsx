@@ -94,7 +94,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     };
   }, [finishRecovery]);
 
-  if (session === undefined) return <main className="page" role="status">Loading your progress…</main>;
+  // The opening screen in index.html still covers the page here.
+  if (session === undefined) return <main className="visually-hidden" role="status">Loading your progress…</main>;
 
   const userId = session?.user.id ?? null;
   return (

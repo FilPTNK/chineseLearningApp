@@ -1,13 +1,15 @@
 import type { CharacterJson } from 'hanzi-writer';
+import { hangulData, isHangul } from './hangulStrokes';
 
 const cache = new Map<string, Promise<CharacterJson>>();
 const loaded = new Map<string, CharacterJson>();
 
 /** Stroke data that has already arrived, so a character can be drawn without an empty first frame. */
-export const loadedCharData = (char: string) => loaded.get(char) ?? null;
+export const loadedCharData = (char: string) => (isHangul(char) ? hangulData(char) : (loaded.get(char) ?? null));
 
-/** Loads stroke data bundled into public/char-data/ by scripts/build-char-data.mjs. */
+/** Loads stroke data bundled into public/char-data/ by scripts/build-char-data.mjs. Hangul is worked out here. */
 export function loadCharData(char: string): Promise<CharacterJson> {
+  if (isHangul(char)) return Promise.resolve(hangulData(char));
   let pending = cache.get(char);
   if (!pending) {
     pending = fetch(`${import.meta.env.BASE_URL}char-data/${encodeURIComponent(char)}.json`).then((res) => {

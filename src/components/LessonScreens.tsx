@@ -19,7 +19,7 @@ export function Say({ text, language }: { text: string; language: Language }) {
 }
 
 /** The new words used in one dialogue line, with their meanings. */
-function LineGlossary({ line, words }: { line: Line; words: CourseWord[] }) {
+function LineGlossary({ line, words, lang }: { line: Line; words: CourseWord[]; lang: string }) {
   const used = [...new Set(markNewWords(line, words).flatMap((s) => (s.word ? [s.word] : [])))];
   if (!used.length) return null;
   return (
@@ -28,7 +28,7 @@ function LineGlossary({ line, words }: { line: Line; words: CourseWord[] }) {
         const vi = wordNote(w.text)?.vi;
         return (
           <li key={w.text}>
-            <b lang="zh-Hans">{w.text}</b> {w.roman} · <span lang={vi ? 'vi' : undefined}>{vi ?? w.en}</span>
+            <b lang={lang}>{w.text}</b> {w.roman} · <span lang={vi ? 'vi' : undefined}>{vi ?? w.en}</span>
           </li>
         );
       })}
@@ -90,7 +90,7 @@ export function DialogueScreen({ lesson, lang, language, markNew, view, onView }
               </p>
               {l.roman && showPinyin && <p className="dialogue__roman">{l.roman}</p>}
               {showEnglish && <p className="muted">{l.en}</p>}
-              {markNew && showEnglish && <LineGlossary line={l} words={lesson.words} />}
+              {markNew && showEnglish && <LineGlossary line={l} words={lesson.words} lang={lang} />}
             </div>
             <Say text={l.text} language={language} />
           </li>

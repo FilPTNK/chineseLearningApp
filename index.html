@@ -33,10 +33,139 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Globally</title>
+    <style>
+      /* The opening screen, and the loading pages inside the app (src/components/Loading.tsx). Kept here so it shows
+         before the stylesheet and the scripts arrive. Everything else is styled in src/styles/global.css. */
+      :root { --l-bg: #fbf7f1; --l-card: #fffdf9; --l-soft: #fbe8dc; --l-line: #e3b79f; --l-text: #2a2520; --l-muted: #675d52; --l-accent: #c2410c; --l-on: #ffffff; --l-page: #ffc48a; }
+      :root[data-theme='dark'] { --l-bg: #191612; --l-card: #2b2620; --l-soft: #3a2519; --l-line: #7a4a33; --l-text: #f3ece2; --l-muted: #b9ad9e; --l-accent: #f0844f; --l-on: #1d120b; --l-page: #ffd9bd; }
+      :root[data-lang='ko'] { --l-bg: #f4f9f8; --l-card: #ffffff; --l-soft: #dcf3ef; --l-line: #8fc4bc; --l-text: #14302d; --l-muted: #4c6763; --l-accent: #0f766e; --l-on: #ffffff; --l-page: #a7f3d0; }
+      :root[data-lang='ko'][data-theme='dark'] { --l-bg: #0b1514; --l-card: #18302d; --l-soft: #133a35; --l-line: #2c6d64; --l-text: #e3f2ef; --l-muted: #a3bfba; --l-accent: #2dd4bf; --l-on: #06211d; --l-page: #ccfbf1; }
+      body { margin: 0; background: var(--l-bg); }
+      #splash {
+        position: fixed; inset: 0; z-index: 1000; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 40%, var(--l-soft), var(--l-bg) 65%);
+        color: var(--l-text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        transition: opacity 0.4s ease, visibility 0.4s;
+      }
+      #splash.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
+      .loader { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; }
+      #splash .loader { --art: 19rem; height: 100%; padding: 1.5rem; }
+      .page.loader { --art: 13rem; min-height: 75vh; animation: loader-in 0.3s 0.2s ease-out backwards; }
+      .loader__art { position: relative; width: var(--art); height: var(--art); margin-bottom: calc(var(--art) * 0.1); }
+      .loader__globe { position: absolute; inset: 0; fill: none; stroke: var(--l-line); stroke-width: 1.5; }
+      .loader__globe circle { fill: var(--l-card); }
+      .loader__globe ellipse { transform-origin: 100px 100px; vector-effect: non-scaling-stroke; animation: loader-turn 6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+      .loader__globe ellipse:nth-of-type(2) { animation-delay: -2s; }
+      .loader__globe ellipse:nth-of-type(3) { animation-delay: -4s; }
+      .loader__logo {
+        position: absolute; inset: 35%; display: grid; place-items: center; border-radius: 28%;
+        background: var(--l-accent); color: var(--l-on); box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+        animation: loader-float 3s ease-in-out infinite alternate;
+      }
+      .loader__logo svg { width: 84%; height: 84%; }
+      .loader__logo path { fill: var(--l-on); stroke: var(--l-on); }
+      .loader__logo path:nth-child(2) { fill: var(--l-page); stroke: var(--l-page); }
+      .loader__logo path:nth-child(3) { fill: var(--l-accent); stroke: var(--l-accent); }
+      .loader__orbit { position: absolute; inset: 4%; border: 1.5px dashed var(--l-line); border-radius: 50%; animation: loader-spin 24s linear infinite; }
+      .loader__orbit span { position: absolute; left: 50%; top: 0; width: 0; height: 0; }
+      .loader__orbit span:nth-child(2) { left: 100%; top: 50%; }
+      .loader__orbit span:nth-child(3) { top: 100%; }
+      .loader__orbit span:nth-child(4) { left: 0; top: 50%; }
+      .loader__orbit b {
+        position: absolute; width: max-content; padding: 0.35em 0.75em; border-radius: 999px; translate: -50% -50%;
+        background: var(--l-card); color: var(--l-accent); font-size: calc(var(--art) / 20); font-weight: 600; line-height: 1.3;
+        box-shadow: 0 4px 14px rgb(0 0 0 / 0.12); animation: loader-spin 24s linear infinite reverse;
+      }
+      .loader__name { margin: 0; font: 700 2.4rem/1.1 Outfit, Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
+      .loader__tag { margin: 0.75rem 0 1.5rem; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--l-card); color: var(--l-muted); font-size: 0.9rem; font-weight: 500; }
+      .loader__bar { position: relative; display: block; width: 11rem; height: 6px; overflow: hidden; border-radius: 999px; background: var(--l-line); }
+      .loader__bar::after { content: ''; position: absolute; inset: 0; width: 45%; border-radius: inherit; background: var(--l-accent); animation: loader-run 1.4s ease-in-out infinite; }
+      .loader__text { margin: 0.9rem 0; color: var(--l-muted); font-weight: 500; }
+      .loader__text a { color: var(--l-accent); }
+      .loader__sky { position: absolute; inset: 0; color: var(--l-accent); font-size: 1.6rem; }
+      .loader__sky i { position: absolute; font-style: normal; opacity: 0.28; animation: loader-float 4s ease-in-out infinite alternate; }
+      .loader__sky i:nth-child(even) { animation-duration: 5.5s; font-size: 2.2rem; opacity: 0.18; }
+      @media (max-width: 600px) { .loader__sky i:nth-child(6), .loader__sky i:nth-child(2) { display: none; } }
+      @keyframes loader-in { from { opacity: 0; } }
+      @keyframes loader-spin { to { transform: rotate(360deg); } }
+      @keyframes loader-turn { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+      @keyframes loader-float { from { transform: translateY(4%); } to { transform: translateY(-6%); } }
+      @keyframes loader-run { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .loader *, .loader *::after, .loader__sky i { animation: none !important; }
+        .loader__globe ellipse:nth-of-type(1) { transform: scaleX(0.75); }
+        .loader__globe ellipse:nth-of-type(2) { transform: scaleX(0.35); }
+        .loader__bar::after { width: 100%; opacity: 0.6; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash">
+      <div class="loader__sky" aria-hidden="true">
+        <i style="left: 12%; top: 16%">学</i>
+        <i style="left: 24%; top: 30%">A</i>
+        <i style="left: 9%; top: 58%">한</i>
+        <i style="left: 20%; top: 82%">字</i>
+        <i style="left: 84%; top: 14%">글</i>
+        <i style="left: 74%; top: 28%">ß</i>
+        <i style="left: 90%; top: 52%">文</i>
+        <i style="left: 78%; top: 80%">é</i>
+      </div>
+      <div class="loader">
+        <div class="loader__art" aria-hidden="true">
+          <svg class="loader__globe" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="70"></circle>
+            <path d="M36 72H164M30 100H170M36 128H164"></path>
+            <ellipse cx="100" cy="100" rx="70" ry="70"></ellipse>
+            <ellipse cx="100" cy="100" rx="70" ry="70"></ellipse>
+            <ellipse cx="100" cy="100" rx="70" ry="70"></ellipse>
+          </svg>
+          <span class="loader__logo">
+            <svg viewBox="0 0 100 100" stroke-width="4" stroke-linejoin="round">
+              <path d="M50 12A37 37 0 1 1 31 80.8L13 86L18.2 68.5A37 37 0 0 1 50 12Z"></path>
+              <path d="M47.5 40C40 33 31 31.5 23 33V61C31 59.5 40 61 47.5 67Z"></path>
+              <path d="M52.5 40C60 33 69 31.5 77 33V61C69 59.5 60 61 52.5 67Z"></path>
+            </svg>
+          </span>
+          <div class="loader__orbit">
+            <span><b lang="zh-Hans">你好</b></span>
+            <span><b lang="en">Hello</b></span>
+            <span><b lang="ko">안녕</b></span>
+            <span><b lang="vi">Xin chào</b></span>
+          </div>
+        </div>
+        <p class="loader__name">Globally</p>
+        <p class="loader__tag">Learn a new language, one word at a time</p>
+        <span class="loader__bar" aria-hidden="true"></span>
+        <p class="loader__text">Opening your books…</p>
+      </div>
+    </div>
+    <script>
+      // Changes the line under the bar, and offers a way out if the app never arrives. The app removes #splash itself.
+      (function () {
+        var lines = ['Opening your books…', 'Finding where you left off…', 'Getting your words ready…'];
+        var at = 0;
+        var timer = setInterval(function () {
+          var line = document.querySelector('#splash .loader__text');
+          if (!line) return clearInterval(timer);
+          at += 1;
+          if (at < 9) line.textContent = lines[at % lines.length];
+          else {
+            clearInterval(timer);
+            line.innerHTML = 'This is taking longer than usual. <a href="">Try again</a>';
+          }
+        }, 1800);
+      })();
+    </script>
     <div id="root"></div>
-    <noscript>Globally needs JavaScript to run.</noscript>
+    <noscript>
+      <style>
+        #splash {
+          display: none;
+        }
+      </style>
+      Globally needs JavaScript to run.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,16 +1,17 @@
 import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence } from './course';
-import { buildPatternQuestion, exerciseQuestion, orderQuestion, sentenceItem } from './courseQuiz';
+import { buildPatternQuestion, exerciseQuestion, orderQuestion, sentenceItem, wordsOf } from './courseQuiz';
 import { clashes, soundOf, soundsAlike } from './clashes';
 import type { HangulItem } from './hangul';
 import type { MatchPair, Question, QuestionKind } from './hangulQuiz';
 import { canPractise, CREDIT_GRACE_MS, grammarPart, lessonParts, practiceByPart, wordsAfter, type LessonPart, type PartResult } from './lessonParts';
+import { isKorean, showsWord } from './koreanWords';
 import { shuffle, type Random } from './random';
 import { isDue, type Card } from './srs';
 import { charNote } from './wordScenes';
 import { missingPart, practisesWriting, wholeWord } from './writing';
 
 /**
- * Questions for one part of a split Chinese lesson (see lessonParts.ts). Every new word is asked three times in
+ * Questions for one part of a split lesson (see lessonParts.ts). Every new word is asked three times in
  * the part that teaches it, each time harder: its meaning, its sound, then finding it from its meaning. The words
  * of the part before come back once each, older ones at growing distances, and the last part asks all of them.
  */
@@ -32,6 +33,8 @@ const OLDER_WORDS = 3;
 /** Asked again in the next part, then after two more, then after three more. */
 const COMES_BACK = [1, 3, 6];
 const DUE_WORDS = 2;
+/** A unit review with new words of its own also brings back the unit. */
+const DUE_IN_REVIEW = 5;
 const REVIEW_WORDS = 12;
 /** Where writing is practised: how many earlier words are written again in one part. New words always are. */
 const WRITTEN_AGAIN = 2;
@@ -43,22 +46,23 @@ export const askedWord = (q: Question) => (WORD_KINDS.has(q.kind) ? q.item.id : 
 /** A sentence without its punctuation, to tell whether two are the same. */
 export const sentenceKey = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, '');
 const sentencesOf = (lesson: CourseLesson): Sentence[] => [...lesson.examples, ...lesson.dialogue];
-/** Two-word lines such as 没有。 mean too many things to be asked about, and pinyin in the English gives the answer away. */
-const usable = (s: Sentence) => (s.words?.length ?? 0) >= 3 && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(s.en);
-const asks = (s: Sentence) => /？/.test(s.text);
+/** Two-word lines such as 没有。 mean too many things to be asked about (in Korean, one-word lines), and pinyin in the English gives the answer away. */
+const usable = (s: Sentence) => wordsOf(s).length >= (isKorean(s.text) ? 2 : 3) && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(s.en);
+const asks = (s: Sentence) => /[？?]/.test(s.text);
 /** What an exercise gives away: its finished sentence, or its answer. */
 const answerKey = (e: Exercise) =>
-  e.kind === 'fill' ? sentenceKey(e.text.replace(BLANK, e.options[0])) : e.kind === 'conjugate' ? '' : sentenceKey(e.options[0]);
+  e.kind === 'fill' ? sentenceKey(e.text.replace(BLANK, e.options[0])) : e.kind === 'conjugate' ? `${e.verb} ${e.ending}` : sentenceKey(e.options[0]);
 
-const isPattern = (id: string) => id.startsWith('zh:lesson:');
+const isPattern = (id: string) => /^..:lesson:/.test(id);
 const weakestFirst = (cards: Cards) => (a: string, b: string) =>
   (cards[a]?.box ?? Infinity) - (cards[b]?.box ?? Infinity) || (cards[a]?.nextDue ?? 0) - (cards[b]?.nextDue ?? 0);
 
 /** Course cards from other lessons that are due, weakest first. */
 export function dueElsewhere(cards: Cards, lesson: CourseLesson, now: number): string[] {
-  const own = new Set([lesson.id, ...lesson.words.map((w) => `zh:${w.text}`)]);
+  const prefix = lesson.id.slice(0, 3);
+  const own = new Set([lesson.id, ...lesson.words.map((w) => prefix + w.text)]);
   return Object.keys(cards)
-    .filter((id) => id.startsWith('zh:') && !own.has(id) && isDue(cards[id], now + CREDIT_GRACE_MS))
+    .filter((id) => id.startsWith(prefix) && !own.has(id) && isDue(cards[id], now + CREDIT_GRACE_MS))
     .sort(weakestFirst(cards));
 }
 
@@ -69,7 +73,7 @@ const withoutTone = (syllable: string) => syllable.normalize('NFD').replace(/[\u
 /** Each character with its syllable. 儿 joins the one before it (哪儿 is nǎr). */
 function syllables(item: HangulItem): { char: string; sound: string }[] {
   const sounds = item.roman.split(' ');
-  let chars = [...item.text];
+  let chars = [...item.text].filter((c) => c !== ' ');
   if (chars.length !== sounds.length) chars = chars.filter((c) => c !== '儿');
   return chars.length === sounds.length ? chars.map((char, i) => ({ char, sound: sounds[i] })) : [];
 }
@@ -126,7 +130,7 @@ function interleave(base: Question[], extras: Question[]): Question[] {
 
 interface Options {
   cards: Cards;
-  /** Whether the device can read Chinese aloud. */
+  /** Whether the device can read the language aloud. */
   listen: boolean;
   now?: number;
   random?: Random;
@@ -137,7 +141,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
   const itemsOf = (l: CourseLesson) => l.words.map((w) => wordItem(course.wordId, w));
   const unit = unitOfLesson(course, lesson);
   const unitItems = unit.lessons.flatMap(itemsOf);
-  const own = lesson.review ? unitItems : itemsOf(lesson);
+  const own = lesson.review && part.kind !== 'words' ? unitItems : itemsOf(lesson);
   const fresh = part.kind === 'words' ? own.slice(part.from, part.to) : [];
   const met = part.kind === 'words' ? own.slice(0, part.from) : own;
   const untaught = new Set(wordsAfter(lesson, part).map(course.wordId));
@@ -233,7 +237,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     note(item.id, kind);
     return wordQuestion(item, kind);
   };
-  const canSpell = (item: HangulItem) => [...item.text].length > 1 && extraTiles(item).size === 2;
+  const canSpell = (item: HangulItem) => [...item.text].length > 1 && !item.text.includes(' ') && extraTiles(item).size === 2;
   /** Find or build the word from its meaning. */
   const recall = (item: HangulItem) => ask(item, canSpell(item) && random() < 0.6 ? 'spell' : 'pick');
   const byHand = practisesWriting(unit);
@@ -441,7 +445,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const filled = new Set(written.map((q) => (q.kind === 'fill' ? q.answer : '')));
     back = back.filter((i) => missed(i) || !filled.has(i.text));
 
-    const wanted = { due: Math.min(DUE_WORDS, elsewhere.filter((i) => cards[i.id]).length), sentences: 1 };
+    const wanted = { due: Math.min(lesson.review ? DUE_IN_REVIEW : DUE_WORDS, elsewhere.filter((i) => cards[i.id]).length), sentences: 1 };
     let room = MAX_QUESTIONS - core.length - written.length;
     const matches: Question[] = [];
     // When there are too many to ask one by one, four at a time are matched with their meanings: missed ones last.
@@ -461,7 +465,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     room -= due.length;
 
     // Sentences made only of words taught so far: to understand first, to put in order once the pattern is known.
-    const known = (list: Sentence[]) => list.filter((s) => !s.words?.some((w) => untaught.has(course.wordId(w))));
+    const known = (list: Sentence[]) => list.filter((s) => (s.words ? !s.words.some((w) => untaught.has(course.wordId(w))) : !wordsAfter(lesson, part).some((w) => showsWord(s.text, w))));
     const sentences = [known(lesson.examples), known(lesson.dialogue)];
     const plan = hasPattern ? { order: isLast ? 2 : 1, read: isLast ? 2 : 1 } : { order: 0, read: Math.min(part.number, 2) };
     const goal = Math.max(Math.min(room, plan.order + plan.read), 0);
@@ -472,8 +476,12 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     let count = MAX_QUESTIONS - room;
     if (!matches.length && count < USUAL_QUESTIONS && fresh.length + learned.length >= MIN_OPTIONS) {
       // New words were asked three times by now, so a match is their fourth.
-      matches.push(matchQuestion([[...fresh, ...met], learned]));
-      count++;
+      const match = matchQuestion([[...fresh, ...met], learned]);
+      // Two pairs are no puzzle: the first words of all may mean nearly the same.
+      if (match.pairs!.length >= MIN_OPTIONS) {
+        matches.push(match);
+        count++;
+      }
     }
     const enough = lesson.words.length > parts.length ? USUAL_QUESTIONS - 1 : MIN_QUESTIONS;
     const { extra, late } = topUp(enough - count);

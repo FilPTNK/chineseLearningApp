@@ -1,7 +1,7 @@
 import type { HangulItem } from './hangul';
 
 /**
- * Keeps questions about Chinese words to one right answer: a wrong option must not mean, or sound, the same
+ * Keeps questions about words to one right answer: a wrong option must not mean, or sound, the same
  * as the right one. 商店 and 店 are both "store"; 他 and 她 are both tā.
  */
 type Word = Pick<HangulItem, 'text' | 'roman' | 'meaning'>;
@@ -11,6 +11,11 @@ const NEAR = [
   ['早上', '上午'], ['那边', '那儿', '那里'], ['好看', '漂亮'], ['工作', '上班'], ['号', '日'],
   ['岁', '年'], ['还', '再'], ['不', '没有'], ['很', '真', '非常', '太'],
   ['一下', '一点儿', '有点儿'], ['男', '先生'], ['女', '女士'], ['想', '要'], ['没事', '没关系'], ['正在', '现在'],
+  // Korean
+  ['감사합니다', '고맙습니다'], ['안녕히 가세요', '안녕히 계세요'], ['저', '제'], ['언니', '누나'], ['오빠', '형'], ['엄마', '어머니'], ['아빠', '아버지'],
+  ['일', '하나'], ['이', '둘', '이분'], ['삼', '셋'], ['사', '넷'], ['오', '다섯'], ['육', '여섯'], ['칠', '일곱'], ['팔', '여덟'], ['구', '아홉'], ['십', '열'],
+  ['정말', '진짜', '아주', '많이'], ['안', '못'], ['하고', '그리고', '같이'], ['시', '시간'], ['그럼', '그래서', '그런데', '그래요'], ['오다', '들어오다'],
+  ['네', '그래요', '좋아요', '괜찮아요'], ['죄송합니다', '미안해요'], ['명', '사람', '여러분'], ['밥', '음식'], ['주말', '토요일', '일요일'],
 ];
 
 /** The separate meanings in a dictionary entry: "to be; yes" → be… A note-only entry like "(particle)" is kept whole. */

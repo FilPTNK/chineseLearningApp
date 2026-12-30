@@ -15,6 +15,8 @@ export interface Settings {
   flashcardFront: FlashcardFront;
   /** Missing until the learner makes one. Read it with readPlan(). */
   studyPlan?: StudyPlan;
+  /** The same for Korean. */
+  koreanPlan?: StudyPlan;
 }
 
 export interface LessonProgress {

@@ -23,6 +23,8 @@ export interface RoadmapUnit {
   label: string;
   title: string;
   summary: string;
+  /** What the stage screen of the Korean roadmap shows. */
+  screen?: string;
   stops: RoadmapStop[];
 }
 

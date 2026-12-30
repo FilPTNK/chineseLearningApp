@@ -2,7 +2,7 @@ import { CHINESE_OUTLINE as COURSE } from '../lib/chineseCourse';
 import { applyPart, lessonParts } from '../lib/lessonParts';
 import { newCard, type Card } from '../lib/srs';
 import { createInitialState } from '../lib/storage';
-import { defaultPlan, extraMinutes, forecast, LOG_ID, logLine, readLog, readPlan, type StudyPlan } from '../lib/studyPlan';
+import { defaultPlan, extraMinutes, forecast, logId, logLine, readLog, readPlan, type StudyPlan } from '../lib/studyPlan';
 
 const NOW = new Date(2026, 11, 30, 9); // a Wednesday
 const empty = { srs: {}, lessons: {} };
@@ -53,7 +53,7 @@ describe('study plan', () => {
     expect(before.tasks).toMatchObject([{ kind: 'lesson', parts: { first: 1, last: 2, total: 3 } }]);
     const words = ['zh:好'];
     const state = applyPart(createInitialState(), { lessonId: lesson.id, part: 1, partCount: lessonParts(lesson.words).length, newWordIds: words, results: [{ id: 'zh:好', passed: true }], sentences: { right: 0, total: 0 } }, NOW.getTime());
-    state.lessons[LOG_ID] = { completedWordIds: [logLine({ at: NOW.getTime(), kind: 'lesson', words: 1, score: 91.6, slug: lesson.slug, part: 1 })] };
+    state.lessons[logId()] = { completedWordIds: [logLine({ at: NOW.getTime(), kind: 'lesson', words: 1, score: 91.6, slug: lesson.slug, part: 1 })] };
     const after = forecast(COURSE, state, p, NOW);
     expect(after.days[0].tasks).toMatchObject([{ kind: 'lesson', parts: { first: 2, last: 2 } }]);
     // Tomorrow: the word learned today and the one still to come, then the next part.
@@ -81,7 +81,7 @@ describe('study plan', () => {
     expect(readPlan(undefined, COURSE)).toBeNull();
     expect(readPlan({ ...p, goal: 'HSK 12' }, COURSE)).toBeNull();
     expect(readPlan({ ...p, minutes: Array(7).fill(0) }, COURSE)).toBeNull();
-    expect(readLog({ [LOG_ID]: { completedWordIds: ['nonsense', '5|dance|1|1||'] } })).toEqual([]);
+    expect(readLog({ [logId()]: { completedWordIds: ['nonsense', '5|dance|1|1||'] } })).toEqual([]);
   });
 
   it('plans five levels quickly', () => {

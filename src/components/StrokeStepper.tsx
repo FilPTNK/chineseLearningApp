@@ -1,5 +1,6 @@
 import HanziWriter, { type CharacterJson } from 'hanzi-writer';
 import { useEffect, useId, useState } from 'react';
+import { isHangul } from '../lib/hangulStrokes';
 import { loadCharData, medianLength, medianToPath, toScreen } from '../lib/hanzi';
 import { GridLines } from './CharacterCanvas';
 import { useCanvasSize } from './WordWriter';
@@ -25,7 +26,7 @@ interface Step {
 export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinished }: Props) {
   const fittedSize = useCanvasSize(1);
   const size = sizeProp ?? fittedSize;
-  const chars = [...hanzi];
+  const chars = [...hanzi].filter((c) => c !== ' ');
   const [data, setData] = useState<CharacterJson[] | null>(null);
   const [error, setError] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -37,7 +38,7 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
     setData(null);
     setError(false);
     setStepIndex(0);
-    Promise.all([...hanzi].map(loadCharData))
+    Promise.all([...hanzi].filter((c) => c !== ' ').map(loadCharData))
       .then((loaded) => active && setData(loaded))
       .catch(() => active && setError(true));
     return () => {
@@ -111,7 +112,7 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
       </div>
 
       <p className="stroke-stepper__label" aria-live="polite">
-        {chars.length > 1 && <>Character {step.charIndex + 1} of {chars.length} · </>}
+        {chars.length > 1 && <>{isHangul(chars[0]) ? 'Syllable' : 'Character'} {step.charIndex + 1} of {chars.length} · </>}
         Stroke {step.strokeIndex + 1} of {char.strokes.length}
       </p>
 

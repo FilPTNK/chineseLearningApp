@@ -1,17 +1,21 @@
 import { Link } from 'react-router-dom';
+import { Dashboard, TodayPlan } from '../../components/Dashboard';
 import { GoalCard, greeting, Tiles } from '../../components/HomeParts';
 import { Icon } from '../../components/Icon';
 import { learnedIn, nextUnit, UnitList } from '../../components/korean/UnitList';
 import { Roadmap } from '../../components/Roadmap';
 import { bestStreak } from '../../lib/dashboard';
 import { HANGUL_UNITS } from '../../lib/hangul';
-import { lessonDone, lessonLabel, nextLesson, unitOfLesson } from '../../lib/course';
+import { lessonDone, lessonLabel, unitOfLesson } from '../../lib/course';
 import { COURSE_LESSONS, KOREAN_COURSE } from '../../lib/koreanCourse';
+import { KOREAN_VOCAB, TOPIK_LEVELS } from '../../lib/koreanVocab';
 import { forLanguage } from '../../lib/language';
+import { lessonUpNext, partProgress } from '../../lib/lessonParts';
 import { courseRoad } from '../../lib/roadmap';
 import { isDue } from '../../lib/srs';
 import { currentStreak, dayKey } from '../../lib/streak';
 import { useProgress } from '../../state/ProgressContext';
+import { useSync } from '../../sync/SyncProvider';
 
 /** Roughly how long a unit takes: a quick look at each item, then one or two questions on it. */
 const minutesFor = (items: number) => Math.max(2, Math.round(items * 0.6));
@@ -19,7 +23,8 @@ const minutesFor = (items: number) => Math.max(2, Math.round(items * 0.6));
 export function KoreanHomePage() {
   const { state } = useProgress();
   const now = new Date();
-  const cards = Object.values(forLanguage(state.srs, 'ko'));
+  const korean = forLanguage(state.srs, 'ko');
+  const cards = Object.values(korean);
   const due = cards.filter((c) => isDue(c, now.getTime())).length;
   const unit = nextUnit(state.srs);
   const unitNumber = unit ? HANGUL_UNITS.indexOf(unit) + 1 : 0;
@@ -28,7 +33,9 @@ export function KoreanHomePage() {
     HANGUL_UNITS.filter((u) => learnedIn(state.srs, u) >= u.items.length).length +
     COURSE_LESSONS.filter((l) => lessonDone(state.srs, l)).length;
   const total = HANGUL_UNITS.length + COURSE_LESSONS.length;
-  const lesson = unit ? undefined : nextLesson(KOREAN_COURSE, state.srs);
+  const lesson = unit ? undefined : lessonUpNext(KOREAN_COURSE.units, state);
+  const lessonParts = lesson && partProgress(state, 'Part 1', lesson);
+  const sync = useSync();
   // Home shows only the unit being studied; the whole road is on the Lessons page.
   const currentSlug = unitOfLesson(KOREAN_COURSE, lesson ?? COURSE_LESSONS[COURSE_LESSONS.length - 1]).slug;
   const currentRoad = courseRoad(KOREAN_COURSE, 'Part 1', state).filter((u) => u.id === currentSlug);
@@ -39,7 +46,7 @@ export function KoreanHomePage() {
       <header className="hello">
         <div>
           <p className="hello__eyebrow">{greeting(now)}</p>
-          <h1>{isNew ? 'Learn to read Korean' : due > 0 ? 'Time for a quick review' : 'Keep your streak going'}</h1>
+          <h1>{isNew ? 'Learn to read and write Korean' : due > 0 ? 'Time for a quick review' : 'Keep your streak going'}</h1>
           {isNew && (
             <p className="hello__lead">
               Start with the alphabet. In {HANGUL_UNITS.length} short units you go from single letters to reading real words.
@@ -47,6 +54,8 @@ export function KoreanHomePage() {
           )}
         </div>
       </header>
+
+      <TodayPlan language="ko" />
 
       <div className="grid-top">
         {unit ? (
@@ -83,8 +92,18 @@ export function KoreanHomePage() {
               <p className="muted small" lang="ko">
                 {lesson.pattern}
               </p>
+              {lessonParts && (
+                <>
+                  <span className="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={lessonParts.total} aria-valuenow={lessonParts.done}>
+                    <span className="progress__bar" style={{ width: `${(lessonParts.done / lessonParts.total) * 100}%` }} />
+                  </span>
+                  <p className="muted small">
+                    {lessonParts.done} of {lessonParts.total} parts done
+                  </p>
+                </>
+              )}
               <Link to={`/ko/lessons/${lesson.slug}`} className="btn btn-primary btn-large">
-                {COURSE_LESSONS.indexOf(lesson) === 0 ? 'Start speaking Korean' : 'Start lesson'}
+                {COURSE_LESSONS.indexOf(lesson) === 0 && !lessonParts?.done ? 'Start speaking Korean' : lessonParts?.done ? 'Continue lesson' : 'Start lesson'}
                 <Icon name="arrow" />
               </Link>
             </div>
@@ -113,7 +132,7 @@ export function KoreanHomePage() {
           <b>{due}</b>
           Due for review
         </Link>
-        <Link to="/ko/vocabulary" className="card stat">
+        <Link to="/ko/dictionary" className="card stat">
           <b>{cards.length}</b>
           Letters and words learned
         </Link>
@@ -132,6 +151,22 @@ export function KoreanHomePage() {
         </Link>
       </div>
       {unit ? <UnitList cards={state.srs} /> : <Roadmap units={currentRoad} lang="ko" />}
+
+      {sync.enabled && sync.status === 'signed-out' && !isNew && (
+        <p className="hint">
+          Your progress is saved in this browser only. <Link to="/account">Log in or create an account</Link> to keep it
+          safe and use it on other devices.
+        </p>
+      )}
+
+      <div className="section-head">
+        <h2>Your progress</h2>
+      </div>
+      {isNew ? (
+        <p className="dash-empty">Finish your first lesson to see your progress charts here.</p>
+      ) : (
+        <Dashboard cards={korean} vocab={KOREAN_VOCAB} levels={TOPIK_LEVELS} levelsTitle="TOPIK levels" />
+      )}
     </section>
   );
 }

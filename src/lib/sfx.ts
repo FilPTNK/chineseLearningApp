@@ -72,7 +72,7 @@ function note(ctx: AudioContext, { freq, start, length, type, volume }: { freq: 
   osc.stop(start + length + 0.02);
 }
 
-export type Sfx = 'correct' | 'wrong';
+export type Sfx = 'correct' | 'wrong' | 'done';
 
 /** Plays a feedback sound, unless sounds are off or the browser has no Web Audio. Returns whether it played. */
 export function playSfx(kind: Sfx): boolean {
@@ -85,6 +85,11 @@ export function playSfx(kind: Sfx): boolean {
     // A bright rising pair, about 0.25 s.
     note(ctx, { freq: 659.25, start: t, length: 0.12, type: 'sine', volume: 0.16 });
     note(ctx, { freq: 987.77, start: t + 0.09, length: 0.17, type: 'sine', volume: 0.14 });
+  } else if (kind === 'done') {
+    // Three rising notes at the end of a round, about 0.6 s.
+    note(ctx, { freq: 523.25, start: t, length: 0.16, type: 'sine', volume: 0.13 });
+    note(ctx, { freq: 659.25, start: t + 0.12, length: 0.18, type: 'sine', volume: 0.13 });
+    note(ctx, { freq: 1046.5, start: t + 0.25, length: 0.36, type: 'sine', volume: 0.12 });
   } else {
     // A low, soft falling pair, under 0.3 s. Gentle, not a buzzer.
     note(ctx, { freq: 311.13, start: t, length: 0.14, type: 'triangle', volume: 0.18 });

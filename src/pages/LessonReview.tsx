@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Loading } from '../components/Loading';
 import { REVIEW_SIZE, ReviewRound } from '../components/ReviewRound';
 import { loadCards } from '../lib/chineseCourse';
 import { buildCourseReview } from '../lib/courseQuiz';
@@ -48,20 +49,13 @@ export default function LessonReviewPage() {
   }, [round]);
 
   if (!questions) {
+    if (!failed) return <Loading label="Loading review…" />;
     return (
       <section className="page quiz-page">
-        {failed ? (
-          <>
-            <p role="alert">Your review couldn’t be loaded. Check your connection and try again.</p>
-            <button className="btn btn-primary" onClick={() => setRound((r) => r + 1)}>
-              Try again
-            </button>
-          </>
-        ) : (
-          <p className="muted" role="status">
-            Loading…
-          </p>
-        )}
+        <p role="alert">Your review couldn’t be loaded. Check your connection and try again.</p>
+        <button className="btn btn-primary" onClick={() => setRound((r) => r + 1)}>
+          Try again
+        </button>
       </section>
     );
   }

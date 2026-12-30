@@ -15,6 +15,8 @@ const wordId = (text: string) => `zh:${text}`;
 export interface OutlineLesson extends LessonHead {
   /** How many words it teaches. */
   words: number;
+  /** Hangul units: the review cards of their letters, which tell what is done. */
+  ids?: string[];
 }
 
 /** What scripts/build-course.mjs writes: [slug, title, pattern, number of words] for each lesson. */

@@ -76,7 +76,7 @@ export function WordWriter({
   onMistake,
   ref,
 }: Props) {
-  const chars = [...hanzi];
+  const chars = [...hanzi].filter((c) => c !== ' ');
   const size = useCanvasSize(chars.length);
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);

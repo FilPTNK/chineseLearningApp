@@ -46,7 +46,7 @@ export const KOREAN_VOCAB = createVocab({
 
 export const TOPIK_LEVELS = KOREAN_VOCAB.levels.filter((l) => l !== COURSE_LEVEL);
 
-/** `/ko/vocabulary/topik1-3` ↔ the lesson id, which carries the language prefix. */
+/** `/ko/dictionary/topik1-3` ↔ the lesson id, which carries the language prefix. */
 export const topikLesson = (slug: string) => (slug.startsWith('topik') ? KOREAN_VOCAB.getLesson(KO_PREFIX + slug) : undefined);
 
 /** A vocabulary word as a quiz item, the shape letters and course words already have. */

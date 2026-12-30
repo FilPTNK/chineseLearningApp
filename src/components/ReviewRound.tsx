@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question } from '../lib/hangulQuiz';
-import type { Language } from '../lib/language';
+import { LANGUAGE_INFO, type Language } from '../lib/language';
 import { useProgress } from '../state/ProgressContext';
-import { Icon } from './Icon';
+import { FinishScreen } from './FinishScreen';
+import { Loading } from './Loading';
 import { QuizRunner, type QuizResult } from './QuizRunner';
 
 /** How many cards one review round holds. */
@@ -32,39 +33,43 @@ interface Props {
 export function ReviewRound({ language, questions, error, hasCards, emptyHint, exitTo, round, onStart, checkpoint = false, onDone }: Props) {
   const { recordReview } = useProgress();
   const [result, setResult] = useState<QuizResult | null>(null);
+  const missed = useRef(new Set<string>());
   const start = () => {
+    missed.current = new Set();
     setResult(null);
     onStart(true);
   };
 
   if (result) {
+    const asked = questions ?? [];
     return (
-      <section className="page quiz-page lesson-done">
-        <p className="done-mark" aria-hidden="true">
-          <Icon name="check" />
-        </p>
-        <h1>{checkpoint ? 'Checkpoint complete' : 'Review complete'}</h1>
-        <p className="muted">
-          {result.correct} of {result.total} right on the first try. Missed ones come back sooner.
-        </p>
-        <div className="button-row">
-          <Link to={exitTo} className="btn btn-primary btn-large">
-            Done
-          </Link>
-          {!checkpoint && (
-            <button className="btn" onClick={start}>
-              Keep practicing
-            </button>
-          )}
-        </div>
-      </section>
+      <FinishScreen
+        title={checkpoint ? 'Checkpoint complete' : 'Review complete'}
+        score={result}
+        words={asked.map((q) => q.item).filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i)}
+        missed={missed.current}
+        lang={LANGUAGE_INFO[language].lang}
+        actions={
+          <>
+            <Link to={exitTo} className="btn btn-primary btn-large">
+              Done
+            </Link>
+            {!checkpoint && (
+              <button className="btn btn-large" onClick={start}>
+                Keep practicing
+              </button>
+            )}
+          </>
+        }
+      />
     );
   }
 
   if (!questions) {
+    if (!error) return <Loading label="Loading words…" />;
     return (
       <section className="page quiz-page empty-state">
-        {error ? <h1>Couldn’t load your words. Check your connection and try again.</h1> : <p className="muted" role="status">Loading words…</p>}
+        <h1>Couldn’t load your words. Check your connection and try again.</h1>
       </section>
     );
   }
@@ -99,7 +104,10 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
       label={checkpoint ? 'Checkpoint' : 'Review'}
       language={language}
       exitTo={exitTo}
-      onAnswer={(question, correct) => recordReview(question.item.id, correct, checkpoint)}
+      onAnswer={(question, correct) => {
+        if (!correct) missed.current.add(question.item.id);
+        recordReview(question.item.id, correct, checkpoint);
+      }}
       onFinish={(r) => {
         setResult(r);
         onDone?.(r);

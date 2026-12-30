@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { CHINESE_OUTLINE } from '../lib/chineseCourse';
+import type { Language } from '../lib/language';
 import { dayKey } from '../lib/streak';
 import type { LogEntry, PlanTask, TaskKind } from '../lib/studyPlan';
+import { PLAN_COURSE } from '../state/useStudyPlan';
 import { Icon, type IconName } from './Icon';
 
 const KINDS: Record<TaskKind, { label: string; icon: IconName }> = {
@@ -36,14 +37,14 @@ function detailOf({ kind, parts, words, minutes }: PlanTask): string {
 }
 
 /** Where a task is done. `plan` brings the learner back to the plan afterwards. */
-function linkOf(task: PlanTask): string {
-  if (task.kind === 'lesson') return `/zh/lessons/${task.lesson!.slug}?plan=1`;
-  if (task.kind === 'writing') return '/zh/practice?plan=1';
-  return task.kind === 'checkpoint' ? '/zh/review?plan=checkpoint' : '/zh/review?plan=1';
+function linkOf(task: PlanTask, language: Language): string {
+  if (task.kind === 'lesson') return `/${language}/lessons/${task.lesson!.slug}?plan=1`;
+  if (task.kind === 'writing') return `/${language}/practice?plan=1`;
+  return task.kind === 'checkpoint' ? `/${language}/review?plan=checkpoint` : `/${language}/review?plan=1`;
 }
 
 /** Tasks of one day: the finished ones with their score, then what is left. Only today's can be opened. */
-export function PlanTasks({ done, tasks, open = false }: { done: LogEntry[]; tasks: PlanTask[]; open?: boolean }) {
+export function PlanTasks({ language, done, tasks, open = false }: { language: Language; done: LogEntry[]; tasks: PlanTask[]; open?: boolean }) {
   return (
     <ul className="plan-tasks">
       {done.map((e) => (
@@ -51,7 +52,7 @@ export function PlanTasks({ done, tasks, open = false }: { done: LogEntry[]; tas
           <Icon name="check" />
           <span className="plan-task__text">
             <small>{KINDS[e.kind].label}</small>
-            <b>{e.kind === 'lesson' ? (CHINESE_OUTLINE.lessons.find((l) => l.slug === e.slug)?.title ?? 'Lesson') : e.kind === 'writing' ? plural(e.words, 'word') : plural(e.words, 'question')}</b>
+            <b>{e.kind === 'lesson' ? (PLAN_COURSE[language].lessons.find((l) => l.slug === e.slug)?.title ?? 'Lesson') : e.kind === 'writing' ? plural(e.words, 'word') : plural(e.words, 'question')}</b>
             {e.part && <small>Part {e.part}</small>}
           </span>
           <span className="plan-task__score">
@@ -73,7 +74,7 @@ export function PlanTasks({ done, tasks, open = false }: { done: LogEntry[]; tas
         return (
           <li key={i}>
             {open ? (
-              <Link to={linkOf(task)} className={`plan-task plan-task--${task.kind}`}>
+              <Link to={linkOf(task, language)} className={`plan-task plan-task--${task.kind}`}>
                 {content}
                 <Icon name="arrow" className="plan-task__go" />
               </Link>

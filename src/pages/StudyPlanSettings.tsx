@@ -2,13 +2,12 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ColumnChart } from '../components/Charts';
 import { minutesLabel, shortDay } from '../components/PlanTasks';
-import { CHINESE_OUTLINE } from '../lib/chineseCourse';
+import type { Language } from '../lib/language';
 import { dayKey } from '../lib/streak';
-import { addDays, defaultPlan, extraMinutes, forecast, levelsOf, MAX_MINUTES, MIN_MINUTES, parseDay, readPlan, WEEKDAYS, type StudyPlan } from '../lib/studyPlan';
+import { addDays, defaultPlan, extraMinutes, forecast, levelsOf, MAX_MINUTES, MIN_MINUTES, parseDay, PLAN_KEY, readPlan, WEEKDAYS, type StudyPlan } from '../lib/studyPlan';
 import { useProgress } from '../state/ProgressContext';
-import { plannedWriting } from '../state/useStudyPlan';
+import { PLAN_COURSE, plannedWriting } from '../state/useStudyPlan';
 
-const LEVELS = levelsOf(CHINESE_OUTLINE);
 const CHECKPOINTS: [weeks: number, label: string][] = [
   [0, 'Never'],
   [4, 'Every 4 weeks'],
@@ -17,12 +16,15 @@ const CHECKPOINTS: [weeks: number, label: string][] = [
 ];
 
 /** Makes or changes the study plan. Beside the form, what the plan leads to, worked out again with every change. */
-export default function StudyPlanSettingsPage() {
+export default function StudyPlanSettingsPage({ language }: { language: Language }) {
+  const course = PLAN_COURSE[language];
+  const LEVELS = useMemo(() => levelsOf(course), [course]);
+  const key = PLAN_KEY[language];
   const { state, updateSettings } = useProgress();
   const navigate = useNavigate();
   const [now] = useState(() => new Date());
-  const saved = useMemo(() => readPlan(state.settings.studyPlan, CHINESE_OUTLINE), [state.settings.studyPlan]);
-  const [draft, setDraft] = useState<StudyPlan>(() => saved ?? defaultPlan(CHINESE_OUTLINE, state, now));
+  const saved = useMemo(() => readPlan(state.settings[key], course), [state.settings, key, course]);
+  const [draft, setDraft] = useState<StudyPlan>(() => saved ?? defaultPlan(course, state, now));
   const set = (patch: Partial<StudyPlan>) => setDraft((d) => ({ ...d, ...patch }));
   const [confirming, setConfirming] = useState<'restart' | 'stop' | null>(null);
 
@@ -30,7 +32,7 @@ export default function StudyPlanSettingsPage() {
   const tomorrow = dayKey(addDays(now, 1));
   const problem = !studyDays.length ? 'Choose at least one study day.' : !draft.date || draft.date < tomorrow ? 'Choose a goal date after today.' : null;
 
-  const outlook = useOutlook(draft, !problem, now);
+  const outlook = useOutlook(draft, !problem, now, language);
 
   const setMinutes = (day: number, minutes: number) => {
     const next = draft.minutes.map((m, i) => (i === day ? minutes : m));
@@ -40,8 +42,8 @@ export default function StudyPlanSettingsPage() {
   };
   const usual = Math.max(...draft.minutes) || 20;
   const save = (plan: StudyPlan) => {
-    updateSettings({ studyPlan: plan });
-    navigate('/zh/plan');
+    updateSettings({ [key]: plan });
+    navigate(`/${language}/plan`);
   };
 
   return (
@@ -149,8 +151,8 @@ export default function StudyPlanSettingsPage() {
                   onClick={() => {
                     if (confirming === 'restart') save({ ...saved, startedAt: dayKey(now) });
                     else {
-                      updateSettings({ studyPlan: undefined });
-                      navigate('/zh');
+                      updateSettings({ [key]: undefined });
+                      navigate(`/${language}`);
                     }
                   }}
                 >
@@ -181,7 +183,7 @@ export default function StudyPlanSettingsPage() {
               {outlook.verdict}
             </p>
           )}
-          <Link to={saved ? '/zh/plan' : '/zh'} className="btn btn-ghost">
+          <Link to={saved ? `/${language}/plan` : `/${language}`} className="btn btn-ghost">
             Back
           </Link>
           <button type="submit" className="btn btn-primary" disabled={Boolean(problem)}>
@@ -195,13 +197,14 @@ export default function StudyPlanSettingsPage() {
 }
 
 /** What a plan leads to, or null while it isn't one yet. */
-function useOutlook(draft: StudyPlan, valid: boolean, now: Date) {
+function useOutlook(draft: StudyPlan, valid: boolean, now: Date, language: Language) {
   const { state } = useProgress();
   const plan = useDeferredValue(draft);
   return useMemo(() => {
     if (!valid || !plan.date) return null;
-    const writing = plannedWriting(state.srs);
-    const extra = extraMinutes(CHINESE_OUTLINE, state, plan, now, writing);
+    const course = PLAN_COURSE[language];
+    const writing = plannedWriting(state.srs, language);
+    const extra = extraMinutes(course, state, plan, now, writing);
     const date = shortDay(parseDay(plan.date));
     const verdict =
       extra === 0
@@ -209,8 +212,8 @@ function useOutlook(draft: StudyPlan, valid: boolean, now: Date) {
         : extra
           ? `Too slow for ${date}. Add about ${extra} min to each study day.`
           : `${date} is too soon, even at ${MAX_MINUTES} min a day. Choose a later date.`;
-    return { plan, ...forecast(CHINESE_OUTLINE, state, plan, now, writing), extra, verdict };
-  }, [plan, valid, state, now]);
+    return { plan, ...forecast(course, state, plan, now, writing), extra, verdict };
+  }, [plan, valid, state, now, language]);
 }
 
 function Outlook({ result }: { result: ReturnType<typeof useOutlook> }) {

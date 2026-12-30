@@ -1,12 +1,13 @@
 import type { OutlineLesson } from './chineseCourse';
 import type { Outline } from './course';
+import type { Language } from './language';
 import { doneParts, lessonParts, lessonUpNext, SPLIT_LEVELS } from './lessonParts';
 import { DAY_MS, INTERVAL_DAYS, MAX_BOX, type Card } from './srs';
 import type { AppState } from './storage';
 import { dayKey } from './streak';
 
 /**
- * The study plan: a calendar of what to do each day to finish some HSK levels by a date.
+ * The study plan: a calendar of what to do each day to finish some levels by a date.
  *
  * It is built around spaced repetition. Each day first gets the cards that are due, up to a share of its time, then
  * new lessons. Days ahead are worked out by playing the review schedule forward: a word taught today is due tomorrow,
@@ -14,7 +15,7 @@ import { dayKey } from './streak';
  * plan always starts from where the learner really is and a missed day needs no catching up by hand.
  */
 export interface StudyPlan {
-  /** Levels to study, first and last, such as `HSK 1`. */
+  /** Levels to study, first and last, such as `HSK 1` or `Part 1`. */
   from: string;
   goal: string;
   /** Local day to be done by (YYYY-MM-DD). */
@@ -69,7 +70,7 @@ export interface LogEntry {
   part?: number;
 }
 
-type Course = Pick<Outline<OutlineLesson>, 'units'>;
+type Course = Pick<Outline<OutlineLesson>, 'units'> & { language?: Language };
 type Progress = Pick<AppState, 'srs' | 'lessons'>;
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -147,12 +148,14 @@ export function readPlan(saved: unknown, course: Course): StudyPlan | null {
 // ---- Log
 
 /** Kept beside the lessons in AppState, one string per finished task, so it is saved, merged and synced like them. */
-export const LOG_ID = 'zh:plan';
+export const logId = (language: Language = 'zh') => `${language}:plan`;
+/** The setting that holds each language's plan. */
+export const PLAN_KEY = { zh: 'studyPlan', ko: 'koreanPlan' } as const;
 
 export const logLine = (e: LogEntry) => [e.at, e.kind, e.words, Math.round(e.score), e.slug ?? '', e.part ?? ''].join('|');
 
-export function readLog(lessons: AppState['lessons']): LogEntry[] {
-  return (lessons[LOG_ID]?.completedWordIds ?? [])
+export function readLog(lessons: AppState['lessons'], language?: Language): LogEntry[] {
+  return (lessons[logId(language)]?.completedWordIds ?? [])
     .map((line): LogEntry => {
       const [at, kind, words, score, slug, part] = line.split('|');
       return { at: Number(at), kind: kind as TaskKind, words: Number(words), score: Number(score), slug: slug || undefined, part: Number(part) || undefined };
@@ -195,12 +198,12 @@ function stepsOf(course: Course, progress: Progress, plan: StudyPlan) {
         continue;
       }
       const parts = lessonParts(lesson.words);
-      const done = doneParts(progress, lesson.id, parts.length);
+      const done = doneParts(progress, lesson.id, parts.length, lesson.ids);
       count.steps += parts.length;
       for (const part of parts) {
         const words = part.kind === 'words' ? part.to - part.from : 0;
         if (done.has(part.number)) doneWords += words;
-        else left.push({ lesson, part: part.number, total: parts.length, words, last: part.number === parts.length, box: 2 });
+        else left.push({ lesson, part: part.number, total: parts.length, words, last: part.number === parts.length && !lesson.ids, box: 2 });
       }
     }
   const next = lessonUpNext(units, progress);
@@ -251,8 +254,8 @@ function addLesson(tasks: PlanTask[], step: Step) {
  */
 export function forecast(course: Course, progress: Progress, plan: StudyPlan, now: Date, writing: Record<string, Card> = {}): Forecast {
   const { left, words, steps } = stepsOf(course, progress, plan);
-  const log = readLog(progress.lessons).filter((e) => dayKey(new Date(e.at)) === dayKey(now));
-  const courseCards = Object.entries(progress.srs).filter(([id]) => id.startsWith('zh:'));
+  const log = readLog(progress.lessons, course.language).filter((e) => dayKey(new Date(e.at)) === dayKey(now));
+  const courseCards = Object.entries(progress.srs).filter(([id]) => id.startsWith(`${course.language ?? 'zh'}:`));
   const decks = [
     { kind: 'review' as const, each: REVIEW_MINUTES, deck: new Deck(courseCards.map(([, c]) => c), now) },
     { kind: 'writing' as const, each: WRITING_MINUTES, deck: new Deck(Object.values(writing), now) },

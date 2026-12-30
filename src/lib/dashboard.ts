@@ -1,7 +1,8 @@
 // Numbers behind the home dashboard. Pure functions of saved progress and `now`.
 import { MAX_BOX, type Card } from './srs';
 import { dayKey } from './streak';
-import { LESSONS, LEVELS } from './vocab';
+import { CHINESE_VOCAB } from './vocab';
+import type { VocabSource } from './vocabSource';
 
 export interface DayCount {
   /** Local calendar day, YYYY-MM-DD. */
@@ -75,10 +76,10 @@ export interface LevelProgress {
   mastered: number;
 }
 
-/** Words learned (in the review deck) and mastered per HSK level. */
-export function levelProgress(srs: Record<string, Card>): LevelProgress[] {
-  return LEVELS.map((hsk) => {
-    const ids = LESSONS.filter((l) => l.hsk === hsk).flatMap((l) => l.wordIds);
+/** Words learned (in the review deck) and mastered per level, HSK unless told otherwise. */
+export function levelProgress(srs: Record<string, Card>, vocab: VocabSource = CHINESE_VOCAB, levels = vocab.levels): LevelProgress[] {
+  return levels.map((hsk) => {
+    const ids = vocab.lessonsForLevel(hsk).flatMap((l) => l.wordIds);
     const cards = ids.map((id) => srs[id]).filter(Boolean);
     return {
       hsk,

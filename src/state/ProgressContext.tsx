@@ -1,17 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { newDeckId } from '../lib/decks';
 import { applyPart, reviewInLesson, type PartResult } from '../lib/lessonParts';
+import type { Language } from '../lib/language';
 import { newCard, review } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState, type Settings } from '../lib/storage';
 import { addActivity } from '../lib/streak';
-import { LOG_ID, logLine, type LogEntry } from '../lib/studyPlan';
+import { logId, logLine, PLAN_KEY, type LogEntry } from '../lib/studyPlan';
 
 interface ProgressApi {
   state: AppState;
   /** Records a practice result for a word already in (or new to) the deck. `gentle` leaves a word that is right before its time where it is. */
   recordReview: (wordId: string, passed: boolean, gentle?: boolean) => void;
   /** Notes a finished task in the study plan, if there is one. */
-  logStudy: (entry: Omit<LogEntry, 'at'>) => void;
+  logStudy: (entry: Omit<LogEntry, 'at'>, language?: Language) => void;
   /** Adds a newly learned word to lesson progress, the review deck and daily activity. */
   completeLessonWord: (lessonId: string, wordId: string) => void;
   /** Saves a finished part of a lesson: its words, their cards and today's activity, in one update. */
@@ -61,11 +62,12 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
     });
   }, []);
 
-  const logStudy = useCallback((entry: Omit<LogEntry, 'at'>) => {
+  const logStudy = useCallback((entry: Omit<LogEntry, 'at'>, language: Language = 'zh') => {
     setState((s) => {
-      if (!s.settings.studyPlan) return s;
-      const lines = s.lessons[LOG_ID]?.completedWordIds ?? [];
-      return { ...s, lessons: { ...s.lessons, [LOG_ID]: { completedWordIds: [...lines, logLine({ ...entry, at: Date.now() })] } } };
+      if (!s.settings[PLAN_KEY[language]]) return s;
+      const id = logId(language);
+      const lines = s.lessons[id]?.completedWordIds ?? [];
+      return { ...s, lessons: { ...s.lessons, [id]: { completedWordIds: [...lines, logLine({ ...entry, at: Date.now() })] } } };
     });
   }, []);
 

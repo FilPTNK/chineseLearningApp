@@ -8,7 +8,7 @@ import { speak } from '../lib/speech';
 import { Icon } from './Icon';
 import { MatchBoard } from './MatchBoard';
 
-/** Only some Chinese lessons are written by hand, so the drawing code loads when it is needed. */
+/** Only some lessons are written by hand, so the drawing code loads when it is needed. */
 const WriteAnswer = lazy(() => import('./WriteAnswer'));
 
 export interface QuizResult {
@@ -176,7 +176,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
 
       <div className="card quiz">
         <p className="eyebrow">{label}</p>
-        <h1>{kind === 'hear' && question.written ? 'What does this sentence mean?' : PROMPT[kind]}</h1>
+        <h1>{kind === 'hear' && question.written ? 'What does this sentence mean?' : kind === 'write' && !item.meaning ? 'Write this letter' : PROMPT[kind]}</h1>
         {(kind === 'read' || kind === 'meaning') && (
           <span className={`quiz__glyph${isWord ? ' quiz__glyph--word' : ''}`} lang={lang}>
             {item.text}
@@ -194,7 +194,8 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
         {kind === 'pick' && <p className="quiz__sentence">{item.meaning}</p>}
         {(kind === 'write' || kind === 'finish') && (
           <p className="spell__target">
-            <b>{item.roman}</b> · “{item.meaning}”
+            <b>{item.roman}</b>
+            {item.meaning && ` · “${item.meaning}”`}
           </p>
         )}
         {(kind === 'listen' || kind === 'dictate' || (kind === 'hear' && !question.written)) && (

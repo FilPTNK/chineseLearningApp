@@ -101,8 +101,8 @@ interface LevelsProps {
   lang: string;
   /** Levels still to be written. */
   later?: string;
-  /** Draws the road as the Great Wall. */
-  scenery?: 'wall';
+  /** Draws the road as the Great Wall, or as a concert. */
+  scenery?: 'wall' | 'concert';
 }
 
 /** Level tabs, a shortcut to the lesson that is up next, and the road for the chosen level. */
@@ -171,8 +171,8 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
           )}
         </div>
         <p className="muted">{level.intro}</p>
-        {scenery === 'wall' ? (
-          <GreatWall units={level.units} lang={lang} nextRef={nextRef} />
+        {scenery ? (
+          <GreatWall units={level.units} lang={lang} nextRef={nextRef} concert={scenery === 'concert'} />
         ) : (
           <Roadmap units={level.units} lang={lang} nextRef={nextRef} />
         )}

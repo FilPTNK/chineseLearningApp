@@ -2,10 +2,11 @@
 
 A web app for learning new scripts, formerly Hanzi Trainer. Pick a language on the first visit and switch at any time from the header; each language keeps its own progress.
 
-## Korean: read Hangul
+## Korean: read and write Hangul
 
 - **Hangul course:** thirteen short units in the order Mirinae uses, from the basic vowels and consonants to syllable blocks, batchim, linking sounds and first words. Each unit has a short intro, letter cards with romanization (Revised Romanization) and an example word, then a quiz. Letter cards draw each letter stroke by stroke, and show a new letter growing from one you know when the sound is related too: ㅏ plus one stroke is ㅑ (a → ya), ㄱ plus one stroke is ㅋ (g → k with a puff of air), ㄱ written twice is ㄲ.
-- **Beginner Korean · Part 1:** 36 lessons in 6 units (A1, toward TOPIK I), from saying hello to making weekend plans. Each lesson teaches one grammar pattern with a short dialogue, new words, a grammar card with a rule table and examples, then a quiz: word meanings, fill in the blank, pick the right verb form, put the words in order, pick the sentence that matches, and listening. The words and the pattern join the review deck.
+- **Beginner Korean · Part 1:** 36 lessons in 6 units (A1, toward TOPIK I), from saying hello to making weekend plans. Each lesson teaches one grammar pattern with a short dialogue, new words, a grammar card with a rule table and examples, then a quiz: word meanings, fill in the blank, pick the right verb form, put the words in order, pick the sentence that matches, and listening. The words and the pattern join the review deck. Lessons are studied in short parts of at most three new words, each syllable written and taken apart letter by letter.
+- **Dictionary, study plan and writing practice:** search letters and TOPIK words, learn to write them stroke by stroke, and get a plan for each day up to your goal date.
 - **Quiz and review:** reading questions ("How is this read?"), building words from syllable tiles, and, when the device has a Korean voice, listening questions. Right and wrong answers play a short sound (turn it off in Settings). A missed question comes back at the end. Learned letters join a spaced-repetition review.
 - **Chart:** all 40 letters, with the ones you have learned marked. Sounds use the device's own text-to-speech, so nothing is downloaded.
 
@@ -14,8 +15,8 @@ A web app for learning new scripts, formerly Hanzi Trainer. Pick a language on t
 It shows you the English meaning and pinyin, you draw the characters with your mouse (or finger), and it checks every stroke's shape, direction and order.
 
 - **Lessons:** a structured course for HSK 1 to 5 (HSK 3.0): 299 lessons on one vertical roadmap, with sounds and tones, dialogues, words, grammar and quizzes.
-- **Vocabulary:** 1,014 word lessons covering the HSK 3.0 lists, levels 1–6 and 7–9 (10,117 words, 10 per lesson). Each word goes through four steps: watch the animation, step through it stroke by stroke, trace it, then write it from memory.
-- During Watch, open **Words in context** on selected words to follow the recording with synchronized pinyin and Vietnamese translations. **Character radicals** appears below the writing exercise for more complex characters and returns after recall. The **Radical** tab indexes the 214 Kangxi radicals with examples.
+- **Dictionary:** one search over HSK words and the 214 radicals (characters, pinyin, English, Vietnamese); 59 radicals are taught with a picture. It also holds 1,014 word lessons covering the HSK 3.0 lists, levels 1–6 and 7–9 (10,117 words, 10 per lesson). Each word goes through four steps: watch the animation, step through it stroke by stroke, trace it, then write it from memory.
+- During Watch, open **Words in context** on selected words to follow the recording with synchronized pinyin and Vietnamese translations. **Character radicals** appears below the writing exercise for more complex characters and returns after recall.
 - In **Practice → Listening**, choose from all 22 recordings. Playback follows the pinyin word by word and highlights the corresponding Vietnamese phrase at slow, normal or fast speed.
 - **Practice** (from Home or the end of a lesson): spaced-repetition review (Leitner boxes, 0/1/3/7/14 days). A word passes with at most one mistake per character, and missed words come back at the end of the session.
 - **Daily goal and streaks:** track words per day and consecutive days practiced.

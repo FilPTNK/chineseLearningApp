@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Icon } from '../components/Icon';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { FinishScreen } from '../components/FinishScreen';
+import { Loading } from '../components/Loading';
 import { PromptCard } from '../components/PromptCard';
 import { StudyLink } from '../components/StudyLink';
 import { lessonComponentNotes, RadicalNotes } from '../components/RadicalNotes';
@@ -8,9 +9,12 @@ import { ResultBanner } from '../components/ResultBanner';
 import { StrokeStepper } from '../components/StrokeStepper';
 import { WordContextNotes } from '../components/WordContextNotes';
 import { WordWriter, type WordWriterHandle } from '../components/WordWriter';
+import { vocabItem } from '../lib/koreanVocab';
 import { isPass } from '../lib/srs';
 import type { Lesson } from '../lib/types';
-import { getLesson, getNextLesson } from '../lib/vocab';
+import { CHINESE_VOCAB, getLesson } from '../lib/vocab';
+import type { VocabSource } from '../lib/vocabSource';
+import { LANGUAGE_INFO, textOfId } from '../lib/language';
 import { useProgress } from '../state/ProgressContext';
 import { useWords } from '../state/useWords';
 
@@ -30,22 +34,29 @@ export function LessonPage() {
     return (
       <section className="page">
         <h1>Lesson not found</h1>
-        <Link to="/zh/vocabulary" className="btn">
-          Back to Vocabulary
+        <Link to="/zh/dictionary" className="btn">
+          Back to Dictionary
         </Link>
       </section>
     );
   }
   // Remount when navigating between lessons so all step state resets.
-  return <LessonFlow key={lesson.id} lesson={lesson} />;
+  return <LessonFlow key={lesson.id} vocab={CHINESE_VOCAB} lesson={lesson} />;
 }
 
-function LessonFlow({ lesson }: { lesson: Lesson }) {
+/** Learns to write ten words: watch, stroke by stroke, trace, from memory. `quizTo` adds a link to questions about them. */
+export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; lesson: Lesson; quizTo?: string }) {
+  const { language } = vocab;
+  const { lang } = LANGUAGE_INFO[language];
+  const home = `/${language}/dictionary`;
   const { state, completeLessonWord } = useProgress();
   // Counted from review cards, so words learned in an earlier version of the list stay done.
   const completed = lesson.wordIds.filter((id) => id in state.srs);
 
+  const [params] = useSearchParams();
   const [wordIndex, setWordIndex] = useState(() => {
+    const asked = lesson.wordIds.indexOf(params.get('word') ?? '');
+    if (asked >= 0) return asked;
     const firstOpen = lesson.wordIds.findIndex((id) => !completed.includes(id));
     return firstOpen === -1 ? 0 : firstOpen;
   });
@@ -55,12 +66,12 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
   const [recallMistakes, setRecallMistakes] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
   const writerRef = useRef<WordWriterHandle>(null);
-  const { words, error } = useWords(lesson.wordIds);
+  const { words, error } = useWords(lesson.wordIds, vocab);
 
   const wordId = lesson.wordIds[wordIndex];
   const word = words?.[wordId];
   const { settings } = state;
-  const nextLesson = getNextLesson(lesson.id);
+  const nextLesson = vocab.getNextLesson(lesson.id);
 
   const goToStep = (next: Step) => {
     setStep(next);
@@ -87,68 +98,61 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
 
   if (finished) {
     return (
-      <section className="page lesson-done">
-        <p className="done-mark" aria-hidden="true">
-          <Icon name="check" />
-        </p>
-        <h1>Lesson complete</h1>
-        <p className="muted">
-          You learned {lesson.wordIds.length} words. They’re now in your review deck, so practice them over the next few
-          days to make them stick.
-        </p>
-        <div className="word-chips">
-          {lesson.wordIds.map((id) => (
-            <span key={id} className="chip" lang="zh-Hans">
-              {id}
-            </span>
-          ))}
-        </div>
-        <div className="button-row">
-          <Link to="/zh/practice" className="btn btn-primary">
-            Practice now
-          </Link>
-          {nextLesson && (
-            <Link to={`/zh/vocabulary/${nextLesson.id}`} className="btn">
-              Next lesson →
+      <FinishScreen
+        title="Lesson complete"
+        words={lesson.wordIds.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
+        lang={lang}
+        actions={
+          <>
+            <Link to={quizTo ?? `/${language}/practice`} className="btn btn-primary">
+              {quizTo ? 'Take the quiz' : 'Practice now'}
             </Link>
-          )}
-          <Link to="/zh/vocabulary" className="btn btn-ghost">
-            All lessons
-          </Link>
-        </div>
-      </section>
+            {nextLesson && (
+              <Link to={`${home}/${textOfId(nextLesson.id)}`} className="btn">
+                Next lesson →
+              </Link>
+            )}
+            <Link to={home} className="btn btn-ghost">
+              All lessons
+            </Link>
+          </>
+        }
+      >
+        You learned {lesson.wordIds.length} words. They’re now in your review deck, so practice them over the next few days to make them
+        stick.
+      </FinishScreen>
     );
   }
 
+  if (!word && !error) return <Loading label="Loading lesson…" />;
   if (!word) {
     return (
       <section className="page empty-state">
-        {error ? (
-          <>
-            <h1>Couldn’t load this lesson</h1>
-            <p className="muted">Check your connection and try again.</p>
-            <button className="btn btn-primary" onClick={() => window.location.reload()}>
-              Retry
-            </button>
-          </>
-        ) : (
-          <p className="muted">Loading lesson…</p>
-        )}
+        <h1>Couldn’t load this lesson</h1>
+        <p className="muted">Check your connection and try again.</p>
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          Retry
+        </button>
       </section>
     );
   }
 
   const writerKey = `${wordId}-${step}-${attempt}`;
-  const radicalEntries = step !== 'recall' || recallMistakes !== null ? lessonComponentNotes(word.hanzi) : [];
+  const radicalEntries = language === 'zh' && (step !== 'recall' || recallMistakes !== null) ? lessonComponentNotes(word.hanzi) : [];
 
   return (
     <section className="page lesson">
       <header className="lesson__header">
-        <StudyLink to={'/zh/vocabulary?hsk=' + lesson.hsk} back>Vocabulary</StudyLink>
+        <StudyLink to={`${home}?${language === 'zh' ? 'hsk' : 'level'}=${lesson.hsk}`} back>Dictionary</StudyLink>
         <h1>{lesson.title}</h1>
         <p className="muted">
           Word {wordIndex + 1} of {lesson.wordIds.length}
         </p>
+        {quizTo && (
+          <Link to={quizTo} className="btn btn-small">
+            Word list and quiz
+          </Link>
+        )}
       </header>
 
       <nav className="word-chips" aria-label="Words in this lesson">
@@ -158,10 +162,10 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
             className={`chip${i === wordIndex ? ' is-active' : ''}${completed.includes(id) ? ' is-done' : ''}`}
             onClick={() => goToWord(i)}
             aria-current={i === wordIndex ? 'true' : undefined}
-            lang="zh-Hans"
+            lang={lang}
             title={words?.[id] ? `${words[id].pinyin}: ${words[id].english}` : undefined}
           >
-            {id}
+            {textOfId(id)}
           </button>
         ))}
       </nav>
@@ -181,7 +185,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
       </ol>
 
       <div className="lesson__body">
-        <PromptCard word={word} showHanzi={step !== 'recall' || recallMistakes !== null} />
+        <PromptCard word={word} language={language} showHanzi={step !== 'recall' || recallMistakes !== null} />
         {radicalEntries.length > 0 && <a className="lesson-radical-link" href="#character-radicals">View radicals ↓</a>}
 
         {step === 'intro' && (
@@ -213,7 +217,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
               leniency={settings.leniency}
               onComplete={() => setTraced(true)}
             />
-            <p className="hint">Trace over the outline with your mouse. The next stroke lights up if you miss.</p>
+            <p className="hint">Trace over the outline. The next stroke lights up if you miss.</p>
             <div className="button-row">
               <button className="btn" onClick={() => goToStep('trace')}>
                 ↻ Again
@@ -247,7 +251,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
                 </div>
               </>
             ) : (
-              <ResultBanner passed={isPass(recallMistakes, [...word.hanzi].length)} mistakes={recallMistakes}>
+              <ResultBanner passed={isPass(recallMistakes, [...word.hanzi].filter((c) => c !== ' ').length)} mistakes={recallMistakes}>
                 <button className="btn" onClick={() => goToStep('recall')}>
                   Try again
                 </button>
@@ -259,7 +263,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
           </>
         )}
         {radicalEntries.length > 0 && <RadicalNotes word={word} entries={radicalEntries} />}
-        {step === 'intro' && <WordContextNotes key={wordId} word={wordId} />}
+        {language === 'zh' && step === 'intro' && <WordContextNotes key={wordId} word={wordId} />}
       </div>
     </section>
   );

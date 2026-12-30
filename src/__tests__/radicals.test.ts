@@ -1,3 +1,5 @@
+import { searchDictionary } from '../lib/dictionary';
+import { RADICAL_LIST, radicalScenes } from '../lib/radicalScenes';
 import lessons from '../data/lessons.json';
 import { lessonRadicals, wordRadicals } from '../lib/radicals';
 import { radicalDirectory, searchRadicals } from '../lib/radical-directory';
@@ -39,7 +41,8 @@ describe('dictionary radicals', () => {
     for (const entry of radicalDirectory) {
       expect(entry.words.length).toBeGreaterThanOrEqual(2);
       expect(new Set(entry.words.map(([word]) => word)).size).toBe(entry.words.length);
-      expect(entry.gloss).toMatch(/\S/);
+      expect(entry.radical.meaning).toMatch(/\S/);
+      expect(entry.radical.pinyin).toMatch(/^\p{L}+$/u);
       for (const fields of entry.words) {
         expect(fields).toHaveLength(3);
         expect(fields.every(field => field.trim().length)).toBe(true);
@@ -47,12 +50,47 @@ describe('dictionary radicals', () => {
     }
   });
 
-  it('finds variants, Vietnamese glosses and examples with stroke filtering', () => {
-    expect(searchRadicals('moc', 4).map(r => r.glyph)).toContain('木');
-    expect(searchRadicals('氵').map(r => r.glyph)).toContain('水');
-    expect(searchRadicals('花朵', 6).map(r => r.glyph)).toEqual(['艸']);
-    expect(searchRadicals('森林', 4).map(r => r.glyph)).toEqual(['木']);
-    expect(searchRadicals('214')[0].glyph).toBe('龠');
-    expect(searchRadicals('moc', 17)).toEqual([]);
+  it('finds a radical by shape, reading, Vietnamese name or meaning, and by a word that has it', () => {
+    const first = (query: string) => searchRadicals(query)[0]?.radical.glyph;
+    expect(first('mù')).toBe('木');
+    expect(first('mộc')).toBe('木');
+    expect(first('cay')).toBe('木');
+    expect(first('氵')).toBe('水');
+    expect(searchRadicals('花朵').map((r) => r.radical.glyph)).toEqual(['艹']);
+    expect(searchRadicals('森林').map((r) => r.radical.glyph)).toEqual(['木']);
+    expect(searchRadicals('cây').map((r) => r.radical.glyph)).not.toContain('辛');
+    expect(searchRadicals('cay').map((r) => r.radical.glyph)).toContain('辛');
+    expect(searchRadicals('zzz')).toEqual([]);
+  });
+
+  it('shows the 59 pictures of the lessons first, and writes the others', () => {
+    const drawn = radicalDirectory.filter((r) => !r.radical.plain);
+    expect(drawn.map((r) => r.radical.id).sort()).toEqual(RADICAL_LIST.map((r) => r.id).sort());
+    expect(radicalDirectory.slice(0, drawn.length)).toEqual(drawn);
+    expect(radicalScenes(drawn[0].radical)[0]).toBe('picture');
+    const plain = radicalDirectory.find((r) => r.radical.glyph === '马')!;
+    expect(radicalScenes(plain.radical)).not.toContain('picture');
+  });
+});
+
+describe('dictionary search', () => {
+  const words = [
+    { id: '树', hanzi: '树', pinyin: 'shù', english: 'tree', vi: 'cây' },
+    { id: '茶', hanzi: '茶', pinyin: 'chá', english: 'tea', vi: 'trà' },
+    { id: '走', hanzi: '走', pinyin: 'zǒu', english: 'to walk', vi: 'đi bộ' },
+    { id: '辣', hanzi: '辣', pinyin: 'là', english: 'spicy', vi: 'cay' },
+  ].map((w) => ({ ...w, hsk: 1 }));
+  const find = (query: string) => searchDictionary(words, query).map((w) => w.id);
+
+  it('matches characters, pinyin, English and Vietnamese', () => {
+    expect(find('茶')).toEqual(['茶']);
+    expect(find('cha')).toEqual(['茶']);
+    expect(find('walk')).toEqual(['走']);
+    expect(find('di bo')).toEqual(['走']);
+  });
+
+  it('respects Vietnamese accents when they are typed', () => {
+    expect(find('cây')).toEqual(['树']);
+    expect(find('cay')).toEqual(['树', '辣']);
   });
 });

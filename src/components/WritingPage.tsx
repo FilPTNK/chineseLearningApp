@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CourseWord } from '../lib/course';
 import type { Language } from '../lib/language';
 import { playSfx } from '../lib/sfx';
@@ -14,48 +14,90 @@ interface Props {
   language: Language;
 }
 
-/** A sheet of paper with a card for each new word, to write it with less and less help. Nothing here is graded. */
+/** Each new word written with less and less help, one word open at a time. Nothing here is graded. */
 export function WritingPage({ words, lang, language }: Props) {
+  const [open, setOpen] = useState(0);
+  const [written, setWritten] = useState<ReadonlySet<number>>(new Set());
+
+  const finish = (i: number) => {
+    const next = new Set(written).add(i);
+    setWritten(next);
+    // On to the first word still to write; past the last one, all of them are closed.
+    const left = words.findIndex((_, j) => !next.has(j));
+    setOpen(left < 0 ? words.length : left);
+    playSfx('correct');
+    speak(words[i].word.text, language);
+  };
+
   return (
     <div className="writing-page">
-      <h2>Write the new {words.length === 1 ? 'word' : 'words'}</h2>
-      <p className="muted">Trace each character, finish it from its first stroke, then write it on your own.</p>
-      {words.map(({ word, known }) => (
-        <WordSheet key={word.text} word={word} known={known} lang={lang} language={language} />
-      ))}
+      <h2>Write the new {words.every((w) => /^[ㄱ-ㅣ]$/.test(w.word.text)) ? 'letter' : 'word'}{words.length === 1 ? '' : 's'}</h2>
+      <p className="muted">Trace each {language === 'ko' ? 'one' : 'character'}, finish it from its first stroke, then write it on your own.</p>
+      {words.map(({ word, known }, i) =>
+        i === open ? (
+          <WordSheet key={word.text} word={word} known={known} lang={lang} language={language} follow={written.size > 0} onDone={() => finish(i)} />
+        ) : (
+          <section key={word.text} className={`sheet sheet--closed${written.has(i) ? ' is-done' : ''}`} aria-label={word.text}>
+            <b lang={lang}>{word.text}</b>
+            <span className="sheet__meaning">
+              <span className="sheet__roman">{word.roman}</span>
+              <span className="muted">{word.en}</span>
+            </span>
+            {written.has(i) && (
+              <span className="sheet__done" role="status">
+                <Icon name="check" />
+                Written
+              </span>
+            )}
+            <button type="button" className="icon-button" aria-label={`Write ${word.text}${written.has(i) ? ' again' : ''}`} onClick={() => setOpen(i)}>
+              <Icon name={written.has(i) ? 'replay' : 'pen'} />
+            </button>
+          </section>
+        ),
+      )}
     </div>
   );
 }
 
-function WordSheet({ word, known, lang, language }: { word: CourseWord; known: ReadonlySet<string>; lang: string; language: Language }) {
+interface SheetProps {
+  word: CourseWord;
+  known: ReadonlySet<string>;
+  lang: string;
+  language: Language;
+  /** Opened by finishing or choosing a word, so it is brought into view. */
+  follow: boolean;
+  onDone: () => void;
+}
+
+function WordSheet({ word, known, lang, language, follow, onDone }: SheetProps) {
   const voice = useVoice(language);
   const [rows] = useState(() => practiceRows(word.text, known));
-  /** The row being written; past the last one, the word is done. */
+  /** The character being written. */
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(0);
-  const active = useRef<WritingCellsHandle>(null);
-  const done = at >= rows.length;
+  const cells = useRef<WritingCellsHandle>(null);
+  const sheet = useRef<HTMLElement>(null);
 
-  const finishRow = () => {
-    setAt(at + 1);
-    if (at + 1 < rows.length) return;
-    playSfx('correct');
-    speak(word.text, language);
-  };
+  useEffect(() => {
+    if (follow) sheet.current?.scrollIntoView?.({ block: 'nearest' });
+    // Only when it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <section className={`sheet${done ? ' is-done' : ''}`} aria-label={word.text}>
+    <section ref={sheet} className="sheet" aria-label={word.text}>
       <header className="sheet__word">
-        <b lang={lang}>{word.text}</b>
+        <b lang={lang}>
+          {[...word.text].map((char, i) => (
+            <span key={i} className={rows.length > 1 && char === rows[at][0].char ? 'is-now' : undefined}>
+              {char}
+            </span>
+          ))}
+        </b>
         <span className="sheet__roman">{word.roman}</span>
         <span className="muted">{word.en}</span>
-        {done && (
-          <span className="sheet__done" role="status">
-            <Icon name="check" />
-            Written
-          </span>
-        )}
       </header>
+      <WritingCells key={`${run}-${at}`} ref={cells} cells={rows[at]} steps hintAfterMisses={2} onDone={() => (at + 1 < rows.length ? setAt(at + 1) : onDone())} />
       <div className="sheet__tools">
         {voice && (
           <button type="button" className="btn btn-small" onClick={() => speak(word.text, language)}>
@@ -63,7 +105,7 @@ function WordSheet({ word, known, lang, language }: { word: CourseWord; known: R
             Listen
           </button>
         )}
-        <button type="button" className="btn btn-small" disabled={done} onClick={() => active.current?.show()}>
+        <button type="button" className="btn btn-small" onClick={() => cells.current?.show()}>
           <Icon name="play" />
           Show strokes
         </button>
@@ -79,10 +121,6 @@ function WordSheet({ word, known, lang, language }: { word: CourseWord; known: R
           Start again
         </button>
       </div>
-      {/* Rows further down appear when it is their turn, so there is one box to write in at a time. */}
-      {rows.slice(0, at + 1).map((cells, i) => (
-        <WritingCells key={`${run}-${i}`} ref={i === at ? active : undefined} cells={cells} hintAfterMisses={2} onDone={finishRow} />
-      ))}
     </section>
   );
 }

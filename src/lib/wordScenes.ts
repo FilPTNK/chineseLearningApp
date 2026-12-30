@@ -1,6 +1,7 @@
 import type { CharNote, CharPart } from '../data/chinese/characters';
 import type { WordNote } from '../data/chinese/words';
 import type { CourseLesson, CourseWord, Line } from './course';
+import { isFormOf } from './koreanWords';
 
 /**
  * Turns a word into the scenes of its short animation: write each character, color its parts one by one,
@@ -86,8 +87,12 @@ export function markNewWords(line: Line, words: CourseWord[]): Segment[] {
     if (last && !last.word) last.text += text;
     else segments.push({ text });
   };
+  if (!line.words) {
+    markKorean(line.text, words, plain, segments);
+    return segments;
+  }
   let at = 0;
-  for (const token of line.words ?? []) {
+  for (const token of line.words) {
     const start = line.text.indexOf(token, at);
     if (start < 0) continue;
     plain(line.text.slice(at, start));
@@ -98,4 +103,26 @@ export function markNewWords(line: Line, words: CourseWord[]): Segment[] {
   }
   plain(line.text.slice(at));
   return segments;
+}
+
+/** Korean words change their endings, so a whole verb is marked, and a noun without the particle after it. */
+function markKorean(text: string, words: CourseWord[], plain: (text: string) => void, segments: Segment[]) {
+  // Phrases first, so 안녕히 가세요 is one word.
+  const phrases = words.filter((w) => w.text.includes(' '));
+  for (let at = 0; at < text.length; ) {
+    const phrase = phrases.find((w) => text.startsWith(w.text, at));
+    const token = phrase?.text ?? /^[가-힣]+/.exec(text.slice(at))?.[0];
+    if (!token) {
+      plain(text[at++]);
+      continue;
+    }
+    const word = phrase ?? words.filter((w) => isFormOf(token, w.text)).sort((a, b) => b.text.length - a.text.length)[0];
+    if (!word) plain(token);
+    else {
+      const marked = token.startsWith(word.text) ? word.text : token;
+      segments.push({ text: marked, word });
+      plain(token.slice(marked.length));
+    }
+    at += token.length;
+  }
 }

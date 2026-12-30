@@ -2,7 +2,18 @@
 
 Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: Study plan (2026-12-30, đã push lên `hgt`)
+## Mới nhất: tiếng Hàn ngang tiếng Trung, bản đồ K-pop (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** chủ đề K-pop cho Lessons tiếng Hàn và đưa mọi tính năng bên Trung sang bên Hàn, trừ phần bộ thủ. Người dùng muốn biểu tượng ai cũng biết như K-pop, không phải hanok.
+- **Bản đồ:** `Concert.tsx`. Unit là sân khấu, bài là lightstick, mỗi phần xong thì sáng một đèn. Tự vẽ hoàn toàn, không dùng tên hay mẫu lightstick của nhóm nhạc thật.
+- **Bài học:** 13 unit Hangul và 36 bài Phần 1 chia phần ngắn, tối đa 3 chữ hoặc từ mới mỗi phần. Từng âm tiết được viết ra rồi sáng từng chữ cái kèm âm. Có trang viết và câu viết tay ở Hangul và Unit 1.
+- **Nét Hangul** ghép từ 40 chữ cái trong `jamo.ts` (`src/lib/hangulStrokes.ts`), nên mọi khung viết dùng được cho tiếng Hàn mà không cần tải dữ liệu.
+- **Còn lại:** Study plan `/ko/plan`, Dictionary `/ko/dictionary`, luyện viết `/ko/practice`, biểu đồ tiến độ ở trang chủ.
+- **Đã bỏ tab Review** theo yêu cầu người dùng, làm như bên Trung: số thẻ đến hạn hiện trên Lessons, vào ôn từ trang chủ hoặc nút trong Lessons.
+- **Không có ở bên Hàn:** câu ví dụ thu âm sẵn và nghĩa tiếng Việt, vì chưa có dữ liệu.
+- **Chưa kiểm tra:** giọng đọc tiếng Hàn (máy này không có), viết trên điện thoại thật, người bản ngữ soát.
+
+## Study plan (2026-12-30, đã push lên `hgt`)
 
 - **Người dùng yêu cầu** làm study plan giống Aniko (aniko.ai/sat/study-plan), kèm trang cài đặt, thêm spaced repetition. Chỉ có cho tiếng Trung.
 - **Trang:** `/zh/plan` (lịch theo tuần, việc hôm nay, số ngày còn lại) và `/zh/plan/settings` (cấp, ngày đích, phút mỗi thứ, checkpoint, làm lại kế hoạch; dự đoán ngày xong cập nhật khi chỉnh). Trang chủ có thẻ "Today's plan". Trên điện thoại vào từ trang chủ vì thanh dưới chỉ chứa 5 mục.
@@ -10,12 +21,25 @@ Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm v
 - **Người dùng đã yêu cầu bỏ** phần Focus (tỉ lệ bài mới/ôn, chọn loại ôn) và mục "How words come back", đừng thêm lại. Tỉ lệ cố định: ôn tối đa 40% thời gian mỗi ngày khi còn bài mới.
 - **Chưa đo:** số phút mỗi việc là ước lượng (ôn 12 giây một thẻ, viết 24 giây một từ, mỗi phần bài 5 phút cộng 1 phút mỗi từ mới).
 
+## Dictionary: gộp Vocabulary và Radicals (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** gộp hai trang, bỏ số nét, một ô tìm kiếm chung, bộ thủ dạy bằng hình như trong Lessons. Trang mới là `/zh/dictionary`; link cũ tự chuyển. Tiếng Hàn giữ Vocabulary.
+- **Tìm kiếm** theo chữ Hán, pinyin, tiếng Anh, tiếng Việt. Nghĩa tiếng Việt chỉ có cho 3.557 từ HSK 1–5 đã soạn trong khoá học.
+- **Bộ thủ:** 59 bộ có hình và hoạt ảnh của Lessons; 155 bộ còn lại chưa có hình, chỉ viết từng nét rồi cho chữ ví dụ nếu có.
+
+## Màn hình hoàn thành và loading (2026-12-30, đã push lên `hgt`)
+
+- **Người dùng yêu cầu** màn hình chúc mừng bớt trống và loading theo kiểu myerp-stagging.ideas.edu.vn nhưng chủ đề Globally.
+- **Hoàn thành:** `FinishScreen.tsx`, dùng cho mọi bài học, lượt ôn, flashcard và luyện viết của cả hai ngôn ngữ.
+- **Người dùng đã yêu cầu bỏ** câu "x of y right on the first try" và ô "First try", đừng thêm lại. Vòng điểm phần trăm vẫn giữ.
+- **Loading:** màn hình mở web nằm ngay trong `index.html` (quả cầu xoay, logo, lời chào các thứ tiếng); bản nhỏ là `Loading.tsx`.
+
 ## Chia bài HSK 1 thành nhiều lượt ngắn (2026-12-29, đã push lên `hgt`)
 
 - **Người dùng yêu cầu** vì một bài dồn quá nhiều từ. Bản 1 dồn từ vào các phần đầu và bị người dùng trả lại. **Bản 2 (hiện tại):** từ mới chia đều cho mọi phần, tối đa 3 từ mỗi phần (9 từ → 3/3/3). 40 bài HSK 1 thành 146 phần, 10–18 câu hỏi mỗi phần. HSK 2–5 và tiếng Hàn giữ nguyên; bật thêm cấp bằng `SPLIT_LEVELS` trong `src/lib/lessonParts.ts`.
 - **Thắp đèn:** mỗi phần xong thì một đèn trên tháp sáng; đủ đèn thì tháp mới vàng và sang bài sau. Đèn chỉ là ô cửa đen chuyển sang vàng; người dùng đã yêu cầu bỏ hình ngọn lửa trong cửa, đừng thêm lại. Tháp là `src/components/LessonTower.tsx`. Người dùng đã yêu cầu bỏ trang bài học ở giữa (2026-12-30): chạm tháp là vào thẳng phần kế tiếp như Duolingo, xong thì về lại đúng tháp trên bản đồ; bài đã xong thì mở phần ôn mọi từ.
 - **Tường thành tự xây theo tay cuộn** (2026-12-29): `src/components/useWallScroll.ts` và `src/lib/wallScroll.ts`. Móng, thân, mặt gạch xây dần; tháp và cổng nhô lên. Tất cả tính từ vị trí cuộn, không ghim màn hình, không thêm thư viện, không có nền. Bật giảm chuyển động thì mọi thứ đứng sẵn. Người dùng đã yêu cầu bỏ hình lữ khách đi trên tường, đừng thêm lại.
-- **Luyện viết trong Unit 1** (2026-12-30, lấy ý tưởng từ app ScriptPad): trang viết sau từ mới (tô → cho nét đầu → tự viết) và ba dạng câu `write`, `finish` (viết phần còn thiếu), `dictate` (nghe rồi viết, cần giọng đọc). Người dùng chỉ yêu cầu Unit 1; bật thêm unit bằng `WRITING_UNITS` trong `src/lib/writing.ts`. Chưa có hình minh hoạ từ. Chưa đo thời gian với người học thật.
+- **Luyện viết trong Unit 1** (2026-12-30, lấy ý tưởng từ app ScriptPad): trang viết sau từ mới (tô → cho nét đầu → tự viết) và ba dạng câu `write`, `finish` (viết phần còn thiếu), `dictate` (nghe rồi viết, cần giọng đọc). Người dùng chỉ yêu cầu Unit 1; bật thêm unit bằng `WRITING_UNITS` trong `src/lib/writing.ts`. Bố cục người dùng đã duyệt: một ô lớn ở giữa, ba bước nhỏ bên dưới, viết xong thì thẻ thu lại thành một hàng. Chưa có hình minh hoạ từ. Chưa đo thời gian với người học thật.
 - **Dấu tiến độ** đổi thành `part:1/4`; dấu `part:1` của bản 1 bị bỏ qua, thẻ từ đã học vẫn còn.
 - **Đặc tả:** `company/learning/thiet-ke-chia-luot-hsk1.md`, mục "Bản 2" (chỉ có trên máy này). Hai dạng câu mới: `pick` (thấy nghĩa, chọn chữ) và `match` (nối cặp).
 - **Ôn ngắt quãng:** từ cũ đến hạn trộn vào từng lượt; đúng khi chưa đến hạn thì không lên hộp.

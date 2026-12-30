@@ -1,4 +1,5 @@
 import type { CourseLesson, Exercise, LessonHead, Outline } from './course';
+import { showsWord } from './koreanWords';
 import { isDue, newCard, review, type Card } from './srs';
 import type { AppState, LessonProgress } from './storage';
 import { addActivity } from './streak';
@@ -7,7 +8,7 @@ import { addActivity } from './streak';
  * Lessons of these levels are studied in 2 to 5 short parts instead of one long sitting. Every part teaches a few
  * of the new words, never more than three, and brings the earlier ones back. Other levels keep the single flow.
  */
-export const SPLIT_LEVELS = new Set(['HSK 1']);
+export const SPLIT_LEVELS = new Set(['HSK 1', 'Hangul', 'Part 1']);
 
 const WORDS_PER_PART = 3;
 /** Lessons with few words still get this many parts, as long as each has a word to teach. */
@@ -58,11 +59,13 @@ const SOUND_LESSONS = new Set(['tones', 'initials', 'finals', 'tone-changes']);
  */
 export function grammarPart(lesson: CourseLesson): number {
   const parts = lessonParts(lesson.words.length);
-  if (lesson.review) return parts.find((p) => p.kind === 'pattern')!.number;
+  // Korean reviews teach a few words too, so they have the usual parts.
+  const pattern = parts.find((p) => p.kind === 'pattern');
+  if (pattern) return pattern.number;
   if (SOUND_LESSONS.has(lesson.slug)) return 1;
   const last = parts[parts.length - 1];
   const late = lesson.words.slice(last.from).map((w) => w.text);
-  const needy = lesson.examples.filter((e) => e.words?.some((w) => late.includes(w)));
+  const needy = lesson.examples.filter((e) => (e.words ? e.words.some((w) => late.includes(w)) : late.some((w) => showsWord(e.text, w))));
   const waits = late.some((w) => lesson.pattern.includes(w)) || needy.length > lesson.examples.length / 2;
   return waits ? last.number : Math.max(1, last.number - 1);
 }
@@ -86,8 +89,8 @@ export function practiceByPart(lesson: CourseLesson): Exercise[][] {
 
 /** Whether everything an exercise shows has been taught by the end of this part. */
 export function canPractise(lesson: CourseLesson, part: LessonPart, exercise: Exercise): boolean {
-  const shown = [...('options' in exercise ? exercise.options : []), 'text' in exercise ? exercise.text : '', 'question' in exercise ? exercise.question : ''].join(' ');
-  return !wordsAfter(lesson, part).some((w) => shown.includes(w));
+  const shown = [...('options' in exercise ? exercise.options : []), 'text' in exercise ? exercise.text : '', 'question' in exercise ? exercise.question : '', 'verb' in exercise ? exercise.verb : ''].join(' ');
+  return !wordsAfter(lesson, part).some((w) => showsWord(shown, w));
 }
 
 /**
@@ -98,22 +101,26 @@ export const partMark = (part: number, partCount: number) => `part:${part}/${par
 
 type Progress = Pick<AppState, 'srs' | 'lessons'>;
 
-/** Which parts are done, by number. A lesson finished before it had parts has its card, so all of them are. */
-export function doneParts({ srs, lessons }: Progress, lessonId: string, partCount: number): Set<number> {
+/**
+ * Which parts are done, by number. A lesson finished before it had parts has its card, so all of them are. Hangul units
+ * give the ids of their letters instead: there a part is done once each of its letters has a card.
+ */
+export function doneParts({ srs, lessons }: Progress, lessonId: string, partCount: number, ids?: string[]): Set<number> {
+  if (ids) return new Set(lessonParts(ids.length).filter((p) => ids.slice(p.from, p.to).every((id) => id in srs)).map((p) => p.number));
   const all = Array.from({ length: partCount }, (_, i) => i + 1);
   const marks = new Set(lessons[lessonId]?.completedWordIds);
   return new Set(all.filter((n) => lessonId in srs || marks.has(partMark(n, partCount))));
 }
 
 /** A lesson in the outline knows only how many words it has; a loaded lesson has the words themselves. */
-type AnyLesson = LessonHead & { words?: number | unknown[] };
+type AnyLesson = LessonHead & { words?: number | unknown[]; ids?: string[] };
 const wordCount = ({ words = 0 }: AnyLesson) => (typeof words === 'number' ? words : words.length);
 
 /** How far a lesson is, or undefined when its level isn't split into parts. */
 export function partProgress(progress: Progress, level: string, lesson: AnyLesson): { done: number; total: number } | undefined {
   if (!SPLIT_LEVELS.has(level)) return undefined;
   const total = lessonParts(wordCount(lesson)).length;
-  return { done: doneParts(progress, lesson.id, total).size, total };
+  return { done: doneParts(progress, lesson.id, total, lesson.ids).size, total };
 }
 
 /** Among `units`, the lesson to go on with: one that was left halfway, else the first one not done. */
@@ -150,10 +157,12 @@ export interface PartResult {
   /** One grade per card. */
   results: { id: string; passed: boolean }[];
   sentences: { right: number; total: number };
+  /** Hangul units: only the cards are saved. They have no pattern, and their cards say which parts are done. */
+  cardsOnly?: boolean;
 }
 
 /** Saves a finished part: its mark, its words, their cards, and the pattern card once every part is done. */
-export function applyPart(state: AppState, { lessonId, part, partCount, newWordIds, results, sentences }: PartResult, now: number): AppState {
+export function applyPart(state: AppState, { lessonId, part, partCount, newWordIds, results, sentences, cardsOnly }: PartResult, now: number): AppState {
   const srs = { ...state.srs };
   let changed = 0;
   const grade = (id: string, passed: boolean) => {
@@ -164,9 +173,9 @@ export function applyPart(state: AppState, { lessonId, part, partCount, newWordI
   };
   for (const { id, passed } of results) if (srs[id] || newWordIds.includes(id)) grade(id, passed);
 
-  const completed = new Set([...(state.lessons[lessonId]?.completedWordIds ?? []), ...newWordIds, partMark(part, partCount)]);
+  const completed = new Set([...(state.lessons[lessonId]?.completedWordIds ?? []), ...newWordIds, ...(cardsOnly ? [] : [partMark(part, partCount)])]);
   const lessons: Record<string, LessonProgress> = { ...state.lessons, [lessonId]: { completedWordIds: [...completed] } };
-  if (!srs[lessonId] && doneParts({ srs, lessons }, lessonId, partCount).size === partCount) {
+  if (!cardsOnly && !srs[lessonId] && doneParts({ srs, lessons }, lessonId, partCount).size === partCount) {
     grade(lessonId, sentences.total > 0 && sentences.right / sentences.total >= PATTERN_PASS);
     completed.add(lessonId);
     lessons[lessonId] = { completedWordIds: [...completed] };

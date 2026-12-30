@@ -16,14 +16,16 @@ interface Props {
   linkTo: (lessonId: string) => string;
   /** A tab before the levels, with its own content. */
   first?: { key: string; label: string; meta: string; content: ReactNode };
+  /** Opens on the first level instead of on `first`. */
+  startAtLevel?: boolean;
 }
 
 /** Level tabs and a grid of ten-word lessons, shared by HSK and TOPIK vocabulary. */
-export function VocabBrowser({ vocab, levels, param, label, linkTo, first }: Props) {
+export function VocabBrowser({ vocab, levels, param, label, linkTo, first, startAtLevel = false }: Props) {
   const { state } = useProgress();
   const [params, setParams] = useSearchParams();
   const requested = params.get(param);
-  const level = levels.find((l) => String(l) === requested) ?? (first ? null : levels[0]);
+  const level = levels.find((l) => String(l) === requested) ?? (first && (!startAtLevel || requested === first.key) ? null : levels[0]);
   const select = (value: string) => setParams({ [param]: value }, { replace: true });
 
   const progress = (l: number) => {

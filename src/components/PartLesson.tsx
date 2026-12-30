@@ -11,11 +11,15 @@ import type { Card } from '../lib/srs';
 import { knownCharacters } from '../lib/wordScenes';
 import { practisesWriting } from '../lib/writing';
 import { useProgress } from '../state/ProgressContext';
+import { Lightstick } from './Concert';
+import { FinishScreen } from './FinishScreen';
 import { Icon } from './Icon';
 import { LessonTower } from './LessonTower';
 import { DialogueScreen, GrammarScreen } from './LessonScreens';
+import { Loading } from './Loading';
 import { QuizRunner, type QuizResult } from './QuizRunner';
 import { RadicalPlayer } from './RadicalPlayer';
+import { SyllablePlayer } from './korean/SyllablePlayer';
 import { WordPlayer } from './WordPlayer';
 import { WritingPage } from './WritingPage';
 
@@ -49,6 +53,8 @@ const DUE_WORDS = 12;
 
 /** The course with the units that teach the cards due now and the lesson before. Without a connection, just the lesson's own unit. */
 async function withOldWords(course: Course, lesson: CourseLesson, cards: Record<string, Card>): Promise<Course> {
+  // The Korean course comes with the app, so its old words are already here.
+  if (course.language === 'ko') return course;
   const own = course.units.find((u) => u.lessons.includes(lesson))!.number!;
   const due = dueElsewhere(cards, lesson, Date.now());
   const patterns = due.filter((id) => id.startsWith('zh:lesson:')).slice(0, 1);
@@ -59,7 +65,9 @@ async function withOldWords(course: Course, lesson: CourseLesson, cards: Record<
 
 type Step = 'study' | 'quiz' | 'dialogue' | 'done';
 interface Outcome extends QuizResult {
-  missed: HangulItem[];
+  /** The words asked, and the ids of those that will come back soon. */
+  words: HangulItem[];
+  missed: string[];
   /** The lesson was already complete before this round. */
   repeat: boolean;
   /** This part was not done before, so its lamp lights up now. */
@@ -117,7 +125,8 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
   }, [step, round]);
 
   // Back to this lesson's tower on the map, or to the study plan it was opened from.
-  const map = params.has('plan') ? '/zh/plan' : `${path}?level=${unitOfLesson(course, lesson).level.replace('HSK ', '')}#${lesson.id}`;
+  const Piece = language === 'ko' ? Lightstick : LessonTower;
+  const map = params.has('plan') ? `/${language}/plan` : `${path}?level=${unitOfLesson(course, lesson).level.replace(/\D+/, '')}#${lesson.id}`;
   const partLabel = review ? 'Review' : `Part ${part.number} of ${parts.length}`;
   const label = `${lesson.title} · ${partLabel}`;
 
@@ -127,18 +136,19 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     const grades = gradePart(answers.current, lesson, (id) => newWordIds.includes(id) && !state.srs[id]);
     const result: PartResult = { lessonId: lesson.id, part: part.number, partCount: parts.length, newWordIds, ...grades };
     const failed = new Set(grades.results.filter((r) => !r.passed && (state.srs[r.id] || newWordIds.includes(r.id))).map((r) => r.id));
-    const missed = new Map(answers.current.filter((a) => askedWord(a.question) && failed.has(a.question.item.id)).map((a) => [a.question.item.id, a.question.item]));
+    const words = new Map(answers.current.filter((a) => askedWord(a.question)).map((a) => [a.question.item.id, a.question.item]));
     const before = doneParts(state, lesson.id, parts.length);
     setOutcome({
       correct: answers.current.filter((a) => a.correct).length,
       total: answers.current.length,
-      missed: [...missed.values()],
+      words: [...words.values()],
+      missed: [...failed],
       repeat: before.size === parts.length,
       lights: !before.has(part.number),
     });
     finishPart(result);
     const right = answers.current.filter((a) => a.correct).length;
-    logStudy({ kind: 'lesson', words: newWordIds.length, score: (right / answers.current.length) * 100, slug: lesson.slug, part: part.number });
+    logStudy({ kind: 'lesson', words: newWordIds.length, score: (right / answers.current.length) * 100, slug: lesson.slug, part: part.number }, language);
     setStep('done');
   };
 
@@ -164,61 +174,46 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         />
       );
     }
-    return (
-      <section className="page quiz-page">
-        <p className="muted" role="status">
-          Loading questions…
-        </p>
-      </section>
-    );
+    return <Loading label="Loading questions…" />;
   }
 
   if (step === 'done' && outcome) {
     const done = doneParts(state, lesson.id, parts.length);
     const complete = done.size === parts.length && !outcome.repeat;
     return (
-      <section className="page quiz-page lesson-done">
-        <LessonTower
-          mark={unitOfLesson(course, lesson).lessons.indexOf(lesson) + 1}
-          done={done.size === parts.length}
-          lamps={{ done: done.size, total: parts.length }}
-          lighting={outcome.lights}
-        />
-        <h1>{complete ? 'Lesson complete' : `${partLabel} done`}</h1>
-        {!complete && !outcome.repeat && <p className="visually-hidden">{`${done.size} of ${parts.length} parts done`}</p>}
-        <p className="muted">
-          {outcome.correct} of {outcome.total} right on the first try.
-          {complete && (
-            <>
-              {' '}
-              The <span lang={lang}>{lesson.pattern}</span> pattern is now in your review deck.
-            </>
-          )}
-        </p>
-        <div className="button-row">
-          <Link ref={mainLink} to={map} className="btn btn-primary btn-large">
-            Continue
-            <Icon name="arrow" />
-          </Link>
-          <button className="btn btn-ghost" onClick={again}>
-            {review ? 'Review again' : 'Do this part again'}
-          </button>
-        </div>
-        {outcome.missed.length > 0 && (
-          <div className="card missed">
-            <h2>These will come back soon</h2>
-            <ul className="missed__list">
-              {outcome.missed.map((item) => (
-                <li key={item.id}>
-                  <b lang={lang}>{item.text}</b>
-                  <span>{item.roman}</span>
-                  <span className="muted">{item.meaning}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <FinishScreen
+        title={complete ? 'Lesson complete' : `${partLabel} done`}
+        score={outcome}
+        art={
+          <Piece
+            mark={unitOfLesson(course, lesson).lessons.indexOf(lesson) + 1}
+            done={done.size === parts.length}
+            lamps={{ done: done.size, total: parts.length }}
+            lighting={outcome.lights}
+          />
+        }
+        words={outcome.words}
+        missed={new Set(outcome.missed)}
+        lang={lang}
+        actions={
+          <>
+            <Link ref={mainLink} to={map} className="btn btn-primary btn-large">
+              Continue
+              <Icon name="arrow" />
+            </Link>
+            <button className="btn btn-large" onClick={again}>
+              {review ? 'Review again' : 'Do this part again'}
+            </button>
+          </>
+        }
+      >
+        {!complete && !outcome.repeat && <span className="visually-hidden">{`${done.size} of ${parts.length} parts done. `}</span>}
+        {complete && (
+          <>
+            The <span lang={lang}>{lesson.pattern}</span> pattern is now in your review deck.
+          </>
         )}
-      </section>
+      </FinishScreen>
     );
   }
 
@@ -252,6 +247,8 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
           <GrammarScreen lesson={lesson} lang={lang} language={language} />
         ) : card.radical ? (
           <RadicalPlayer key={card.radical.id} radical={card.radical} />
+        ) : language === 'ko' ? (
+          <SyllablePlayer key={lesson.words[card.word].text} word={lesson.words[card.word]} known={known} />
         ) : (
           <WordPlayer key={lesson.words[card.word].text} word={lesson.words[card.word]} known={known} />
         )}

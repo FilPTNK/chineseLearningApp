@@ -86,13 +86,13 @@ export const soundKey = (item: HangulItem) => SAME_SOUND[item.say] ?? item.say;
 /** ㅇ is silent at the start of a syllable, so it can't be picked out by ear. */
 export const canListen = (item: HangulItem) => item.text !== 'ㅇ';
 
-/** Wrong answers: first from the same unit, then from items of the same shape (letters with letters). */
-function distractors(item: HangulItem, kind: QuestionKind, random: Random): string[] {
+/** Wrong answers: first from the ones the learner knows, when given, then from the same unit, then from items of the same shape (letters with letters). */
+function distractors(item: HangulItem, kind: QuestionKind, random: Random, known: HangulItem[]): string[] {
   const answer = valueOf(item, kind);
   const sameUnit = unitOfItem(item.id)?.items ?? [];
   const sameShape = ALL_HANGUL_ITEMS.filter((other) => isLetter(other) === isLetter(item));
   const picked: HangulItem[] = [];
-  for (const pool of [shuffle(sameUnit, random), shuffle(sameShape, random)]) {
+  for (const pool of [shuffle(known.filter((other) => isLetter(other) === isLetter(item)), random), shuffle(sameUnit, random), shuffle(sameShape, random)]) {
     for (const other of pool) {
       if (picked.length === OPTION_COUNT - 1) break;
       const value = valueOf(other, kind);
@@ -105,9 +105,9 @@ function distractors(item: HangulItem, kind: QuestionKind, random: Random): stri
   return picked.map((p) => valueOf(p, kind));
 }
 
-export function buildQuestion(item: HangulItem, kind: QuestionKind, random: Random = Math.random): Question {
+export function buildQuestion(item: HangulItem, kind: QuestionKind, random: Random = Math.random, known: HangulItem[] = []): Question {
   const answer = valueOf(item, kind);
-  return { kind, item, answer, options: shuffle([answer, ...distractors(item, kind, random)], random) };
+  return { kind, item, answer, options: shuffle([answer, ...distractors(item, kind, random, known)], random) };
 }
 
 /** Tiles: the word's syllables plus at least two that don't belong, taken from other words. */

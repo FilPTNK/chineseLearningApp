@@ -271,6 +271,27 @@
   --heat-2: #4fb0a4;
   --heat-3: #0f766e;
   --heat-4: #0b4f49;
+
+  /* The concert roadmap. */
+  --runway: #352c5f;
+  --runway-side: #1d1738;
+  --runway-line: #4b407f;
+  --bulb: #6d62a3;
+  --led: #2dd4bf;
+  --led-lit: #ff6fb1;
+  --globe: #eeebf8;
+  --globe-edge: #b3a9d6;
+  --globe-lit: #ffb8d8;
+  --globe-lit-edge: #dc4f96;
+  --globe-ink: #2c2450;
+  --stick-handle: #4b407f;
+  --ring-off: #cbc3e3;
+  --glow: #ff8fc4;
+  --beam: #c9a8ff;
+  --screen: #14233a;
+  --screen-ink: #7ff0df;
+  --shine: #ffffff;
+  --cast: rgb(29 23 56 / 0.18);
 }
 
 :root[data-lang='ko'][data-theme='dark'] {
@@ -337,6 +358,27 @@
   --heat-2: #1e8378;
   --heat-3: #2bb3a3;
   --heat-4: #8ef0de;
+
+  /* The concert roadmap. */
+  --runway: #3a3068;
+  --runway-side: #211a40;
+  --runway-line: #54488d;
+  --bulb: #766bb0;
+  --led: #2dd4bf;
+  --led-lit: #ff7ab8;
+  --globe: #cdc6e6;
+  --globe-edge: #8d81bd;
+  --globe-lit: #ffb0d3;
+  --globe-lit-edge: #f0609f;
+  --globe-ink: #221b42;
+  --stick-handle: #6a5da6;
+  --ring-off: #453b70;
+  --glow: #ff7ab8;
+  --beam: #b99cff;
+  --screen: #0c1a2b;
+  --screen-ink: #7ff0df;
+  --shine: #ffffff;
+  --cast: rgb(0 0 0 / 0.35);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1586,21 +1628,6 @@ a.stat:hover {
 .lesson-card .progress__bar {
   background: var(--success);
 }
-.done-mark {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  margin: 0.5rem auto 1rem;
-  border-radius: 999px;
-  background: var(--success-soft);
-  color: var(--success-text);
-}
-.done-mark .icon {
-  width: 28px;
-  height: 28px;
-  stroke-width: 2.4;
-}
 
 /* Study notes beside the writing exercise. */
 .context-notes,
@@ -1764,12 +1791,8 @@ a.stat:hover {
   background: var(--accent);
   color: var(--on-accent);
 }
-.lesson-done,
 .empty-state {
   text-align: center;
-}
-.lesson-done .word-chips {
-  justify-content: center;
 }
 .card.empty-state {
   display: flex;
@@ -2946,15 +2969,15 @@ a.stat:hover {
 }
 
 /* The end of a part: its window lights up on the lesson's tower. */
-.lesson-done .tower {
+.finish .tower {
   --tower: 9.5rem;
   display: inline-block;
   margin: 1.25rem 0 0.75rem;
 }
-.lesson-done .tower__mark {
+.finish .tower__mark {
   font-size: 2.4rem;
 }
-.lesson-done .tower__mark .icon {
+.finish .tower__mark .icon {
   width: 2.6rem;
   height: 2.6rem;
 }
@@ -2983,32 +3006,6 @@ a.stat:hover {
   from {
     opacity: 1;
   }
-}
-.missed {
-  max-width: 28rem;
-  margin: 1.25rem auto;
-  padding: 1.1rem 1.25rem;
-  text-align: start;
-}
-.missed h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-}
-.missed__list {
-  list-style: none;
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-}
-.missed__list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.6rem;
-}
-.missed__list b {
-  font-size: 1.3rem;
 }
 .skip-row {
   margin: 0.5rem 0 0;
@@ -3988,6 +3985,207 @@ button.jamo:hover {
     animation: none;
   }
 }
+/*
+ * The Korean roadmap: a concert from above, on the lane, wave and scroll script of the wall. The catwalk always lies
+ * there; useWallScroll.ts switches on the lights along it. Finished stretches glow pink.
+ */
+.concert .wall__side {
+  stroke: var(--runway-side);
+  stroke-width: calc(var(--wall-width) + 6px);
+  transform: translateY(5px);
+}
+/* Bars across the whole width; the floor covers all but their ends, which are the lamps at both edges. */
+.concert .wall__bulbs,
+.concert .wall__leds {
+  stroke: var(--bulb);
+  stroke-width: calc(var(--wall-width) + 6px);
+  stroke-dasharray: 5 11;
+}
+.concert .wall__walk {
+  stroke: var(--runway);
+  stroke-width: calc(var(--wall-width) - 5px);
+}
+.concert .wall__paving {
+  stroke: var(--runway-line);
+  stroke-width: 3px;
+  stroke-dasharray: 14 18;
+}
+.concert .wall__leds {
+  stroke: var(--led);
+}
+.concert .is-restored .wall__leds {
+  stroke: var(--led-lit);
+}
+.concert .wall__edge {
+  stroke: var(--runway-side);
+  stroke-width: calc(var(--wall-width) + 6px);
+}
+.concert .wall__floor {
+  stroke: var(--runway);
+  stroke-width: calc(var(--wall-width) - 5px);
+}
+.concert .wall__arrows {
+  stroke: var(--led);
+  stroke-width: 3px;
+  stroke-dasharray: 14 18;
+}
+.concert .is-restored .wall__arrows {
+  stroke: var(--led-lit);
+}
+
+.stage__truss {
+  fill: none;
+  stroke: var(--globe-edge);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.stage__frame,
+.stage__speaker {
+  fill: var(--runway-side);
+}
+.stage__screen {
+  fill: var(--screen);
+}
+.stage__glyph {
+  fill: var(--screen-ink);
+  font-family: var(--font-ko);
+  font-weight: 700;
+}
+.stage__cone {
+  fill: var(--runway);
+  stroke: var(--runway-line);
+  stroke-width: 2;
+}
+.stage__lights {
+  fill: none;
+  stroke: var(--runway-side);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.stage__beams {
+  fill: var(--beam);
+  opacity: 0;
+}
+.gate.is-done .stage__beams {
+  opacity: 0.32;
+}
+.gate.is-done .stage__lights {
+  stroke: var(--led-lit);
+}
+.gate.is-done .stage__screen {
+  fill: var(--globe-lit-edge);
+}
+.gate.is-done .stage__glyph {
+  fill: var(--shine);
+}
+.concert .gate__front {
+  border-radius: 10px;
+  background: var(--runway);
+  box-shadow: 0 8px 0 var(--runway-side), 6px 18px 14px var(--cast);
+}
+/* A strip of lamps along the front of the stage. */
+.concert .gate__front::before {
+  inset: 3px 12px auto;
+  height: 6px;
+  background: radial-gradient(circle at 6px 3px, var(--led) 2.5px, transparent 3px) 0 0 / 14px 6px;
+}
+.concert .gate.is-done .gate__front::before {
+  background-image: radial-gradient(circle at 6px 3px, var(--led-lit) 2.5px, transparent 3px);
+}
+
+.stick {
+  --height: 26px;
+  --mark-height: 43%;
+  color: var(--globe-ink);
+}
+.stick .tower__mark {
+  top: 10.5%;
+  height: 52.6%;
+  font-family: var(--font-display), var(--font-ko);
+}
+.stick .tower__mark.is-long {
+  font-size: 1.15rem;
+}
+.finish .stick .tower__mark.is-long {
+  font-size: 1.8rem;
+}
+.stick__handle {
+  fill: var(--stick-handle);
+}
+.stick__grip {
+  fill: none;
+  stroke: var(--globe-edge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.stick__collar {
+  fill: var(--globe-edge);
+}
+.stick__globe {
+  fill: var(--globe);
+  stroke: var(--globe-edge);
+  stroke-width: 2.5;
+}
+.stick__shine {
+  fill: none;
+  stroke: var(--shine);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.stick__part {
+  fill: none;
+  stroke: var(--ring-off);
+  stroke-width: 6;
+}
+.stick__part.is-lit {
+  stroke: var(--globe-lit-edge);
+}
+.stick__glow {
+  fill: var(--glow);
+  opacity: 0;
+}
+.stick.is-gold > svg .stick__glow {
+  opacity: 0.3;
+}
+.stick.is-gold > svg .stick__globe {
+  fill: var(--globe-lit);
+  stroke: var(--globe-lit-edge);
+}
+.stick.is-gold > svg .stick__collar {
+  fill: var(--globe-lit-edge);
+}
+.wall__stop.is-next .stick__glow {
+  fill: var(--led);
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wall__stop.is-next .stick__glow {
+    animation: stick-pulse 1.8s ease-in-out infinite alternate;
+  }
+  .wall__stop.is-away .stick__glow {
+    animation-play-state: paused;
+  }
+  .is-lighting .stick__part.is-last {
+    animation: part-on 0.35s 0.25s ease-out backwards;
+  }
+  .stick.is-gold.is-lighting .tower__before {
+    animation: turn-gold 0.5s 0.85s ease-in backwards;
+  }
+}
+@keyframes stick-pulse {
+  from {
+    opacity: 0.08;
+  }
+  to {
+    opacity: 0.42;
+  }
+}
+@keyframes part-on {
+  from {
+    stroke: var(--ring-off);
+  }
+}
 .pattern {
   margin: 0;
   font-size: 1.5rem;
@@ -4270,6 +4468,32 @@ button.jamo:hover {
     fill: var(--mark);
   }
 }
+.player__hanzi:lang(ko),
+.player__part-glyph:lang(ko) {
+  font-family: var(--font-ko);
+}
+/* Korean: the letters of a syllable take turns. */
+.player__letter {
+  fill: var(--ink);
+  animation: player-turn 1s ease-in-out both;
+}
+@keyframes player-turn {
+  15%,
+  80% {
+    fill: var(--mark);
+  }
+}
+.player__letter-card {
+  animation: player-turn-card 1s ease-in-out both;
+}
+@keyframes player-turn-card {
+  15%,
+  80% {
+    border-color: var(--mark);
+  }
+}
+.player.is-paused .player__letter,
+.player.is-paused .player__letter-card,
 .player.is-paused .player__pen,
 .player.is-paused .player__piece {
   animation-play-state: paused;
@@ -4473,6 +4697,8 @@ button.jamo:hover {
 @media (prefers-reduced-motion: reduce) {
   .player__pen,
   .player__piece,
+  .player__letter,
+  .player__letter-card,
   .player__stroke.is-lit {
     animation: none;
   }
@@ -4481,69 +4707,115 @@ button.jamo:hover {
   }
 }
 
-/* Writing by hand in a lesson: a sheet of ruled paper for each word, and the boxes of a question. */
+/* Writing by hand in a lesson: a card for each word, one open at a time, and the boxes of a question. */
 .writing-page {
   display: grid;
   gap: 1rem;
 }
 .sheet {
   display: grid;
-  gap: 0.75rem;
+  gap: 1.25rem;
   min-width: 0;
-  padding: 0.75rem;
+  padding: 1.25rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: repeating-linear-gradient(var(--surface) 0 31px, var(--border) 31px 32px);
+  background: var(--surface);
+}
+.sheet--closed {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
 }
 .sheet.is-done {
   border-color: var(--success);
 }
+.sheet b {
+  font: 500 2.5rem/1.2 var(--font-han);
+}
+.sheet--closed b {
+  flex: none;
+  font-size: 1.75rem;
+}
+.sheet b .is-now {
+  color: var(--accent-text);
+}
 .sheet__word {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.75rem;
-}
-/* Plain paper behind words and buttons; the lines show around the boxes. */
-.sheet__word,
-.sheet__tools {
-  margin: -0.75rem -0.75rem 0;
-  padding: 0.75rem 0.75rem 0;
-  background: var(--surface);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-}
-.sheet__word b {
-  font: 500 2rem/1.2 var(--font-han);
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  text-align: center;
 }
 .sheet__roman {
   color: var(--accent-text);
   font-weight: 600;
 }
+.sheet__meaning {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
 .sheet__done {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.3rem;
-  margin-left: auto;
   color: var(--success);
   font-weight: 600;
 }
 .sheet__tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
 }
 .sheet__tools .btn {
   min-height: 44px;
-  background: var(--surface);
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .sheet:not(.sheet--closed) {
+    padding-inline: 0.6rem;
+  }
+  .sheet__tools .btn {
+    padding-inline: 0.6rem;
+  }
 }
 .writing-cells {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
   width: 100%;
   min-width: 0;
 }
-.quiz .writing-cells {
+.writing-cells__word,
+.writing-steps {
+  display: flex;
   justify-content: center;
+}
+.writing-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.writing-steps li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.writing-steps .is-now {
+  color: var(--text);
+  font-weight: 600;
+}
+.writing-steps .is-now .char-canvas {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .write-help {
   justify-content: center;
@@ -4905,4 +5177,488 @@ a.plan-task:hover {
 .plan-outlook__numbers small {
   color: var(--muted);
   font: 0.85rem var(--font-sans);
+}
+
+/* ------------------------------------------------------------------ */
+/* The end of a lesson or a review (FinishScreen.tsx).                 */
+/* The loading screens are styled in index.html.                       */
+/* ------------------------------------------------------------------ */
+.finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 46rem;
+  min-height: 80vh;
+  text-align: center;
+}
+.app.is-immersive .finish {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.finish::before,
+.finish::after {
+  content: '';
+  flex: 1 0 0;
+}
+/* A soft light behind the page, in the color of the language. */
+.app > main:has(> .finish) {
+  background: radial-gradient(60rem 34rem at 50% 0, var(--accent-soft), transparent 75%);
+}
+.finish__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.finish .tower {
+  margin: 0;
+}
+.score-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.score-ring svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 10;
+  transform: rotate(-90deg);
+}
+.score-ring__track {
+  stroke: var(--chart-track);
+}
+.score-ring__fill {
+  stroke: var(--accent);
+  stroke-dasharray: var(--p) 100;
+}
+.score-ring b {
+  font: 700 2.3rem/1 var(--font-display);
+}
+.score-ring--check {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+.score-ring--check .icon {
+  position: static;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.finish__cheer {
+  margin: 1.25rem 0 0.25rem;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.finish h1 {
+  margin: 0;
+}
+.finish__text {
+  max-width: 34rem;
+  margin: 0.5rem 0 0;
+}
+.finish__stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+  margin: 1.5rem 0 0;
+}
+.finish__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.2rem;
+  padding: 0.9rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--tint-1);
+  color: var(--tint-1-ink);
+}
+.finish__stat--book {
+  background: var(--tint-3);
+  color: var(--tint-3-ink);
+}
+.finish__stat--check {
+  background: var(--tint-2);
+  color: var(--tint-2-ink);
+}
+.finish__stat dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.finish__stat .icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.finish__stat dd {
+  margin: 0;
+  font: 700 1.6rem/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.finish__actions {
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.finish__words {
+  width: 100%;
+  margin-top: 1.75rem;
+  text-align: start;
+}
+.finish__words h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  color: var(--success-text);
+  font-size: 1rem;
+}
+.finish__words.missed h2 {
+  color: var(--accent-text);
+}
+.finish__words h2 .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.finish__words ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+}
+.finish__words li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.finish__words b {
+  flex: none;
+  max-width: 60%;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.finish__words li > span {
+  min-width: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.finish__words li > span > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.finish__roman {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+.confetti__bit {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0;
+}
+.confetti__bit--1 {
+  background: var(--pic-gold);
+}
+.confetti__bit--2 {
+  background: var(--pic-leaf);
+  border-radius: 50%;
+  height: 0.55rem;
+}
+.confetti__bit--3 {
+  background: var(--pic-water);
+}
+.confetti__bit--4 {
+  background: var(--pic-pink);
+}
+@media (max-width: 480px) {
+  .finish__stats {
+    gap: 0.5rem;
+  }
+  .finish__stat dt {
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+  }
+  .finish__actions,
+  .finish__actions .btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finish__art > :last-child {
+    animation: finish-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  .score-ring__fill {
+    animation: ring-fill 1s 0.25s ease-out backwards;
+  }
+  .confetti__bit {
+    animation: confetti 1.9s calc(0.2s + var(--wait)) cubic-bezier(0.15, 0.7, 0.4, 1) backwards;
+  }
+  .finish__stat,
+  .finish__words {
+    animation: finish-rise 0.45s 0.35s ease-out backwards;
+  }
+  .finish__stat:nth-child(2) {
+    animation-delay: 0.45s;
+  }
+  .finish__stat:nth-child(3) {
+    animation-delay: 0.55s;
+  }
+  .finish__words {
+    animation-delay: 0.7s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+@keyframes finish-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes finish-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@keyframes ring-fill {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 6rem)) rotate(calc(var(--turn) * 1.4));
+  }
+}
+
+/* Dictionary: one search over words and radicals. */
+.dictionary__search {
+  position: relative;
+  display: block;
+  margin-block: 0.5rem 1.25rem;
+}
+.dictionary__search .icon {
+  position: absolute;
+  inset-block: 0;
+  left: 1.1rem;
+  margin-block: auto;
+  color: var(--muted);
+  pointer-events: none;
+}
+.dictionary__search input {
+  font: inherit;
+  font-size: 1.1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.6rem 1rem 0.6rem 3.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.dictionary h2 {
+  margin: 1.75rem 0 0.35rem;
+  font-size: 1.25rem;
+}
+.radical-directory h2:first-child {
+  margin-top: 0.5rem;
+}
+.dictionary__results section > .btn {
+  margin-top: 1rem;
+}
+.radical-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.85rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+}
+.radical-card {
+  font: inherit;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 0.6rem 0.4rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+.radical-card:hover {
+  border-color: var(--accent);
+}
+.radical-card svg {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.radical-card__glyph {
+  font: 3rem/1.1 var(--font-han);
+}
+.radical-card__glyph small {
+  display: block;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+.radical-card.is-plain .radical-card__glyph,
+.radical-card__name {
+  grid-column: 1 / -1;
+}
+.radical-card__name {
+  align-self: end;
+  font-size: 0.9rem;
+}
+.radical-card__name b {
+  display: block;
+  font-size: 1rem;
+}
+.radical-dialog {
+  width: min(38rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.radical-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.radical-dialog__body {
+  position: relative;
+  padding: 3.75rem clamp(1rem, 4vw, 2rem) 1.5rem;
+}
+.radical-dialog__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+.radical-dialog__forms {
+  text-align: center;
+  color: var(--muted);
+}
+.radical-dialog__forms span {
+  color: var(--text);
+  font: 1.3rem/1.4 var(--font-han);
+}
+.radical-dialog__words,
+.word-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.radical-dialog__words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+}
+.radical-dialog__words [lang='zh-Hans'] {
+  font: 1.4rem/1.4 var(--font-han);
+}
+.word-rows {
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-top: 0.85rem;
+}
+.word-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+}
+.word-row + .word-row {
+  border-top: 1px solid var(--border);
+}
+.word-row__hanzi {
+  flex: 0 0 6.5rem;
+  font: 1.9rem/1.25 var(--font-han);
+}
+.word-row__body {
+  flex: 1;
+  min-width: 0;
+}
+.word-row__body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.word-row__level {
+  margin-left: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.word-row__actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.word-row__actions .btn {
+  min-width: 2.75rem;
+  padding-inline: 0.7rem;
+}
+@media (max-width: 480px) {
+  .radical-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .word-row {
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
+  }
+  .word-row__hanzi {
+    flex-basis: 4.2rem;
+    font-size: 1.5rem;
+  }
+  .word-row__actions {
+    flex-direction: column;
+  }
 }

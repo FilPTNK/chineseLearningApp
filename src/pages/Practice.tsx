@@ -1,12 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { FinishScreen } from '../components/FinishScreen';
+import { Loading } from '../components/Loading';
 import { PromptCard } from '../components/PromptCard';
 import { ResultBanner } from '../components/ResultBanner';
 import { WordWriter, type WordWriterHandle } from '../components/WordWriter';
-import { writingCards } from '../lib/language';
+import { forLanguage, LANGUAGE_INFO, writingCards } from '../lib/language';
+import { vocabItem } from '../lib/koreanVocab';
 import { buildQueue, isPass, type Card } from '../lib/srs';
 import type { LessonProgress } from '../lib/storage';
-import { LESSONS, levelOf } from '../lib/vocab';
+import { CHINESE_VOCAB } from '../lib/vocab';
+import type { VocabSource } from '../lib/vocabSource';
 import { useProgress } from '../state/ProgressContext';
 import { endOfDay } from '../lib/studyPlan';
 import { useWords } from '../state/useWords';
@@ -22,18 +26,18 @@ interface Result {
 }
 
 /** Words from lessons the user has started that aren't in the deck yet. */
-function startedLessonWordIds(lessons: Record<string, LessonProgress>): string[] {
+function startedLessonWordIds(vocab: VocabSource, lessons: Record<string, LessonProgress>): string[] {
   // The HSK lists changed in 2026: a lesson only counts as started if one of its current words was learned in it.
-  return LESSONS.filter((l) => lessons[l.id]?.completedWordIds.some((id) => l.wordIds.includes(id))).flatMap((l) => l.wordIds);
+  return vocab.lessons.filter((l) => lessons[l.id]?.completedWordIds.some((id) => l.wordIds.includes(id))).flatMap((l) => l.wordIds);
 }
 
-function makeQueue(srs: Record<string, Card>, lessons: Record<string, LessonProgress>, includeNotDue = false, plan = false) {
+function makeQueue(vocab: VocabSource, srs: Record<string, Card>, lessons: Record<string, LessonProgress>, includeNotDue = false, plan = false) {
   // Skip cards for words no longer in the vocabulary.
-  const known = Object.fromEntries(Object.entries(srs).filter(([id]) => levelOf(id) !== undefined));
+  const known = Object.fromEntries(Object.entries(srs).filter(([id]) => vocab.levelOf(id) !== undefined));
   // The study plan asks for what is due today, and nothing new.
   return buildQueue(known, plan ? endOfDay(Date.now()) : Date.now(), {
     size: SESSION_SIZE,
-    newWordIds: plan ? [] : startedLessonWordIds(lessons),
+    newWordIds: plan ? [] : startedLessonWordIds(vocab, lessons),
     includeNotDue,
   });
 }
@@ -48,30 +52,32 @@ export function PracticePage() {
         <Link className={listening ? 'btn btn-primary' : 'btn'} aria-current={listening ? 'page' : undefined} to="/zh/practice?mode=listening">Listening</Link>
       </nav>
       {listening ? (
-        <Suspense fallback={<p className="page muted" role="status">Loading recordings…</p>}><ListeningPractice /></Suspense>
-      ) : <WritingPractice plan={params.has('plan')} />}
+        <Suspense fallback={<Loading label="Loading recordings…" />}><ListeningPractice /></Suspense>
+      ) : <WritingPractice vocab={CHINESE_VOCAB} plan={params.has('plan')} />}
     </>
   );
 }
 
-function WritingPractice({ plan }: { plan: boolean }) {
+/** Due words, each written from its meaning. */
+export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boolean }) {
+  const { language } = vocab;
   const { state, recordReview, logStudy } = useProgress();
   const { settings } = state;
-  const [queue, setQueue] = useState<string[]>(() => makeQueue(state.srs, state.lessons, false, plan));
+  const [queue, setQueue] = useState<string[]>(() => makeQueue(vocab, state.srs, state.lessons, false, plan));
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [tally, setTally] = useState({ passed: 0, failed: 0 });
   const requeued = useRef(new Set<string>());
   const writerRef = useRef<WordWriterHandle>(null);
 
-  const { words, error } = useWords(queue);
+  const { words, error } = useWords(queue, vocab);
   const wordId = queue[index];
   const word = wordId ? words?.[wordId] : undefined;
 
   // Cloud sync can bring in due words after the page opened; pick them up while idle.
   useEffect(() => {
-    if (queue.length === 0) setQueue(makeQueue(state.srs, state.lessons, false, plan));
-  }, [state.srs, state.lessons, queue.length, plan]);
+    if (queue.length === 0) setQueue(makeQueue(vocab, state.srs, state.lessons, false, plan));
+  }, [vocab, state.srs, state.lessons, queue.length, plan]);
 
   const finish = (mistakes: number, passed: boolean, gaveUp: boolean) => {
     if (!word || result) return;
@@ -87,20 +93,20 @@ function WritingPractice({ plan }: { plan: boolean }) {
 
   const next = () => {
     const total = tally.passed + tally.failed;
-    if (index + 1 >= queue.length) logStudy({ kind: 'writing', words: total, score: (tally.passed / total) * 100 });
+    if (index + 1 >= queue.length) logStudy({ kind: 'writing', words: total, score: (tally.passed / total) * 100 }, language);
     setResult(null);
     setIndex((i) => i + 1);
   };
 
   const restart = (includeNotDue: boolean) => {
     requeued.current.clear();
-    setQueue(makeQueue(state.srs, state.lessons, includeNotDue, plan));
+    setQueue(makeQueue(vocab, state.srs, state.lessons, includeNotDue, plan));
     setIndex(0);
     setResult(null);
     setTally({ passed: 0, failed: 0 });
   };
 
-  const hasCards = Object.keys(writingCards(state.srs)).length > 0;
+  const hasCards = Object.keys(language === 'zh' ? writingCards(state.srs) : forLanguage(state.srs, language)).length > 0;
 
   if (queue.length === 0) {
     return (
@@ -113,7 +119,7 @@ function WritingPractice({ plan }: { plan: boolean }) {
               <button className="btn btn-primary" onClick={() => restart(true)}>
                 Practice ahead
               </button>
-              <Link to="/zh/vocabulary" className="btn">
+              <Link to={`/${language}/dictionary`} className="btn">
                 Learn new words
               </Link>
             </div>
@@ -121,8 +127,8 @@ function WritingPractice({ plan }: { plan: boolean }) {
         ) : (
           <>
             <p className="muted">Start a lesson to add words to your review deck.</p>
-            <Link to="/zh/vocabulary" className="btn btn-primary">
-              Go to Vocabulary
+            <Link to={`/${language}/dictionary`} className="btn btn-primary">
+              Go to Dictionary
             </Link>
           </>
         )}
@@ -131,38 +137,37 @@ function WritingPractice({ plan }: { plan: boolean }) {
   }
 
   if (index >= queue.length) {
+    const asked = [...new Set(queue)];
     return (
-      <section className="page empty-state">
-        <h1>Session complete</h1>
-        <p className="muted">
-          {tally.passed} correct · {tally.failed} to work on
-        </p>
-        <div className="button-row">
-          <button className="btn btn-primary" onClick={() => restart(false)}>
-            Practice more
-          </button>
-          <Link to={plan ? '/zh/plan' : '/zh'} className="btn">
-            {plan ? 'Study plan' : 'Home'}
-          </Link>
-        </div>
-      </section>
+      <FinishScreen
+        title="Session complete"
+        score={{ correct: asked.length - requeued.current.size, total: asked.length }}
+        words={asked.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
+        missed={requeued.current}
+        lang={LANGUAGE_INFO[language].lang}
+        actions={
+          <>
+            <button className="btn btn-primary" onClick={() => restart(false)}>
+              Practice more
+            </button>
+            <Link to={plan ? `/${language}/plan` : `/${language}`} className="btn">
+              {plan ? 'Study plan' : 'Home'}
+            </Link>
+          </>
+        }
+      />
     );
   }
 
+  if (!word && !error) return <Loading label="Loading words…" />;
   if (!word) {
     return (
       <section className="page empty-state">
-        {error ? (
-          <>
-            <h1>Couldn’t load words</h1>
-            <p className="muted">Check your connection and try again.</p>
-            <button className="btn btn-primary" onClick={() => window.location.reload()}>
-              Retry
-            </button>
-          </>
-        ) : (
-          <p className="muted">Loading…</p>
-        )}
+        <h1>Couldn’t load words</h1>
+        <p className="muted">Check your connection and try again.</p>
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          Retry
+        </button>
       </section>
     );
   }
@@ -179,7 +184,7 @@ function WritingPractice({ plan }: { plan: boolean }) {
         <div className="progress__bar" style={{ width: `${(index / queue.length) * 100}%` }} />
       </div>
 
-      <PromptCard word={word} showHanzi={result !== null} />
+      <PromptCard word={word} language={language} showHanzi={result !== null} />
 
       <WordWriter
         key={`${word.id}-${index}`}
@@ -189,7 +194,7 @@ function WritingPractice({ plan }: { plan: boolean }) {
         showGrid={settings.showGrid}
         leniency={settings.leniency}
         hintAfterMisses={settings.hintAfterMisses}
-        onComplete={(mistakes) => finish(mistakes, isPass(mistakes, [...word.hanzi].length), false)}
+        onComplete={(mistakes) => finish(mistakes, isPass(mistakes, [...word.hanzi].filter((c) => c !== ' ').length), false)}
       />
 
       {result ? (
@@ -205,7 +210,7 @@ function WritingPractice({ plan }: { plan: boolean }) {
         </ResultBanner>
       ) : (
         <>
-          <p className="hint">Draw the characters for this word, one stroke at a time.</p>
+          <p className="hint">{language === 'ko' ? 'Write this in Hangul' : 'Draw the characters for this word'}, one stroke at a time.</p>
           <div className="button-row">
             <button
               className="btn btn-ghost"

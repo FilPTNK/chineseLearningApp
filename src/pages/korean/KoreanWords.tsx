@@ -1,28 +1,34 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { FinishScreen } from '../../components/FinishScreen';
 import { Icon } from '../../components/Icon';
+import { Loading } from '../../components/Loading';
 import { SoundButton, VoiceNote } from '../../components/korean/SoundButton';
 import { QuizRunner, type QuizResult } from '../../components/QuizRunner';
 import { buildWordsQuiz, type Question } from '../../lib/hangulQuiz';
 import { KOREAN_VOCAB, topikLesson, vocabItem } from '../../lib/koreanVocab';
 import { textOfId } from '../../lib/language';
 import type { Lesson } from '../../lib/types';
+import { LessonFlow } from '../Lesson';
 import { useProgress } from '../../state/ProgressContext';
 import { useWords } from '../../state/useWords';
 
+/** Ten TOPIK words: learn to write them, or read the list and take the quiz (`?mode=quiz`). */
 export default function KoreanWordsPage() {
   const { lessonId = '' } = useParams();
+  const [params] = useSearchParams();
   const lesson = topikLesson(lessonId);
   if (!lesson) {
     return (
       <section className="page">
         <h1>Lesson not found</h1>
-        <Link to="/ko/vocabulary" className="btn">
-          Back to Vocabulary
+        <Link to="/ko/dictionary" className="btn">
+          Back to Dictionary
         </Link>
       </section>
     );
   }
+  if (params.get('mode') !== 'quiz') return <LessonFlow key={lesson.id} vocab={KOREAN_VOCAB} lesson={lesson} quizTo={`/ko/dictionary/${lessonId}?mode=quiz`} />;
   return <WordsFlow key={lesson.id} lesson={lesson} />;
 }
 
@@ -32,25 +38,19 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   const { words, error } = useWords(lesson.wordIds, KOREAN_VOCAB);
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [result, setResult] = useState<QuizResult | null>(null);
-  const listPath = `/ko/vocabulary?level=${lesson.hsk}`;
+  const missed = useRef(new Set<string>());
+  const listPath = `/ko/dictionary?level=${lesson.hsk}`;
   const next = KOREAN_VOCAB.getNextLesson(lesson.id);
 
+  if (!words && !error) return <Loading label="Loading words…" />;
   if (error || !words) {
     return (
       <section className="page empty-state">
-        {error ? (
-          <>
-            <h1>Couldn’t load words</h1>
-            <p className="muted">Check your connection and try again.</p>
-            <button className="btn btn-primary" onClick={() => window.location.reload()}>
-              Retry
-            </button>
-          </>
-        ) : (
-          <p className="muted" role="status">
-            Loading words…
-          </p>
-        )}
+        <h1>Couldn’t load words</h1>
+        <p className="muted">Check your connection and try again.</p>
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>
+          Retry
+        </button>
       </section>
     );
   }
@@ -59,26 +59,28 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
 
   if (result) {
     return (
-      <section className="page quiz-page lesson-done">
-        <p className="done-mark" aria-hidden="true">
-          <Icon name="check" />
-        </p>
-        <h1>{items.length} words learned</h1>
-        <p className="muted">
-          {result.correct} of {result.total} right on the first try. The words are now in your review deck.
-        </p>
-        <div className="button-row">
-          {next && (
-            <Link to={`/ko/vocabulary/${textOfId(next.id)}`} className="btn btn-primary btn-large">
-              Next lesson
-              <Icon name="arrow" />
+      <FinishScreen
+        title={`${items.length} words learned`}
+        score={result}
+        words={items}
+        missed={missed.current}
+        lang="ko"
+        actions={
+          <>
+            {next && (
+              <Link to={`/ko/dictionary/${textOfId(next.id)}`} className="btn btn-primary btn-large">
+                Next lesson
+                <Icon name="arrow" />
+              </Link>
+            )}
+            <Link to={listPath} className="btn">
+              All lessons
             </Link>
-          )}
-          <Link to={listPath} className="btn">
-            All lessons
-          </Link>
-        </div>
-      </section>
+          </>
+        }
+      >
+        The words are now in your review deck.
+      </FinishScreen>
     );
   }
 
@@ -86,6 +88,9 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
     return (
       <QuizRunner
         questions={questions}
+        onAnswer={(question, correct) => {
+          if (!correct) missed.current.add(question.item.id);
+        }}
         label={lesson.title}
         exitTo={listPath}
         onFinish={(r) => {
@@ -99,7 +104,7 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   return (
     <section className="page library">
       <Link to={listPath} className="back-link">
-        ← Vocabulary
+        ← Dictionary
       </Link>
       <header className="page-head">
         <h1>{lesson.title}</h1>

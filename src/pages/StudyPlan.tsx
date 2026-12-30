@@ -4,20 +4,21 @@ import { Icon } from '../components/Icon';
 import { doneOn, minutesLabel, PlanTasks, shortDay, totalMinutes } from '../components/PlanTasks';
 import { currentStreak, dayKey } from '../lib/streak';
 import { addDays, daysBetween, mondayOf, parseDay, WEEKDAYS, type PlanDay } from '../lib/studyPlan';
+import type { Language } from '../lib/language';
 import { useProgress } from '../state/ProgressContext';
 import { useStudyPlan, type StudyPlanView } from '../state/useStudyPlan';
 
-const SETTINGS = '/zh/plan/settings';
+const settingsOf = (language: Language) => `/${language}/plan/settings`;
 const WEEKS = 3;
 
 export const goalName = ({ from, goal }: { from: string; goal: string }) => (from === goal ? goal : `${from} to ${goal.replace('HSK ', '')}`);
 
 /** The study plan as a calendar: a card for each day, week by week, with today and the goal beside it. */
-export default function StudyPlanPage() {
-  const view = useStudyPlan();
+export default function StudyPlanPage({ language }: { language: Language }) {
+  const view = useStudyPlan(language);
   const [ahead, setAhead] = useState(WEEKS);
   const [past, setPast] = useState(false);
-  if (!view) return <Navigate to={SETTINGS} replace />;
+  if (!view) return <Navigate to={settingsOf(language)} replace />;
 
   const { plan, now, days } = view;
   const today = dayKey(now);
@@ -33,7 +34,7 @@ export default function StudyPlanPage() {
     <section className="page plan">
       <header className="plan__head">
         <h1>Study plan</h1>
-        <Link to={SETTINGS} className="btn">
+        <Link to={settingsOf(language)} className="btn">
           <Icon name="gear" />
           Study plan settings
         </Link>
@@ -94,12 +95,12 @@ function DayBody({ view, day }: { view: StudyPlanView; day: string }) {
   const planned: PlanDay | undefined = day < today ? undefined : view.days.find((d) => d.day === day);
   const done = doneOn(view.log, day);
   const tasks = planned?.tasks ?? [];
-  if (done.length || tasks.length) return <PlanTasks done={done} tasks={tasks} open={day === today} />;
+  if (done.length || tasks.length) return <PlanTasks language={view.language} done={done} tasks={tasks} open={day === today} />;
   return <p className="plan-day__none">{planned?.rest ? 'Rest day' : day < today ? 'No study' : 'Nothing due'}</p>;
 }
 
 /** Days left, how much of the levels is done, and whether the date will be met. */
-function GoalStatus({ view: { plan, now, finish, steps, words, late, extra } }: { view: StudyPlanView }) {
+function GoalStatus({ view: { language, plan, now, finish, steps, words, late, extra } }: { view: StudyPlanView }) {
   const left = daysBetween(now, parseDay(plan.date));
   const percent = steps.total ? Math.round((steps.done / steps.total) * 100) : 100;
   const complete = steps.done === steps.total;
@@ -113,18 +114,18 @@ function GoalStatus({ view: { plan, now, finish, steps, words, late, extra } }: 
         <span className="progress__bar" style={{ width: `${percent}%` }} />
       </span>
       <p className="muted small">
-        {percent}% done · {words.done} of {words.total} words taught
+        {percent}% done · {words.done} of {words.total} {language === 'ko' ? 'letters and words' : 'words'} taught
       </p>
       {complete ? (
         <p>Every lesson in this plan is done. Reviews keep the words fresh.</p>
       ) : left < 0 ? (
         <p>
-          Your goal date passed. <Link to={SETTINGS}>Choose your next one</Link>
+          Your goal date passed. <Link to={settingsOf(language)}>Choose your next one</Link>
         </p>
       ) : late ? (
         <p>
           {finish ? `At this pace the last lesson lands on ${shortDay(parseDay(finish))}. ` : 'At this pace the date is out of reach. '}
-          <Link to={SETTINGS}>{extra ? `Add about ${extra} min a day` : 'Choose a later date'}</Link>
+          <Link to={settingsOf(language)}>{extra ? `Add about ${extra} min a day` : 'Choose a later date'}</Link>
         </p>
       ) : (
         <p className="plan-goal__ok">

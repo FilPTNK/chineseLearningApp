@@ -1,18 +1,18 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import type { WritingCell } from '../lib/writing';
 import { CharacterCanvas, type CanvasMode } from './CharacterCanvas';
 
 export interface WritingCellsHandle {
   /** Plays the strokes of the character being written, then lets the learner go on. */
   show: () => void;
-  /** Empties every box. */
-  restart: () => void;
 }
 
 interface Props {
   cells: WritingCell[];
   /** Misses on a stroke before it is shown. Tracing shows it after the first. */
   hintAfterMisses: number;
+  /** The boxes are one character with less and less help, so each is named after its help. */
+  steps?: boolean;
   /** Shows the finished characters, with nothing left to write. */
   finished?: boolean;
   /** Called once the last box is written, with the mistakes of all of them. */
@@ -20,71 +20,110 @@ interface Props {
   ref?: Ref<WritingCellsHandle>;
 }
 
-const GAP = 6;
+const GAP = 12;
+const SMALL = 64;
+/** How long a finished character stays in the large box. */
+const HOLD_MS = 450;
 const nextOpen = (cells: WritingCell[], from: number) => {
   const at = cells.findIndex((c, i) => i >= from && c.mode !== 'given');
   return at < 0 ? cells.length : at;
 };
+const stepName = ({ mode, start }: WritingCell) => (mode === 'trace' ? 'Trace' : start > 0 ? 'First stroke' : 'On your own');
 
-/** A row of boxes written one after another. The one being written is large, so a finger has room on a phone. */
-export function WritingCells({ cells, hintAfterMisses, finished = false, onDone, ref }: Props) {
-  const row = useRef<HTMLDivElement>(null);
+/** One large box to write in, always the same size and place, with every box of the word or character small below it. */
+export function WritingCells({ cells, hintAfterMisses, steps = false, finished = false, onDone, ref }: Props) {
+  const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(300);
   const [at, setAt] = useState(() => nextOpen(cells, 0));
-  const [run, setRun] = useState(0);
   const [showing, setShowing] = useState(false);
+  /** The character in the large box is complete. */
+  const [written, setWritten] = useState(false);
   const mistakes = useRef(0);
+  const done = useRef(onDone);
+  done.current = onDone;
 
   // Only a new width matters: Safari changes the height while scrolling, and resizing restarts a character.
   useLayoutEffect(() => {
-    const measure = () => row.current?.clientWidth && setWidth(row.current.clientWidth);
+    const measure = () => box.current?.clientWidth && setWidth(box.current.clientWidth);
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
 
-  useImperativeHandle(ref, () => ({
-    show: () => setShowing(true),
-    restart: () => {
-      mistakes.current = 0;
-      setShowing(false);
-      setAt(nextOpen(cells, 0));
-      setRun((r) => r + 1);
-    },
-  }));
+  useImperativeHandle(ref, () => ({ show: () => !written && setShowing(true) }));
 
-  const small = width < 480 ? 36 : 84;
+  // The learner sees the whole character for a moment before the next box takes its place.
+  useEffect(() => {
+    if (!written || finished) return;
+    const timer = setTimeout(() => {
+      const next = nextOpen(cells, at + 1);
+      if (next >= cells.length) return done.current(mistakes.current);
+      setWritten(false);
+      setAt(next);
+    }, HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [written, finished, cells, at]);
+
   const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  const large = Math.max(140, Math.min(coarse ? 300 : 240, width - (cells.length - 1) * (small + GAP)));
-  const resting = Math.min(110, Math.floor((width - (cells.length - 1) * GAP) / cells.length));
+  const large = Math.min(coarse ? 300 : 260, width);
+  const fit = (size: number) => Math.min(size, Math.floor((width - (cells.length - 1) * GAP) / cells.length));
 
-  const modeOf = (cell: WritingCell, i: number): CanvasMode => {
-    if (finished || i < at || cell.mode === 'given') return 'static';
-    if (i > at) return cell.mode === 'trace' ? 'outline' : 'blank';
-    return showing ? 'animate' : cell.mode;
-  };
+  if (finished) {
+    return (
+      <div className="writing-cells" ref={box}>
+        <div className="writing-cells__word" style={{ gap: GAP }}>
+          {cells.map((cell, i) => (
+            <CharacterCanvas key={i} char={cell.char} mode="static" size={fit(120)} />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-  const complete = (missed: number) => {
-    mistakes.current += missed;
-    const next = nextOpen(cells, at + 1);
-    setAt(next);
-    if (next >= cells.length) onDone(mistakes.current);
-  };
+  const cell = cells[at];
+  const isDone = (i: number) => i < at || (i === at && written);
+  const smallMode = (c: WritingCell, i: number): CanvasMode => (isDone(i) || c.mode === 'given' ? 'static' : c.mode === 'trace' ? 'outline' : 'blank');
 
   return (
-    <div className="writing-cells" ref={row} style={{ gap: GAP }}>
-      {cells.map((cell, i) => (
+    <div className="writing-cells" ref={box}>
+      {cell && (
         <CharacterCanvas
-          key={`${run}-${i}`}
+          key={at}
           char={cell.char}
-          mode={modeOf(cell, i)}
+          mode={showing ? 'animate' : (cell.mode as CanvasMode)}
           startStroke={cell.start}
-          size={finished ? resting : i === at ? large : small}
+          size={large}
           hintAfterMisses={hintAfterMisses}
-          onQuizComplete={complete}
+          onQuizComplete={(missed) => {
+            mistakes.current += missed;
+            setWritten(true);
+          }}
           onAnimationComplete={() => setShowing(false)}
         />
-      ))}
+      )}
+      {cells.length > 1 && (
+        <ol className="writing-steps" style={{ gap: GAP }}>
+          {cells.map((c, i) => {
+            const mode = smallMode(c, i);
+            return (
+              <li key={i} className={i === at ? 'is-now' : undefined} aria-current={i === at ? 'step' : undefined}>
+                {/* A box still to write must not read its answer aloud. */}
+                <span aria-hidden={steps || mode !== 'static' || undefined}>
+                  <CharacterCanvas char={c.char} mode={mode} size={fit(SMALL)} />
+                </span>
+                {steps ? (
+                  <>
+                    {stepName(c)}
+                    {isDone(i) && <span className="visually-hidden">, done</span>}
+                  </>
+                ) : (
+                  mode !== 'static' && <span className="visually-hidden">To write</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 }
