@@ -14,7 +14,7 @@ A web app for learning new scripts, formerly Hanzi Trainer. Pick a language on t
 
 It shows you the English meaning and pinyin, you draw the characters with your mouse (or finger), and it checks every stroke's shape, direction and order.
 
-- **Lessons:** a structured course for HSK 1 to 5 (HSK 3.0): 299 lessons on one vertical roadmap, with sounds and tones, dialogues, words, grammar and quizzes.
+- **Lessons:** a structured course for HSK 1 to 5 (HSK 3.0): 299 lessons on one vertical roadmap, with dialogues, words, grammar and quizzes.
 - **Dictionary:** one search over HSK words and the 214 radicals (characters, pinyin, English, Vietnamese); 59 radicals are taught with a picture. It also holds 1,014 word lessons covering the HSK 3.0 lists, levels 1–6 and 7–9 (10,117 words, 10 per lesson). Each word goes through four steps: watch the animation, step through it stroke by stroke, trace it, then write it from memory.
 - During Watch, open **Words in context** on selected words to follow the recording with synchronized pinyin and Vietnamese translations. **Character radicals** appears below the writing exercise for more complex characters and returns after recall.
 - In **Practice → Listening**, choose from all 22 recordings. Playback follows the pinyin word by word and highlights the corresponding Vietnamese phrase at slow, normal or fast speed.

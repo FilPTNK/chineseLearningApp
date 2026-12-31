@@ -18,7 +18,7 @@ interface Options {
 }
 
 /**
- * Questions for one part of a Hangul unit: each new letter is read, then found by its sound, then written. The
+ * Questions for one part of a Hangul unit: each new letter is read, then found from its romanization (longer words by ear, with a voice), then written. The
  * letters of the part before come back once, and the last part asks the whole unit.
  */
 export function buildHangulQuiz(unit: HangulUnit, part: LessonPart, { cards, listen, now = Date.now(), random = Math.random }: Options): Question[] {

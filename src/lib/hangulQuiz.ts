@@ -19,9 +19,9 @@ export { shuffle };
  * The beginner course adds meaning, fill, conjugate, order, translate and hear questions; they are
  * built in courseQuiz.ts. Split Chinese lessons also use pick (see a meaning, pick the word) and match (pair words
  * with meanings), and some are answered by hand: write (from the meaning), finish (the part left out) and dictate
- * (from the sound); see partQuiz.ts.
+ * (from the sound). `radical` asks what a radical means, or which one a picture shows; see partQuiz.ts.
  */
-export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate';
+export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate' | 'radical';
 
 /** One row of a matching question: a word and a short form of its meaning. */
 export interface MatchPair {
@@ -50,6 +50,8 @@ export interface Question {
   hint?: string;
   /** Sentence questions: the finished sentence and its meaning, shown after answering. */
   full?: Sentence;
+  /** Radical questions: the id of the picture shown instead of the radical itself. */
+  picture?: string;
   /** A tip shown after answering. */
   note?: string;
   /** Hear questions: show the sentence and its pinyin instead of playing it. */
@@ -67,7 +69,7 @@ export interface SpellWord {
 /** The word an item can be spelled with: the item itself when it is a word, else its example. Needs two syllables or more. */
 export function spellWordOf(item: HangulItem): SpellWord | null {
   const candidate = item.meaning ? { word: item.text, roman: item.roman, meaning: item.meaning } : item.example;
-  return candidate && [...candidate.word].length >= 2 ? candidate : null;
+  return candidate && !(!item.meaning && item.example?.ahead) && [...candidate.word].length >= 2 ? candidate : null;
 }
 
 const SPELL_WORDS = ALL_HANGUL_ITEMS.map(spellWordOf).filter((w): w is SpellWord => w !== null);
@@ -83,8 +85,8 @@ const valueOf = (item: HangulItem, kind: QuestionKind) => (kind === 'read' ? ite
 const SAME_SOUND: Record<string, string> = { 애: '에', 얘: '예', 왜: '웨', 외: '웨' };
 export const soundKey = (item: HangulItem) => SAME_SOUND[item.say] ?? item.say;
 
-/** ㅇ is silent at the start of a syllable, so it can't be picked out by ear. */
-export const canListen = (item: HangulItem) => item.text !== 'ㅇ';
+/** Only words of two syllables or more are asked by ear: device voices read a lone letter or syllable too unclearly to grade. */
+export const canListen = (item: HangulItem) => [...item.text].length > 1;
 
 /** Wrong answers: first from the ones the learner knows, when given, then from the same unit, then from items of the same shape (letters with letters). */
 function distractors(item: HangulItem, kind: QuestionKind, random: Random, known: HangulItem[]): string[] {

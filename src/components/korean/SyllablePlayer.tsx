@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type CSSProperties } from 'react';
 import type { CourseWord } from '../../lib/course';
+import type { HangulItem } from '../../lib/hangul';
 import { blockSound, hangulData, hangulParts, isHangul, letterSound } from '../../lib/hangulStrokes';
 import { usePlayback } from '../../lib/playback';
 import { speak, useVoice } from '../../lib/speech';
@@ -30,8 +31,11 @@ function duration(scene: Scene): number {
 
 const turn = (i: number) => ({ animationDelay: `${i * LETTER_MS}ms`, animationDuration: `${LETTER_MS}ms` }) as CSSProperties;
 
-/** One Korean word taught like a short video, the way WordPlayer does it for Chinese. */
-export function SyllablePlayer({ word, known }: { word: CourseWord; known: ReadonlySet<string> }) {
+/**
+ * One Korean word taught like a short video, the way WordPlayer does it for Chinese. Only whole words are read aloud, as
+ * voices read a lone syllable unclearly: a block that is no word comes with an `example` to hear it in.
+ */
+export function SyllablePlayer({ word, known, example }: { word: CourseWord; known: ReadonlySet<string>; example?: HangulItem['example'] }) {
   const voice = useVoice('ko');
   const scenes = useMemo(() => syllableScenes(word.text, known), [word.text, known]);
   const playback = usePlayback(scenes.length, (i) => duration(scenes[i]));
@@ -47,9 +51,8 @@ export function SyllablePlayer({ word, known }: { word: CourseWord; known: Reado
   );
 
   useEffect(() => {
-    if (!voice || scene.kind === 'letters') return;
-    speak(scene.kind === 'word' ? word.text : scene.char, 'ko');
-  }, [scene, run, voice, word.text]);
+    if (voice && !example && (scene.kind === 'word' || (single && scene.kind === 'write'))) speak(word.text, 'ko');
+  }, [scene, run, voice, word.text, single, example]);
 
   const parts = scene.kind === 'letters' ? hangulParts(scene.char) : [];
   const blocks = [...word.text].filter(isHangul);
@@ -102,8 +105,13 @@ export function SyllablePlayer({ word, known }: { word: CourseWord; known: Reado
           </ul>
         )}
         {scene.kind === 'word' && changes && <p className="player__caption">Read together, some sounds change: {word.roman}.</p>}
+        {example && (
+          <p className="muted">
+            Example: <span lang="ko">{example.word}</span> · {example.roman} · {example.meaning}
+          </p>
+        )}
       </div>
-      <PlayerControls playback={playback} say={word.text} language="ko" />
+      <PlayerControls playback={playback} say={example?.word ?? word.text} language="ko" />
     </div>
   );
 }

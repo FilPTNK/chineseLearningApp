@@ -5,7 +5,7 @@ import type { CourseWord } from '../lib/course';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
 import { usePlayback } from '../lib/playback';
 import { speak, useVoice } from '../lib/speech';
-import { sceneDuration, wordNote, wordScenes, type Scene } from '../lib/wordScenes';
+import { charNote, sceneDuration, wordNote, wordScenes, type Scene } from '../lib/wordScenes';
 import { PlayerControls, PlayerTrack } from './PlayerControls';
 import { WrittenStrokes } from './WrittenStrokes';
 
@@ -135,6 +135,7 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
   const { at, run, frozen, replay } = playback;
   const scene = scenes[at];
   const single = [...word.text].length === 1;
+  const deeper = [...new Set(word.text)].flatMap((char) => charNote(char)?.more ? [{ char, more: charNote(char)!.more! }] : []);
   const recalled = scenes.some((s) => s.kind === 'recall');
 
   // Fetch every character up front, so scenes change without waiting.
@@ -173,6 +174,29 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
           Show the full breakdown
         </button>
       )}
+      {deeper.map(({ char, more }) => (
+        // Reading takes longer than a scene, so the animation waits.
+        <details key={char} className="player__more" onToggle={(e) => e.currentTarget.open && playback.playing && !playback.last && playback.toggle()}>
+          <summary>
+            More about <span lang="zh-Hans">{char}</span>
+          </summary>
+          <div className="player__more-text" lang="vi">
+            {more.map(({ title, text, points }) => (
+              <section key={text}>
+                {title && <h3>{title}</h3>}
+                <p>{text}</p>
+                {points && (
+                  <ul>
+                    {points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+        </details>
+      ))}
     </div>
   );
 }

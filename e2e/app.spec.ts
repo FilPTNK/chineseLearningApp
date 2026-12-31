@@ -329,17 +329,15 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await muteVoices(page);
   await page.goto('/zh/lessons');
   await expect(page.getByRole('heading', { name: 'HSK 1', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /Four tones/ }).click();
+  await page.getByRole('link', { name: /Saying hello/ }).click();
   await expect(page).toHaveURL(/\/zh\/lessons\/tones$/);
 
-  // Every part teaches a new word and lights a lamp. This lesson explains its sounds in the first one.
+  // Every part teaches a new word and lights a lamp. The grammar comes in the second one.
   const lit = page.locator('.finish .tower > svg .lamp.is-lit');
   await expect(page.getByText('New radical', { exact: true })).toBeVisible();
   while (!(await page.getByText('Word 1 of 1').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
   await page.getByRole('button', { name: 'Write', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Write the new word' })).toBeVisible();
-  await page.getByRole('button', { name: 'Grammar' }).click();
-  await expect(page.getByRole('heading', { name: 'Examples' })).toBeVisible();
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   await finishQuiz(page);
   await expect(page.getByRole('heading', { name: 'Part 1 of 3 done' })).toBeVisible();
@@ -352,7 +350,7 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(tower.locator('.lamp.is-lit')).toHaveCount(1);
   await expect(tower.locator('.tower')).toBeInViewport({ ratio: 1 });
   await tower.getByRole('link').click();
-  await expect(page.getByText('Four tones · Part 2 of 3')).toBeVisible();
+  await expect(page.getByText('Saying hello · Part 2 of 3')).toBeVisible();
   await study(page);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   await finishQuiz(page);
@@ -371,7 +369,7 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(lit).toHaveCount(3);
   await expect(page.locator('.finish .tower.is-gold')).toHaveCount(1);
   await page.getByRole('link', { name: 'Continue' }).click();
-  await expect(tower).toContainText('First consonants');
+  await expect(tower).toContainText('Saying thank you');
   await expect(page.locator('.wall__stop .tower.is-gold')).toHaveCount(1);
 
   // The words and the pattern belong to Lessons; the writing deck stays empty.
@@ -448,7 +446,6 @@ test('writes the new word by hand, on the page and in the quiz', async ({ page }
   await page.getByRole('button', { name: 'Write 好 again' }).click();
   await expect(steps.nth(0)).toHaveAttribute('aria-current', 'step');
 
-  await page.getByRole('button', { name: 'Grammar' }).click();
   await page.getByRole('button', { name: 'Start the quiz' }).click();
   const heading = page.getByRole('heading', { level: 1 });
   for (let i = 0; i < 20 && (await heading.innerText()) !== 'Write this word'; i++) await answerByKeys(page);
@@ -478,8 +475,8 @@ test('remembers finished parts and leaves the others open', async ({ page }) => 
   await expect(page).toHaveURL(/\/zh\/lessons\?level=1#zh:lesson:name$/);
   await expect(page.locator('.wall__stop.is-next .tower')).toBeInViewport({ ratio: 1 });
   // Nothing is locked.
-  await page.getByRole('link', { name: /Four tones/ }).click();
-  await expect(page.getByText('Four tones · Part 1 of 3')).toBeVisible();
+  await page.getByRole('link', { name: /Saying hello/ }).click();
+  await expect(page.getByText('Saying hello · Part 1 of 3')).toBeVisible();
 });
 
 test('opens a finished lesson as a review of all its words', async ({ page }) => {
@@ -487,12 +484,12 @@ test('opens a finished lesson as a review of all its words', async ({ page }) =>
   await muteVoices(page);
   await withParts(page, 'tones', ['好', '你好', '再见'], [1, 2, 3], 3);
   await page.goto('/zh/lessons');
-  await page.getByRole('link', { name: /Four tones/ }).click();
+  await page.getByRole('link', { name: /Saying hello/ }).click();
   await finishQuiz(page);
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { name: 'Review done' })).toBeVisible();
   await page.getByRole('link', { name: 'Continue' }).click();
-  await expect(page.locator('.wall__stop.is-done')).toContainText('Four tones');
+  await expect(page.locator('.wall__stop.is-done')).toContainText('Saying hello');
 });
 
 test('ends the last part with the dialogue, new words of the whole lesson in red', async ({ page }) => {
@@ -566,6 +563,28 @@ test('teaches a radical with a picture before the first word that has it', async
   await expect(page.getByText('Word 1 of 1')).toBeVisible();
 });
 
+test('asks about the radicals a part has just taught', async ({ page }) => {
+  await page.goto('/zh/lessons/finals?part=1');
+  await expect(page.getByText('Bộ dà (大) · to lớn')).toBeVisible();
+  await page.getByRole('button', { name: 'Skip to the quiz' }).click();
+  const heading = page.locator('.quiz h1');
+  const seen = new Set<string>();
+  // The new word comes up by hand too, so change to questions to tap when it does.
+  for (let i = 0; i < 25 && seen.size < 2; i++) {
+    await expect(heading).toBeVisible();
+    const asked = await heading.innerText();
+    if (/radical/.test(asked)) seen.add(asked);
+    if (asked === 'Which radical is this?') await expect(page.locator('.quiz__picture .pic')).toBeVisible();
+    if (/^Write/.test(asked)) await page.getByRole('button', { name: 'Can’t write now' }).click();
+    if (/^Match/.test(asked)) break;
+    const tiles = page.locator('.choice--tile:not([disabled])');
+    if (await tiles.count()) while (await page.locator('.spell__slot:not(.is-filled)').count()) await tiles.first().click();
+    else await page.locator('.choice').first().click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  expect(seen).toContain('What does this radical mean?');
+});
+
 test('shows a radical growing from picture to old to modern character', async ({ page }) => {
   await page.goto('/zh/lessons/measure-words?part=2');
   await expect(page.getByText('Word 1 of 3')).toBeVisible();
@@ -579,6 +598,19 @@ test('shows a radical growing from picture to old to modern character', async ({
   await expect(page.getByRole('img', { name: 'Chữ cổ của 犬' })).toBeVisible();
   // Nothing is written over the picture.
   await expect(page.locator('.pic.is-faded')).toHaveCount(0);
+});
+
+test('keeps the story of 对 closed until it is opened, and waits while it is read', async ({ page }) => {
+  await page.goto('/zh/lessons/finals');
+  const more = page.locator('.player__more');
+  while (!(await more.isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  await expect(page.locator('.player__meaning')).toHaveText('đối, đối mặt');
+  await expect(more.getByText('Nghĩa gốc là "đáp lại, đối thoại"')).toBeHidden();
+  await more.getByText('More about 对').click();
+  await expect(more.getByText('Nghĩa gốc là "đáp lại, đối thoại"')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  for (const next = page.getByRole('button', { name: 'Next scene' }); await next.isEnabled(); ) await next.click();
+  await expect(page.locator('.player__sum')).toHaveText('对 đối mặt + 不起 không nổi');
 });
 
 test('takes a character apart like a short video', async ({ page }) => {
@@ -707,7 +739,7 @@ test('makes a study plan, reviews from it and changes it', async ({ page, isMobi
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   const today = page.locator('.plan-day.is-today');
   await expect(today.getByRole('link', { name: /4 cards/ })).toBeVisible();
-  await expect(today.getByRole('link', { name: /First consonants/ })).toBeVisible();
+  await expect(today.getByRole('link', { name: /Saying thank you/ })).toBeVisible();
   await today.getByRole('link', { name: /4 cards/ }).click();
   await finishQuiz(page);
   await page.getByRole('link', { name: 'Done' }).click();

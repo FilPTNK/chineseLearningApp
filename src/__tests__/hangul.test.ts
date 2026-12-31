@@ -12,6 +12,7 @@ import {
   soundKey,
   spellWordOf,
 } from '../lib/hangulQuiz';
+import { hangulParts } from '../lib/hangulStrokes';
 import { JAMO } from '../lib/jamo';
 import { forLanguage, languageOfId, languageOfPath } from '../lib/language';
 
@@ -142,8 +143,34 @@ describe('Hangul quiz', () => {
     expect(quiz.every((q) => q.kind !== 'listen')).toBe(true);
   });
 
-  it('adds listening questions only when a voice exists, and never for silent ㅇ', () => {
-    const unit = getHangulUnit('more-consonants')!;
+  it('never asks by ear about a lone letter or syllable, and plays each inside a real word', () => {
+    for (const item of ALL_HANGUL_ITEMS.filter((i) => [...i.text].length === 1)) {
+      expect(canListen(item), item.text).toBe(false);
+      if (!item.meaning) expect([...(item.example?.word ?? '')].length, item.text).toBeGreaterThan(1);
+    }
+    const letters = ALL_HANGUL_ITEMS.filter(isLetter);
+    for (const item of letters) {
+      const inWord = [...item.example!.word].flatMap((block) => hangulParts(block).map((p) => p.letter));
+      expect(inWord, item.text).toContain(item.text);
+    }
+    for (let seed = 0; seed < 20; seed++)
+      expect(buildReviewQuiz(letters.map((i) => i.id), { listen: true, random: seeded(seed) }).filter((q) => q.kind === 'listen')).toEqual([]);
+  });
+
+  it('never asks to build a word with letters not taught yet', () => {
+    // Silent ㅇ is explained in the first unit, before its own card.
+    const known = new Set(['ㅇ']);
+    for (const unit of HANGUL_UNITS) {
+      for (const item of unit.items) if (isLetter(item)) known.add(item.text);
+      for (const item of unit.items) {
+        const word = spellWordOf(item)?.word ?? '';
+        expect([...word].flatMap((b) => hangulParts(b).map((p) => p.letter)).filter((l) => known.size < 40 && !known.has(l)), word).toEqual([]);
+      }
+    }
+  });
+
+  it('adds listening questions only when a voice exists', () => {
+    const unit = getHangulUnit('linking')!;
     const quiz = buildUnitQuiz(unit, { listen: true, random: seeded(4) });
     const heard = quiz.filter((q) => q.kind === 'listen');
     expect(heard.length).toBe(Math.ceil(unit.items.length / 2));

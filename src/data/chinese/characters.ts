@@ -28,6 +28,8 @@ export interface CharNote {
   parts?: CharPart[];
   story?: string;
   mnemonic?: boolean;
+  /** Where its meanings come from, for the curious: closed until the learner opens it. It may name characters not taught yet. */
+  more?: { title?: string; text: string; points?: string[] }[];
 }
 
 /** A part before its strokes are known: a stroke count, or the indexes when they aren't consecutive. */
@@ -162,6 +164,8 @@ function c(pinyin: string, meaning: string, story?: string, drafts?: Draft[]): C
 /** The story is a memory aid. */
 const aid = (note: CharNote): CharNote => ({ ...note, mnemonic: true });
 
+const withMore = (note: CharNote, ...more: [title: string, text: string][]): CharNote => ({ ...note, more: more.map(([title, text]) => ({ title, text })) });
+
 export const CHARACTERS: Record<string, CharNote> = {
   // Unit 1: sounds and numbers
   好: c('hǎo', 'tốt, đẹp', 'Người phụ nữ ở bên đứa con là điều tốt lành.', [m('女'), m('子')]),
@@ -172,9 +176,17 @@ export const CHARACTERS: Record<string, CharNote> = {
   客: c('kè', 'khách', 'Người đến dưới mái nhà mình là khách.', [m('宀'), p('各', 'Chữ Các', 'gè', 6)]),
   气: c('qì', 'hơi, không khí', 'Hình làn hơi đang bay lên.'),
   您: aid(c('nín', 'ngài, cách gọi kính trọng', 'Đặt bạn ở trong tim, đó là cách gọi kính trọng.', [m('你', 'bạn', 7, 'Chữ Nễ'), m('心')])),
-  对: aid(c('duì', 'đúng; đối với', 'Hai bàn tay khớp vào nhau, tức là đúng.', [m('又'), m('寸')])),
-  起: c('qǐ', 'dậy, bắt đầu', 'Muốn đi thì phải đứng dậy.', [m('走'), p('己', 'Chữ Kỷ', 'jǐ', 3)]),
-  没: c('méi', 'không có', 'Chìm mất dưới nước, nên không còn nữa.', [m('氵'), f('殳', 'Phần phải', 'bàn tay dưới xoáy nước, nét đã biến đổi', 4)]),
+  // Not split: 又 only stands in for the left side of 對, and what 對 first showed is disputed. The text
+  // of `more` is the user's own, word for word: don't shorten or reword it.
+  对: withMore(
+    c('duì', 'đối, đối mặt'),
+    ['Nghĩa gốc là "đáp lại, đối thoại"', 'Chữ phồn thể 對 gồm phần bên trái (丵 - trác, hình ảnh cây cỏ mọc rậm rạp hoặc giá nến/đèn) và phần bên phải là bộ 寸 (thốn - bàn tay đang cầm giữ, đo đạc). Theo sách Thuyết văn giải tự, chữ này ban đầu diễn tả việc cầm đèn hoặc thắp sáng để đối đáp, trò chuyện vào ban đêm, hoặc các bề tôi thưa gửi với vua. Từ hành động trả lời qua lại này mà sinh ra nghĩa đối đáp, đối thoại.'],
+    ['Mở rộng thành "đối diện, cặp đôi"', 'Khi hai người đối đáp thì phải đứng quay mặt vào nhau. Do đó, chữ này mở rộng nghĩa thành đối diện, đối lập (như đối thủ, đối mặt), sau đó chỉ một cặp, một đôi tương xứng nhau (như một đôi giày, câu đối).'],
+    ['Chuyển thành nghĩa "đúng"', 'Khi đem hai vật đặt đối diện nhau để so sánh mà thấy chúng khớp nhau hoàn toàn, người ta gọi đó là "đối khớp". Dần dần, nghĩa này rút gọn thành đúng, chính xác.'],
+    ['Cách viết giản thể (对)', 'Khi Trung Quốc giản lược chữ Hán, họ thay phần bên trái nhiều nét (丵) bằng bộ 又 (hựu - cũng có hình dạng bàn tay) để viết cho nhanh, tạo thành chữ 对 gồm hai bàn tay/thước đo hướng vào nhau như trong hình.'],
+  ),
+  起: c('qǐ', 'dậy, lên', 'Muốn đi thì phải đứng dậy.', [m('走'), p('己', 'Chữ Kỷ', 'jǐ', 3)]),
+  没: c('méi', 'không có', 'Bàn tay chìm dưới xoáy nước: chìm mất rồi, nên không còn nữa.', [m('氵'), f('殳', 'Phần phải', 'chữ cổ vẽ xoáy nước ở trên, bàn tay ở dưới. Xoáy nước nay viết thành 几, bàn tay là 又', 4)]),
   关: c('guān', 'đóng; liên quan'),
   系: c('xì', 'buộc, liên hệ', 'Tay buộc các sợi tơ lại, tức là liên hệ.', [f('丿', 'Nét phẩy trên cùng', 'bàn tay, nét đã biến đổi', 1), m('糸')]),
   一: c('yī', 'một', 'Một nét ngang là số một.'),
@@ -182,8 +194,21 @@ export const CHARACTERS: Record<string, CharNote> = {
   零: c('líng', 'số không', 'Nghĩa gốc là mưa rơi lác đác, sau dùng cho số không.', [m('雨'), p('令', 'Chữ Lệnh', 'lìng', 5)]),
   二: c('èr', 'hai', 'Hai nét ngang là số hai.'),
   三: c('sān', 'ba', 'Ba nét ngang là số ba.'),
-  四: c('sì', 'bốn'),
-  五: c('wǔ', 'năm'),
+  // The user's own words again. The other numbers have no such section, at the user's request.
+  四: { ...c('sì', 'bốn'), more: [{ text: 'Chữ 四 vốn không phải là con số. Ở thời cổ đại, việc viết 4 nét ngang chồng lên nhau (亖) rất tốn diện tích và dễ nhìn nhầm với số 3 (三) khi khắc nhanh trên thẻ tre hay xương thú. Nên người xưa mới dùng phương pháp "mượn chữ" (Giả tá), tức là mượn chữ đồng âm, có cách đọc giống hệt từ chỉ "số 4" trong tiếng Hán cổ. Lâu dần, nghĩa gốc biến mất, và chữ 四 chỉ còn mang nghĩa là số 4. Tương tự các số 5,6,7,... cũng vậy.' }] },
+  五: {
+    ...c('wǔ', 'năm'),
+    more: [
+      {
+        text: 'Trong cuốn từ điển chữ Hán cổ Thuyết văn giải tự, học giả thời Hán đã giải thích cấu tạo chữ 五 theo góc nhìn triết học:',
+        points: [
+          'Nét ngang trên cùng. Tượng trưng cho Trời.',
+          'Nét ngang dưới cùng. Tượng trưng cho Đất.',
+          'Phần nét đan chéo ở giữa. Tượng trưng cho sự giao thoa của hai luồng khí Âm - Dương hoặc Ngũ hành (5 yếu tố: Kim, Mộc, Thủy, Hỏa, Thổ) vận hành giữa trời và đất.',
+        ],
+      },
+    ],
+  },
   六: c('liù', 'sáu'),
   七: c('qī', 'bảy'),
   八: c('bā', 'tám', 'Hai nét rẽ ra hai bên. Nghĩa gốc là chia ra.'),

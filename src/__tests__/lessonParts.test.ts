@@ -10,6 +10,7 @@ import { askedWord, buildPartQuiz, gradePart, sentenceKey, toneVariants } from '
 import { courseRoad } from '../lib/roadmap';
 import { DAY_MS, newCard, review, type Card } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState } from '../lib/storage';
+import { RADICAL_LIST, radicalsAlike } from '../lib/radicalScenes';
 import { registerNotes } from '../lib/wordScenes';
 import { lastPartStart, missingPart, practiceRows, practisesWriting } from '../lib/writing';
 import { mergeStates } from '../sync/merge';
@@ -31,7 +32,7 @@ beforeAll(() => unitFiles().slice(0, units.length).forEach(registerNotes));
 
 /** The table in the design: how many words each part teaches, and the part with the grammar page. Unit reviews teach none. */
 const PLAN: Record<string, [number[], number]> = {
-  tones: [[1, 1, 1], 1], initials: [[1, 1, 1], 1], finals: [[1, 1, 1], 1], 'tone-changes': [[1, 1, 1], 1], numbers: [[3, 3, 2, 2], 4],
+  tones: [[1, 1, 1], 2], initials: [[1, 1, 1], 2], finals: [[1, 1, 1], 2], 'tone-changes': [[1, 1, 1], 2], numbers: [[3, 3, 2, 2], 4],
   name: [[3, 3, 3, 3], 3], 'to-be': [[3, 3, 3, 2], 3], family: [[3, 3, 2, 2], 3], have: [[3, 3, 3, 2], 3], friends: [[3, 3, 3, 2, 2], 4],
   'people-review': [[], 3], age: [[3, 3, 3, 3], 3], dates: [[3, 3, 3], 3], clock: [[3, 3, 3, 2], 3], routine: [[3, 3, 3, 3], 4],
   'time-review': [[], 3], likes: [[3, 3, 2, 2], 3], meals: [[3, 3, 3, 3], 4], want: [[3, 3, 2, 2], 3], money: [[3, 3, 2, 2], 3],
@@ -237,6 +238,22 @@ describe('questions of a part', () => {
     return [...(again.length > 2 ? [`${again.length} earlier words`] : []), ...broken.map((q) => `${q.kind} ${q.answer}`)];
   });
 
+  itAlways('asks what every new radical means, and shows its picture while there is room', ({ lesson, part, quiz }) => {
+    if (part.kind !== 'words') return quiz.some((q) => q.kind === 'radical') ? ['asks radicals'] : [];
+    const taught = (lesson.radicals ?? []).filter((r) => r.before < part.to);
+    const fresh = taught.filter((r) => r.before >= part.from).map((r) => `radical:${r.radical.id}`);
+    const asked = quiz.filter((q) => q.kind === 'radical');
+    const missing = fresh.filter((id) => !asked.some((q) => q.item.id === id && !q.picture));
+    const unknown = asked.filter((q) => !taught.some((r) => `radical:${r.radical.id}` === q.item.id));
+    const clash = asked.filter((q) => {
+      const own = RADICAL_LIST.find((r) => `radical:${r.id}` === q.item.id)!;
+      return q.options.length !== 4 || RADICAL_LIST.filter((r) => q.options.includes(q.picture ? r.glyph : r.meaning) && r.glyph !== own.glyph && r.meaning !== own.meaning).some((r) => radicalsAlike(own, r));
+    });
+    const pictures = asked.filter((q) => q.picture).length;
+    const wanted = fresh.length ? Math.min(fresh.length, 4 - fresh.length) : Math.min(taught.length, 1);
+    return [...missing, ...[...unknown, ...clash].map((q) => `${q.item.text}: ${q.options}`), ...(pictures === wanted || (pictures < wanted && quiz.length >= 14) ? [] : [`${pictures} pictures`])];
+  });
+
   it('gives less and less help with a new character, and leaves out only a last part', () => {
     const rows = (word: string, known = '') => practiceRows(word, new Set(known)).map((row) => row.map((c) => `${c.char}${c.mode}${c.start}`).join(' '));
     expect(rows('你好', '好')).toEqual(['你trace0 你quiz1 你quiz0', '好quiz0']);
@@ -272,7 +289,7 @@ describe('questions of a part', () => {
 
   const counts = new Map<string, number>();
   itAlways('never repeats a question, and needs no voice', ({ name, listen, quiz }) => {
-    const keys = quiz.map((q) => (q.kind === 'match' ? q.pairs!.map((p) => p.id).sort().join() : askedWord(q) ? `${q.kind} ${q.item.id}` : sentenceKey(q.full!.text)));
+    const keys = quiz.map((q) => (q.kind === 'match' ? q.pairs!.map((p) => p.id).sort().join() : askedWord(q) || q.kind === 'radical' ? `${q.kind} ${q.picture ?? ''} ${q.item.id}` : sentenceKey(q.full!.text)));
     const out = keys.filter((k, i) => keys.indexOf(k) !== i).map((k) => `repeats ${k}`);
     if (!listen && quiz.some((q) => q.kind === 'listen' || q.kind === 'dictate' || (q.kind === 'hear' && !q.written))) out.push('plays sound');
     const key = name.replace(/(no )?voice/, '');

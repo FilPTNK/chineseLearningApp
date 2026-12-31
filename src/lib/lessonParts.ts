@@ -50,9 +50,6 @@ export function lessonParts(wordCount: number): LessonPart[] {
   return parts.map((part, i) => ({ ...part, number: i + 1 }));
 }
 
-/** These lessons are about sounds, not about their words, so the explanation comes first. */
-const SOUND_LESSONS = new Set(['tones', 'initials', 'finals', 'tone-changes']);
-
 /**
  * The part with the grammar page, right after its new words: the last but one, so there is another round to use
  * it in. It moves to the last part when the pattern or most of the examples need words from there.
@@ -62,7 +59,6 @@ export function grammarPart(lesson: CourseLesson): number {
   // Korean reviews teach a few words too, so they have the usual parts.
   const pattern = parts.find((p) => p.kind === 'pattern');
   if (pattern) return pattern.number;
-  if (SOUND_LESSONS.has(lesson.slug)) return 1;
   const last = parts[parts.length - 1];
   const late = lesson.words.slice(last.from).map((w) => w.text);
   const needy = lesson.examples.filter((e) => (e.words ? e.words.some((w) => late.includes(w)) : late.some((w) => showsWord(e.text, w))));

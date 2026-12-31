@@ -39,7 +39,8 @@ describe('character notes', () => {
     expect(WORD_NOTES['休息'].sum).toBe('休 nghỉ + 息 hơi thở');
     expect(WORD_NOTES['面包'].sum).toBe('面 bột mì + 包 bọc');
     expect(WORD_NOTES['杯子'].sum).toBe('杯 cốc + 子 hậu tố');
-    for (const whole of ['对不起', '妈妈', '我']) expect(WORD_NOTES[whole].sum).toBeUndefined();
+    expect(WORD_NOTES['对不起'].sum).toBe('对 đối mặt + 不起 không nổi');
+    for (const whole of ['什么', '妈妈', '我']) expect(WORD_NOTES[whole].sum).toBeUndefined();
     // Every sum spells the word it explains.
     for (const [word, { sum }] of Object.entries(WORD_NOTES)) if (sum) expect(sum.match(/\p{Script=Han}/gu)!.join('')).toBe(word);
   });
@@ -71,6 +72,15 @@ describe('word scenes', () => {
     expect(wordScenes('的')).toMatchObject([{ kind: 'write', caption: '' }]);
     expect(wordScenes('妈').map((s) => s.kind)).toEqual(['write', 'part', 'part', 'merge']);
     expect(wordScenes('妈', new Set('妈')).map((s) => s.kind)).toEqual(['recall']);
+  });
+
+  it('keeps the long story of a character out of the animation', () => {
+    expect(CHARACTERS['对'].more).toHaveLength(4);
+    // Of the numbers, only 4 and 5 have one.
+    expect([...'一二三四五六七八九十'].filter((char) => CHARACTERS[char].more)).toEqual(['四', '五']);
+    expect(CHARACTERS['五'].more![0].points).toHaveLength(3);
+    expect(wordScenes('对不起')[0]).toMatchObject({ kind: 'write', char: '对', caption: '' });
+    expect(wordScenes('对不起').at(-1)!.caption).toMatch(/không nổi\. Không đối mặt nổi/);
   });
 
   it('labels made-up stories as memory aids', () => {

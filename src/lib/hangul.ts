@@ -3,9 +3,9 @@ import { KO_PREFIX } from './language';
 
 /**
  * The Hangul reading course. Romanization follows the Revised Romanization of Korean, which
- * spells how a word is pronounced (so 한국어 is "han gu geo", one group per block). Each item carries `say`, the text
- * handed to speech synthesis: a lone letter is voiced inside a syllable (ㅏ as 아, ㄱ as 가)
- * because most voices read a bare letter by its name.
+ * spells how a word is pronounced (so 한국어 is "han gu geo", one group per block). Each item carries `say`, how it
+ * sounds on its own (ㅏ as 아, ㄱ as 가). Device voices read such a lone syllable unclearly, so letters and blocks are
+ * only played inside their `example`, and `say` is spoken for words.
  */
 export interface HangulItem {
   /** Stable id, also the review card id. */
@@ -17,7 +17,8 @@ export interface HangulItem {
   say: string;
   /** What a word means, for syllable and word units. */
   meaning?: string;
-  example?: { word: string; roman: string; meaning: string };
+  /** A real word with this letter or block in it: what its sound button plays. `ahead` when it has letters not taught yet, so it is never asked. */
+  example?: { word: string; roman: string; meaning: string; ahead?: boolean };
 }
 
 export interface HangulUnit {
@@ -37,7 +38,7 @@ const item = (
   roman: string,
   sound: string,
   say: string,
-  example?: [string, string, string],
+  example?: [word: string, roman: string, meaning: string, ahead?: 'ahead'],
   meaning?: string,
 ): HangulItem => ({
   id: `${KO_PREFIX}${text}`,
@@ -46,7 +47,7 @@ const item = (
   sound,
   say,
   meaning,
-  example: example && { word: example[0], roman: splitRoman(example[0], example[1]), meaning: example[2] },
+  example: example && { word: example[0], roman: splitRoman(example[0], example[1]), meaning: example[2], ...(example[3] && { ahead: true }) },
 });
 
 const unit = (slug: string, title: string, summary: string, glyph: string, intro: string[], items: HangulItem[]): HangulUnit => ({
@@ -71,8 +72,8 @@ export const HANGUL_UNITS: HangulUnit[] = [
       'A vowel is never written alone. It sits after ㅇ, which is silent at the start of a syllable, so ㅏ is written 아.',
     ],
     [
-      item('ㅣ', 'i', 'Like the "ee" in "see".', '이', ['이', 'i', 'two; tooth']),
-      item('ㅡ', 'eu', 'Say "oo" with your lips spread flat, not rounded.', '으'),
+      item('ㅣ', 'i', 'Like the "ee" in "see".', '이', ['이유', 'iyu', 'reason', 'ahead']),
+      item('ㅡ', 'eu', 'Say "oo" with your lips spread flat, not rounded.', '으', ['크다', 'keuda', 'to be big', 'ahead']),
       item('ㅏ', 'a', 'Like the "a" in "father".', '아', ['아이', 'ai', 'child']),
       item('ㅓ', 'eo', 'An open "uh", close to the "u" in "up".', '어', ['어이', 'eoi', 'hey!']),
       item('ㅗ', 'o', 'Like the "o" in "go", with rounded lips and no glide.', '오', ['오이', 'oi', 'cucumber']),
@@ -102,7 +103,7 @@ export const HANGUL_UNITS: HangulUnit[] = [
     'ㄱ',
     [
       'Consonant shapes sketch the mouth. ㄱ is the back of the tongue touching the roof of the mouth, ㄴ is the tip of the tongue behind the teeth, ㅁ is closed lips.',
-      'You will hear each consonant with ㅏ after it, as in 가 or 나.',
+      'You will hear each consonant inside a real word, like ㄱ in 고기.',
     ],
     [
       item('ㄱ', 'g / k', 'Between "g" and "k". Written g before a vowel, k at the end of a syllable.', '가', ['고기', 'gogi', 'meat']),
@@ -139,7 +140,7 @@ export const HANGUL_UNITS: HangulUnit[] = [
       'Hold your hand in front of your mouth: you should feel the air on ㅋ ㅌ ㅍ ㅊ, much less on ㄱ ㄷ ㅂ ㅈ.',
     ],
     [
-      item('ㅋ', 'k', 'A strong "k" with a puff of air.', '카', ['코', 'ko', 'nose']),
+      item('ㅋ', 'k', 'A strong "k" with a puff of air.', '카', ['카드', 'kadeu', 'card']),
       item('ㅌ', 't', 'A strong "t" with a puff of air.', '타', ['타조', 'tajo', 'ostrich']),
       item('ㅍ', 'p', 'A strong "p" with a puff of air.', '파', ['포도', 'podo', 'grapes']),
       item('ㅊ', 'ch', 'Like the "ch" in "church", with a puff of air.', '차', ['치마', 'chima', 'skirt']),
@@ -207,16 +208,16 @@ export const HANGUL_UNITS: HangulUnit[] = [
       'Read a block from the top left, as you would read a word: ㄴ + ㅏ = 나. When there is no consonant sound, ㅇ holds the place: 우.',
     ],
     [
-      item('가', 'ga', 'ㄱ + ㅏ: a tall vowel sits on the right.', '가'),
-      item('나', 'na', 'ㄴ + ㅏ.', '나'),
-      item('고', 'go', 'ㄱ + ㅗ: a flat vowel sits underneath.', '고'),
-      item('무', 'mu', 'ㅁ + ㅜ.', '무'),
-      item('서', 'seo', 'ㅅ + ㅓ.', '서'),
-      item('리', 'ri', 'ㄹ + ㅣ.', '리'),
-      item('호', 'ho', 'ㅎ + ㅗ.', '호'),
-      item('우', 'u', 'Silent ㅇ + ㅜ, so it reads just "u".', '우'),
-      item('그', 'geu', 'ㄱ + ㅡ.', '그'),
-      item('바', 'ba', 'ㅂ + ㅏ.', '바'),
+      item('가', 'ga', 'ㄱ + ㅏ: a tall vowel sits on the right.', '가', ['가수', 'gasu', 'singer']),
+      item('나', 'na', 'ㄴ + ㅏ.', '나', ['나무', 'namu', 'tree']),
+      item('고', 'go', 'ㄱ + ㅗ: a flat vowel sits underneath.', '고', ['고모', 'gomo', 'aunt (father’s sister)']),
+      item('무', 'mu', 'ㅁ + ㅜ.', '무', ['무지개', 'mujigae', 'rainbow']),
+      item('서', 'seo', 'ㅅ + ㅓ.', '서', ['서류', 'seoryu', 'document']),
+      item('리', 'ri', 'ㄹ + ㅣ.', '리', ['다리', 'dari', 'leg; bridge']),
+      item('호', 'ho', 'ㅎ + ㅗ.', '호', ['호수', 'hosu', 'lake']),
+      item('우', 'u', 'Silent ㅇ + ㅜ, so it reads just "u".', '우', ['우표', 'upyo', 'stamp']),
+      item('그', 'geu', 'ㄱ + ㅡ.', '그', ['그네', 'geune', 'swing']),
+      item('바', 'ba', 'ㅂ + ㅏ.', '바', ['바나나', 'banana', 'banana']),
     ],
   ),
   unit(

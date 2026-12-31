@@ -119,3 +119,27 @@ describe('beginner course questions', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Correct');
   });
 });
+
+it('asks which radical a picture shows, and what a radical means', async () => {
+  const item = { id: 'radical:大', text: '大', roman: 'dà', meaning: 'to lớn', sound: '', say: '大' };
+  const questions: Question[] = [
+    { kind: 'radical', item, picture: '大', answer: '大', options: ['大', '水', '口'] },
+    { kind: 'radical', item, answer: 'to lớn', options: ['to lớn', 'nước', 'cái miệng'] },
+  ];
+  render(
+    <MemoryRouter>
+      <QuizRunner questions={questions} language="zh" label="Part 1" exitTo="/zh" onFinish={() => {}} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('heading', { name: 'Which radical is this?' })).toBeInTheDocument();
+  const picture = screen.getByRole('img');
+  await vi.waitFor(() => expect(picture.querySelector('.pic')).not.toBeNull());
+  // The label must not give the answer away.
+  expect(picture).not.toHaveAccessibleName(/大/);
+  fireEvent.click(screen.getByRole('button', { name: '大' }));
+  expect(screen.getByRole('status')).toHaveTextContent('大 is read dà and means “to lớn”.');
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByRole('heading', { name: 'What does this radical mean?' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'to lớn' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Correct');
+});

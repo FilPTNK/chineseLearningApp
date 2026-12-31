@@ -5,6 +5,7 @@ import type { HangulItem } from './hangul';
 import type { MatchPair, Question, QuestionKind } from './hangulQuiz';
 import { canPractise, CREDIT_GRACE_MS, grammarPart, lessonParts, practiceByPart, wordsAfter, type LessonPart, type PartResult } from './lessonParts';
 import { isKorean, showsWord } from './koreanWords';
+import { RADICAL_LIST, radicalsAlike } from './radicalScenes';
 import { shuffle, type Random } from './random';
 import { isDue, type Card } from './srs';
 import { charNote } from './wordScenes';
@@ -14,6 +15,7 @@ import { missingPart, practisesWriting, wholeWord } from './writing';
  * Questions for one part of a split lesson (see lessonParts.ts). Every new word is asked three times in
  * the part that teaches it, each time harder: its meaning, its sound, then finding it from its meaning. The words
  * of the part before come back once each, older ones at growing distances, and the last part asks all of them.
+ * New radicals are asked too: what each means, then which one a picture shows. Later parts bring one back.
  */
 
 type Cards = Record<string, Card>;
@@ -38,6 +40,8 @@ const DUE_IN_REVIEW = 5;
 const REVIEW_WORDS = 12;
 /** Where writing is practised: how many earlier words are written again in one part. New words always are. */
 const WRITTEN_AGAIN = 2;
+/** Questions about the new radicals of a part: every one is asked, some twice while there is room. */
+const RADICAL_QUESTIONS = 4;
 
 const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell', 'write', 'finish', 'dictate']);
 /** The word a question is about, or null for sentences and matching. */
@@ -156,6 +160,25 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
   const radicals = (lesson.radicals ?? [])
     .filter((r) => r.before < part.to && ![...untaught].includes(course.wordId(r.radical.glyph)))
     .map(({ radical }): HangulItem => ({ id: `radical:${radical.id}`, text: radical.glyph, roman: radical.pinyin, sound: '', say: radical.glyph }));
+
+  type RadicalInfo = Pick<(typeof RADICAL_LIST)[number], 'id' | 'glyph' | 'pinyin' | 'meaning'>;
+  const taughtRadicals = (lesson.radicals ?? []).filter((r) => r.before < part.to);
+  const seenRadicals: RadicalInfo[] = [...before.flatMap((l) => l.radicals ?? []), ...taughtRadicals].map((r) => r.radical);
+
+  /** What a radical means, or with `picture`, which radical its picture shows. Radicals not met yet only fill in. */
+  function radicalQuestion(radical: RadicalInfo, picture: boolean): Question {
+    const wrong: RadicalInfo[] = [];
+    for (const other of [...mix(seenRadicals), ...mix(RADICAL_LIST)])
+      if (wrong.length < OPTIONS - 1 && ![radical, ...wrong].some((r) => radicalsAlike(r, other))) wrong.push(other);
+    const shown = (r: RadicalInfo) => (picture ? r.glyph : r.meaning);
+    return {
+      kind: 'radical',
+      item: { id: `radical:${radical.id}`, text: radical.glyph, roman: radical.pinyin, meaning: radical.meaning, sound: '', say: radical.glyph },
+      picture: picture ? radical.id : undefined,
+      answer: shown(radical),
+      options: mix([radical, ...wrong].map(shown)),
+    };
+  }
 
   // ---- Questions about words
 
@@ -411,6 +434,8 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     // The first lessons have no other words yet: read the radicals just shown, then find them by their sound.
     for (const item of mix(radicals)) if (!full()) extra.push(ask(item, 'read'));
     for (const item of mix(radicals)) if (!full() && radicals.length + fresh.length + met.length >= MIN_OPTIONS) extra.push(findRadical(item));
+    // Still short, as in the second lesson: ask the few earlier words in another way.
+    more(learned, 2);
     return { extra, late };
   }
   function findRadical(item: HangulItem): Question {
@@ -446,7 +471,14 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     back = back.filter((i) => missed(i) || !filled.has(i.text));
 
     const wanted = { due: Math.min(lesson.review ? DUE_IN_REVIEW : DUE_WORDS, elsewhere.filter((i) => cards[i.id]).length), sentences: 1 };
-    let room = MAX_QUESTIONS - core.length - written.length;
+    const newRadicals = taughtRadicals.filter((r) => r.before >= part.from).map((r) => r.radical);
+    const oldRadicals = taughtRadicals.filter((r) => r.before < part.from).map((r) => r.radical);
+    const namedRadicals = newRadicals.map((r) => radicalQuestion(r, false));
+    let room = MAX_QUESTIONS - core.length - written.length - namedRadicals.length;
+    // Pictures only take room that the words coming back don't need.
+    const pictures = Math.min(newRadicals.length ? RADICAL_QUESTIONS - newRadicals.length : 1, Math.max(0, room - back.length - wanted.due - wanted.sentences));
+    const picturedRadicals = mix(newRadicals.length ? newRadicals : oldRadicals).slice(0, pictures).map((r) => radicalQuestion(r, true));
+    room -= picturedRadicals.length;
     const matches: Question[] = [];
     // When there are too many to ask one by one, four at a time are matched with their meanings: missed ones last.
     while (back.length > room - wanted.due - wanted.sentences && matches.length < 2 && back.length >= PAIRS) {
@@ -487,7 +519,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const { extra, late } = topUp(enough - count);
 
     // Easy ones first, whole sentences towards the end, the new words spread through all of it.
-    const between = [...mix([...again, ...due, ...extra]), ...mix([...matches, ...late, ...written, ...read]), ...ordered];
+    const between = [...mix([...namedRadicals, ...again, ...due, ...extra]), ...mix([...picturedRadicals, ...matches, ...late, ...written, ...read]), ...ordered];
     return spaced(interleave(core, between), 2);
   }
 
@@ -530,7 +562,7 @@ export function gradePart(answers: { question: Question; correct: boolean }[], l
   const grades = new Map<string, boolean>();
   const sentences = { right: 0, total: 0 };
   for (const { question, correct } of answers) {
-    if (question.kind === 'match') continue;
+    if (question.kind === 'match' || question.kind === 'radical') continue;
     const id = question.item.id;
     const isWord = askedWord(question) !== null;
     if (!isWord && (id === lesson.id || lesson.review)) {

@@ -9,7 +9,7 @@ import { isDue } from '../lib/srs';
 import { useProgress } from '../state/ProgressContext';
 
 const INTRO: Record<string, string> = {
-  'HSK 1': 'Sounds and tones first, then your first dialogues.',
+  'HSK 1': 'Greetings first, then your first dialogues.',
   'HSK 2': 'Compare, explain and tell stories: the next step after HSK 1.',
   'HSK 3': 'Handle everyday life in Chinese: work, travel, health and opinions.',
   'HSK 4': 'Talk in detail about study, work, home and society, and link your ideas.',

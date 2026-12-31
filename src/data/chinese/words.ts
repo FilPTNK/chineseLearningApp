@@ -15,7 +15,7 @@ const NOTES: Record<string, string | [vi: string, combine: string]> = {
   谢谢: ['cảm ơn', 'Nói 谢 hai lần để cảm ơn.'],
   不客气: ['không có gì, đừng khách sáo', 'Đừng khách khí.'],
   您: 'ông, bà, ngài (kính trọng)',
-  对不起: ['xin lỗi', 'Cả cụm là lời xin lỗi, nên học thuộc.'],
+  对不起: ['xin lỗi', '起 là dậy, lên, 不起 là không lên được, tức là không nổi. Không đối mặt nổi với người kia vì thấy mình có lỗi, nên đây là lời xin lỗi.'],
   没关系: ['không sao', 'Không có liên quan gì, tức là không sao.'],
   不: 'không',
   一: 'một',
@@ -540,7 +540,8 @@ const NOTES: Record<string, string | [vi: string, combine: string]> = {
  * Every other word adds up from the first meaning of its characters.
  */
 const SUMS: Record<string, string | null> = {
-  对不起: null,
+  对不起: '对 đối mặt + 不起 không nổi',
+  起床: '起 dậy + 床 giường',
   什么: null,
   怎么: null,
   便宜: null,

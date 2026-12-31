@@ -23,12 +23,17 @@ export function HangulChart() {
           {item.text}
         </span>
         <span className="jamo__roman">{item.roman}</span>
+        {voice && (
+          <span className="jamo__word" lang="ko">
+            {item.example!.word}
+          </span>
+        )}
         {learned && <span className="visually-hidden">(learned)</span>}
       </>
     );
     const className = `jamo${learned ? ' is-learned' : ''}`;
     return voice ? (
-      <button type="button" className={className} onClick={() => speakKorean(item.say)} aria-label={`${item.text}, ${item.roman}. Play sound`}>
+      <button type="button" className={className} onClick={() => speakKorean(item.example!.word)} aria-label={`${item.text}, ${item.roman}. Play ${item.example!.word}`}>
         {content}
       </button>
     ) : (
@@ -39,7 +44,7 @@ export function HangulChart() {
   return (
     <>
       <p className="muted">
-        All 40 letters with how they are read.{voice ? ' Tap a letter to hear it.' : ''} Letters you have learned are green.
+        All 40 letters with how they are read.{voice ? ' Tap a letter to hear it in the word below it.' : ''} Letters you have learned are green.
       </p>
       <VoiceNote />
       {SECTIONS.map((section) => {

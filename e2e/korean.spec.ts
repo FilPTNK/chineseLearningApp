@@ -8,7 +8,7 @@ const WORDS: Record<string, string> = { 'a i': '아이', 'eo i': '어이', 'o i'
 // Web Audio is replaced by a counter, so tests can check that answers make a sound.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });
     const w = window as unknown as { __notes: number; AudioContext: unknown };
     w.__notes = 0;
     const param = { setValueAtTime() {}, exponentialRampToValueAtTime() {} };
@@ -131,6 +131,46 @@ test('learns the first vowels, then reviews them', async ({ page }) => {
   await expect(page).toHaveURL(/\/ko\/dictionary$/);
   await expect(page.locator('.jamo')).toHaveCount(40);
   await expect(page.locator('.jamo.is-learned')).toHaveCount(2);
+});
+
+test('plays letters inside a word, and never asks for one by ear', async ({ page }) => {
+  // A stand-in for a Korean voice that writes down what it is asked to say.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __said: string[]; SpeechSynthesisUtterance: unknown };
+    w.__said = [];
+    w.SpeechSynthesisUtterance = class {
+      constructor(public text: string) {}
+    };
+    const synth = { getVoices: () => [{ lang: 'ko-KR' }], cancel() {}, addEventListener() {}, speak: (u: { text: string }) => w.__said.push(u.text) };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  await page.goto('/ko/lessons/first-consonants?part=2');
+  await expect(page.getByText('Letter 1 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Hear it in 나라' }).click();
+  expect(await said()).toEqual(['나라']);
+
+  await skipToQuiz(page);
+  for (let i = 0; i < 30 && (await page.locator('.quiz').isVisible()); i++) {
+    const heading = page.locator('.quiz h1');
+    await expect(heading).not.toHaveText('Which one did you hear?');
+    if (/^Write /.test(await heading.innerText())) await page.getByRole('button', { name: 'Can’t write now' }).click();
+    const tiles = page.locator('.choice--tile:not([disabled])');
+    if (await tiles.count()) while (await page.locator('.spell__slot:not(.is-filled)').count()) await tiles.first().click();
+    else await page.locator('.choice').first().click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  expect(await said()).toEqual(['나라']);
+
+  // A block that is no word is heard in one, too. The chart does the same.
+  await page.goto('/ko/lessons/syllable-blocks?part=1');
+  await expect(page.getByText('Example: 가수')).toBeVisible();
+  expect(await said()).toEqual([]);
+  await page.goto('/ko/dictionary');
+  await page.getByRole('button', { name: 'ㅡ, eu. Play 크다' }).click();
+  expect(await said()).toEqual(['크다']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test('turns answer sounds off in Settings', async ({ page }) => {

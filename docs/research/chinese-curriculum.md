@@ -40,7 +40,7 @@ Các giáo trình đều dạy theo thứ tự gần giống nhau: 是 / 吗 →
 
 | Unit | Nội dung | Ngữ pháp chính |
 | --- | --- | --- |
-| 1. Sounds, tones and numbers | Thanh điệu, phụ âm đầu, vần, biến điệu, số đến 99 | — |
+| 1. Greetings and numbers | Chào, cảm ơn, xin lỗi, mời và từ chối, số đến 99 (phần dạy âm đã bỏ theo yêu cầu người dùng) | — |
 | 2. People and family | Tên, quốc tịch, gia đình, bạn bè | 叫, 是, 吗, 呢, 的, 有 / 没有, lượng từ 个 / 口, 也 / 都 / 和 |
 | 3. Age, dates and daily routine | Tuổi, ngày, giờ, một ngày | Câu vị ngữ danh từ, thứ tự lớn → nhỏ, thời gian đứng trước động từ, động từ ly hợp |
 | 4. Food and shopping | Ăn uống, mua sắm, giá tiền | 喜欢, V 不 V, 还, 想 / 要, 多少钱, 太…了, 本 / 件 / 只 |

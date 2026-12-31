@@ -8,8 +8,8 @@ import { Icon } from './Icon';
 import { WritingCells, type WritingCellsHandle } from './WritingCells';
 
 interface Props {
-  /** The new words of this part, with the characters met before each one. */
-  words: { word: CourseWord; known: ReadonlySet<string> }[];
+  /** The new words of this part, with the characters met before each one. A lone letter is heard in its `example`. */
+  words: { word: CourseWord; known: ReadonlySet<string>; example?: string }[];
   lang: string;
   language: Language;
 }
@@ -26,16 +26,16 @@ export function WritingPage({ words, lang, language }: Props) {
     const left = words.findIndex((_, j) => !next.has(j));
     setOpen(left < 0 ? words.length : left);
     playSfx('correct');
-    speak(words[i].word.text, language);
+    if (!words[i].example) speak(words[i].word.text, language);
   };
 
   return (
     <div className="writing-page">
       <h2>Write the new {words.every((w) => /^[ㄱ-ㅣ]$/.test(w.word.text)) ? 'letter' : 'word'}{words.length === 1 ? '' : 's'}</h2>
       <p className="muted">Trace each {language === 'ko' ? 'one' : 'character'}, finish it from its first stroke, then write it on your own.</p>
-      {words.map(({ word, known }, i) =>
+      {words.map(({ word, known, example }, i) =>
         i === open ? (
-          <WordSheet key={word.text} word={word} known={known} lang={lang} language={language} follow={written.size > 0} onDone={() => finish(i)} />
+          <WordSheet key={word.text} word={word} known={known} example={example} lang={lang} language={language} follow={written.size > 0} onDone={() => finish(i)} />
         ) : (
           <section key={word.text} className={`sheet sheet--closed${written.has(i) ? ' is-done' : ''}`} aria-label={word.text}>
             <b lang={lang}>{word.text}</b>
@@ -62,6 +62,7 @@ export function WritingPage({ words, lang, language }: Props) {
 interface SheetProps {
   word: CourseWord;
   known: ReadonlySet<string>;
+  example?: string;
   lang: string;
   language: Language;
   /** Opened by finishing or choosing a word, so it is brought into view. */
@@ -69,7 +70,7 @@ interface SheetProps {
   onDone: () => void;
 }
 
-function WordSheet({ word, known, lang, language, follow, onDone }: SheetProps) {
+function WordSheet({ word, known, example, lang, language, follow, onDone }: SheetProps) {
   const voice = useVoice(language);
   const [rows] = useState(() => practiceRows(word.text, known));
   /** The character being written. */
@@ -100,9 +101,9 @@ function WordSheet({ word, known, lang, language, follow, onDone }: SheetProps) 
       <WritingCells key={`${run}-${at}`} ref={cells} cells={rows[at]} steps hintAfterMisses={2} onDone={() => (at + 1 < rows.length ? setAt(at + 1) : onDone())} />
       <div className="sheet__tools">
         {voice && (
-          <button type="button" className="btn btn-small" onClick={() => speak(word.text, language)}>
+          <button type="button" className="btn btn-small" onClick={() => speak(example ?? word.text, language)}>
             <Icon name="sound" />
-            Listen
+            {example ? `Hear ${example}` : 'Listen'}
           </button>
         )}
         <button type="button" className="btn btn-small" onClick={() => cells.current?.show()}>

@@ -2947,6 +2947,10 @@ a.stat:hover {
   font-weight: 500;
   line-height: 1;
 }
+.quiz__picture {
+  width: 11rem;
+  height: 11rem;
+}
 .quiz__glyph--word {
   font-size: clamp(2.4rem, 9vw, 3.6rem);
 }
@@ -3397,6 +3401,11 @@ button.jamo:hover {
 .jamo__roman {
   color: var(--accent-text);
   font-weight: 600;
+}
+.jamo__word {
+  color: var(--muted);
+  font-family: var(--font-ko);
+  font-size: 0.85rem;
 }
 .jamo.is-learned .jamo__char {
   color: var(--success-text);
@@ -4741,6 +4750,46 @@ button.jamo:hover {
 .player__controls .icon-button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+.player__more {
+  width: 100%;
+  max-width: 36rem;
+  text-align: left;
+}
+.player__more summary {
+  width: fit-content;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-btn);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.player__more-text {
+  display: grid;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.player__more-text h3 {
+  margin: 0 0 0.2rem;
+  font: inherit;
+  font-weight: 600;
+}
+.player__more-text p {
+  margin: 0;
+  line-height: 1.6;
+}
+.player__more-text ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
 }
 
 /* On phones every scene keeps the same height, so the buttons stay under the thumb. */

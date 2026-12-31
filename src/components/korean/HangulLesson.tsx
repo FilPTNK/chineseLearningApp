@@ -35,6 +35,13 @@ export function HangulLesson({ unit }: { unit: HangulUnit }) {
   return <HangulPart key={part.number} unit={unit} parts={parts} part={part} review={!asked && !next} />;
 }
 
+/** A letter is played inside a word, so the button says which one. */
+const HearIn = ({ word }: { word: string }) => (
+  <span>
+    Hear it in <span lang="ko">{word}</span>
+  </span>
+);
+
 type Step = 'study' | 'quiz' | 'done';
 
 function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: LessonPart[]; part: LessonPart; review: boolean }) {
@@ -168,7 +175,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
         <p className="eyebrow">{label}</p>
         {writing ? (
           // Longer words are written once: their syllables were practised one by one.
-          <WritingPage words={items.map((i) => ({ word: { ...wordOf(i), note: undefined }, known: [...i.text].length > 1 ? new Set(i.text) : NOTHING }))} lang="ko" language="ko" />
+          <WritingPage words={items.map((i) => ({ word: { ...wordOf(i), note: undefined }, known: [...i.text].length > 1 ? new Set(i.text) : NOTHING, example: i.example?.word }))} lang="ko" language="ko" />
         ) : !item ? (
           <>
             <h2>
@@ -189,7 +196,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
               {item.roman}
             </p>
             <p className="letter-card__sound muted">{item.sound}</p>
-            <SoundButton text={item.say} label="Hear it" />
+            {item.example && <SoundButton text={item.example.word} label={<HearIn word={item.example.word} />} />}
             {item.example && (
               <p className="letter-card__example">
                 Example: <span lang="ko">{item.example.word}</span> · {item.example.roman} · {item.example.meaning}
@@ -197,7 +204,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
             )}
           </>
         ) : (
-          <SyllablePlayer key={item.id} word={wordOf(item)} known={NOTHING} />
+          <SyllablePlayer key={item.id} word={wordOf(item)} known={NOTHING} example={item.example} />
         )}
       </article>
 

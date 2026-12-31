@@ -108,6 +108,15 @@ export const RADICAL_LIST: Entry[] = LIST.trim()
     return { id, glyph, pinyin, meaning, examples: examples.split(' '), about: about || undefined, side: side ? { form, char, at: at as Side } : undefined };
   });
 
+/** Meanings and pictures too close to tell apart, beyond those that share a word. */
+const CLOSE = ['宀广', '夕月', '目见', '口欠舌', '走止辶彳', '艹竹禾木'];
+/** Whether two radicals can't be options of the same question: both could be right. */
+export function radicalsAlike(a: Pick<Entry, 'glyph' | 'meaning'>, b: Pick<Entry, 'glyph' | 'meaning'>): boolean {
+  const senses = (r: Pick<Entry, 'meaning'>) => r.meaning.split(', ');
+  const share = (x: Pick<Entry, 'meaning'>, y: Pick<Entry, 'meaning'>) => senses(x).some((s) => ` ${y.meaning.replaceAll(',', '')} `.includes(` ${s} `));
+  return a.glyph === b.glyph || share(a, b) || share(b, a) || CLOSE.some((set) => set.includes(a.glyph) && set.includes(b.glyph));
+}
+
 const formsOf = (entry: Entry) => [entry.glyph, ...(entry.side ? [entry.side.form] : []), ...(entry.id === '手' ? ['龵'] : [])];
 /** 月 and 阝 are two radicals each, so the name decides: "Bộ ròu" or "Bộ yuè". */
 const isPart = (entry: Entry, part: { glyph: string; name: string }) => formsOf(entry).includes(part.glyph) && part.name === `Bộ ${entry.pinyin}`;
