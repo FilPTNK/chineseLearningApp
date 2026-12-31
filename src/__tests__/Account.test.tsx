@@ -23,7 +23,7 @@ const sync = {
 };
 
 vi.mock('../sync/SyncProvider', () => ({ useSync: () => sync }));
-vi.mock('../state/ProgressContext', () => ({ useProgress: () => ({ state: { activity: { '2026-01-01': 4, '2026-01-02': 0 } } }) }));
+vi.mock('../state/ProgressContext', () => ({ useProgress: () => ({ state: { activity: { '2026-01-01': 4, '2026-01-02': 0 }, settings: {}, lessons: {} } }) }));
 
 const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });

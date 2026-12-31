@@ -120,6 +120,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
     const complete = done.size === parts.length && !outcome.repeat;
     return (
       <FinishScreen
+        kind="lesson"
         title={complete ? 'Unit complete' : `${partLabel} done`}
         score={outcome}
         art={<Lightstick mark={unit.glyph} lang="ko" done={done.size === parts.length} lamps={{ done: done.size, total: parts.length }} lighting={outcome.lights} />}

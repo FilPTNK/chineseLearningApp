@@ -185,6 +185,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     const complete = done.size === parts.length && !outcome.repeat;
     return (
       <FinishScreen
+        kind="lesson"
         title={complete ? 'Lesson complete' : `${partLabel} done`}
         score={outcome}
         art={

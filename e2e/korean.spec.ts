@@ -322,7 +322,7 @@ test('learns TOPIK words, then builds a flashcard deck from them', async ({ page
   await page.goto('/ko/vocabulary');
   await expect(page).toHaveURL(/\/ko\/dictionary$/);
   const learning = page.getByRole('navigation', { name: 'Learning', exact: true });
-  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards']);
+  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
   const search = page.getByRole('searchbox', { name: 'Search words and letters' });
   await search.fill('namu');
   await expect(page.locator('.word-row').first()).toContainText('tree');

@@ -1,13 +1,18 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import type { HangulItem } from '../lib/hangul';
 import { playSfx } from '../lib/sfx';
-import { currentStreak, dayKey } from '../lib/streak';
+import { dayKey } from '../lib/streak';
+import { toCollect, type RoundKind } from '../lib/rewards';
 import { cheer, percent } from '../lib/cheer';
 import { useProgress } from '../state/ProgressContext';
+import { useGame } from '../state/useGame';
 import { Icon } from './Icon';
 
 interface Props {
   title: string;
+  /** What kind of round this was, for its XP. */
+  kind: RoundKind;
   /** Right on the first try, shown only as the ring. Leave out where nothing was graded. */
   score?: { correct: number; total: number };
   /** Shown in place of the score ring, such as a lesson's tower. */
@@ -25,10 +30,10 @@ interface Props {
 const PIECES = 30;
 
 /** The end of a lesson or a review, in both languages: what was done, today's progress and the words of the round. */
-export function FinishScreen({ title, score, art, children, words = [], missed, lang, actions }: Props) {
-  const { state } = useProgress();
+export function FinishScreen({ title, kind, score, art, children, words = [], missed, lang, actions }: Props) {
+  const { state, finishRound } = useProgress();
+  const { game, streak } = useGame();
   const now = new Date();
-  const streak = currentStreak(state.activity, now);
   const today = state.activity[dayKey(now)] ?? 0;
   const goal = state.settings.dailyGoal;
   const pct = score ? percent(score) : null;
@@ -37,9 +42,14 @@ export function FinishScreen({ title, score, art, children, words = [], missed, 
   useEffect(() => {
     if (played.current) return;
     played.current = true;
+    finishRound({ kind, language: lang === 'ko' ? 'ko' : 'zh', items: score?.total ?? words.length, correct: score?.correct ?? null });
     window.scrollTo(0, 0);
     playSfx('done');
+    // Once, when the round ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const xp = game.rounds[game.rounds.length - 1]?.xp ?? 0;
+  const waiting = toCollect(state, now);
 
   const wrong = words.filter((w) => missed?.has(w.id));
   const right = words.filter((w) => !missed?.has(w.id));
@@ -55,10 +65,18 @@ export function FinishScreen({ title, score, art, children, words = [], missed, 
       {children && <p className="muted finish__text">{children}</p>}
 
       <dl className="finish__stats">
-        {words.length > 0 && <Stat icon="book" label="In this round" value={words.length} />}
-        <Stat icon="flame" label="Day streak" value={streak} />
+        <Stat icon="bolt" label="XP earned" value={`+${xp}`} />
+        <Stat icon="flame" label="Day streak" value={streak.current} />
         <Stat icon="check" label={today >= goal ? 'Daily goal reached' : 'Daily goal'} value={`${today}/${goal}`} />
       </dl>
+
+      {waiting > 0 && (
+        <Link to="/rewards" className="finish__rewards">
+          <Icon name="gift" />
+          {waiting === 1 ? '1 reward to collect' : `${waiting} rewards to collect`}
+          <Icon name="arrow" />
+        </Link>
+      )}
 
       <div className="button-row finish__actions">{actions}</div>
 
@@ -68,7 +86,7 @@ export function FinishScreen({ title, score, art, children, words = [], missed, 
   );
 }
 
-function Stat({ icon, label, value }: { icon: 'book' | 'flame' | 'check'; label: string; value: ReactNode }) {
+function Stat({ icon, label, value }: { icon: 'bolt' | 'flame' | 'check'; label: string; value: ReactNode }) {
   return (
     <div className={`finish__stat finish__stat--${icon}`}>
       <dt>

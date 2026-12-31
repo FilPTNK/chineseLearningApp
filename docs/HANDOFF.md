@@ -2,6 +2,14 @@
 
 Cập nhật: 2027-01-01. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
+## Gamification (2027-01-01)
+
+- **Người dùng yêu cầu** tính năng gamification giống Duolingo nhưng mang thương hiệu Globally: lửa streak, giải đấu, huy hiệu, tiền tệ. Yêu cầu này **thay cho** quyết định cũ "không thêm cơ chế game" ở mục 1.
+- **Đã có** ở `/rewards`: XP, streak kèm lịch và khiên giữ streak, ngọc trai (tiền tệ), 3 nhiệm vụ mỗi ngày và rương, thử thách tháng, 9 huy hiệu nhiều cấp, cửa hàng, giải đấu tuần 10 hạng. Tiến độ cũ được tính vào huy hiệu.
+- **Cố ý không có:** tim/năng lượng (vì không khoá bài), đối thủ giả, mua ngọc bằng tiền.
+- **Giải đấu đã mở** trên Supabase thật (đã chạy `20270101000000_leagues.sql` ngày 2027-01-01). Project Supabase khác phải tự chạy file đó, nếu không trang League báo chưa mở.
+- **Lưu ý:** tên hiển thị trong giải đấu chưa có bộ lọc từ xấu hay nút báo cáo. Mức XP, giá và thưởng là ước lượng, chưa đo với người học.
+
 ## Web thật và đăng nhập (2027-01-01)
 
 - **Web:** https://globally-app.vercel.app, project Vercel `globally-app` của người dùng, tự deploy khi push lên `origin` (`FilPTNK/chineseLearningApp`, GitHub của người dùng). `hgt` (HGTNewCoder) có Vercel riêng. Người dùng muốn mỗi lần push thì push lên cả hai.
@@ -264,7 +272,7 @@ Thay cho phong cách tiên hiệp ở mục 2.1. Phần mô tả kỹ thuật đ
   1. Thiết kế lại giao diện theo phong cách **tiên hiệp / tu tiên Trung Quốc**, chỉ về mặt hình ảnh: mây mờ, thiên đình, hạc, núi, giấy và mực.
   2. Thêm nút chuyển sáng/tối.
   3. Thêm tài khoản bằng Supabase: email, tên hiển thị, mật khẩu, và đăng nhập bằng Google.
-- **Quyết định quan trọng:** người dùng đã **bỏ ý tưởng "cảnh giới tu luyện"**, nên không thêm cơ chế game (cấp bậc, cảnh giới…). Chỉ giữ phong cách thiết kế.
+- **Quyết định quan trọng:** người dùng đã **bỏ ý tưởng "cảnh giới tu luyện"**, nên không thêm cơ chế game (cấp bậc, cảnh giới…). Chỉ giữ phong cách thiết kế. (Đã đổi ngày 2027-01-01, xem mục Gamification.)
 
 ## 2. Những gì đã làm
 

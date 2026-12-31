@@ -61,6 +61,7 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   if (result) {
     return (
       <FinishScreen
+        kind="lesson"
         title={`${items.length} words learned`}
         score={result}
         words={items}

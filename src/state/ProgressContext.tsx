@@ -2,9 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { newDeckId } from '../lib/decks';
 import { applyPart, reviewInLesson, type PartResult } from '../lib/lessonParts';
 import type { Language } from '../lib/language';
+import { addRound, boostEnds, readGame, xpFor, type RoundKind } from '../lib/rewards';
 import { newCard, review } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState, type Settings } from '../lib/storage';
-import { addActivity } from '../lib/streak';
+import { addActivity, dayKey } from '../lib/streak';
 import { logId, logLine, PLAN_KEY, type LogEntry } from '../lib/studyPlan';
 
 interface ProgressApi {
@@ -17,6 +18,10 @@ interface ProgressApi {
   completeLessonWord: (lessonId: string, wordId: string) => void;
   /** Saves a finished part of a lesson: its words, their cards and today's activity, in one update. */
   finishPart: (result: PartResult) => void;
+  /** Pays the XP of a finished round. It also counts as studying today, so any round keeps the streak. */
+  finishRound: (round: { kind: RoundKind; language: Language; items: number; correct: number | null }) => void;
+  /** Runs one of the reward rules, such as collecting a quest or buying something. */
+  play: (rule: (state: AppState, now: Date) => AppState) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   /** Creates a deck (no id) or replaces an existing one's name and words; returns its id. */
   saveDeck: (deck: { name: string; wordIds: string[] }, id?: string) => string;
@@ -73,6 +78,21 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
 
   const finishPart = useCallback((result: PartResult) => setState((s) => applyPart(s, result, Date.now())), []);
 
+  const finishRound = useCallback<ProgressApi['finishRound']>((round) => {
+    const at = Date.now();
+    setState((s) => {
+      const xp = xpFor(round.items, round.correct, boostEnds(readGame(s.lessons), at) > 0);
+      if (!xp) return s;
+      const studied = s.activity[dayKey(new Date(at))] > 0;
+      return addRound({ ...s, activity: studied ? s.activity : addActivity(s.activity, new Date(at)) }, { ...round, at, xp });
+    });
+  }, []);
+
+  const play = useCallback<ProgressApi['play']>((rule) => {
+    const now = new Date();
+    setState((s) => rule(s, now));
+  }, []);
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsUpdatedAt: Date.now() }));
   }, []);
@@ -110,8 +130,8 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
   const replaceState = useCallback((update: (current: AppState) => AppState) => setState(update), []);
 
   const api = useMemo(
-    () => ({ state, recordReview, logStudy, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
-    [state, recordReview, logStudy, completeLessonWord, finishPart, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
+    () => ({ state, recordReview, logStudy, completeLessonWord, finishPart, finishRound, play, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState }),
+    [state, recordReview, logStudy, completeLessonWord, finishPart, finishRound, play, updateSettings, saveDeck, deleteDeck, resetProgress, replaceState],
   );
 
   return <ProgressContext.Provider value={api}>{children}</ProgressContext.Provider>;

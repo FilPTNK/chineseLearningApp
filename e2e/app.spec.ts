@@ -186,7 +186,7 @@ test('shows the Chinese links and opens settings from the gear', async ({ page, 
   const header = page.getByRole('banner');
   const learning = header.getByRole('navigation', { name: 'Learning', exact: true });
   // Phones have room for five; the plan is reached from Home there.
-  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards']);
+  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
   await expect(learning.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'page');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
@@ -344,6 +344,9 @@ test('works through an HSK 1 lesson in parts, then reviews it apart from writing
   await expect(page.getByRole('heading', { name: 'Part 1 of 3 done' })).toBeVisible();
   await expect(lit).toHaveCount(1);
   await expect(page.locator('.finish .tower.is-gold')).toHaveCount(0);
+  // The round pays XP once, and its rewards wait on their own page.
+  await expect(page.locator('.finish__stats')).toContainText(/XP earned\+\d+|\+\d+XP earned/);
+  await expect(page.getByRole('link', { name: /rewards? to collect/ })).toBeVisible();
 
   // Back on the map, the tower has one lamp lit, and opens part 2.
   const tower = page.locator('.wall__stop.is-next');
@@ -806,4 +809,37 @@ test('practises sounds by ear, with recordings when the device has no Chinese vo
   await page.getByRole('button', { name: 'Continue' }).click();
   await finishQuiz(page);
   await expect(page.getByRole('heading', { name: 'Listening round complete' })).toBeVisible();
+});
+
+test('collects quests and badges, then spends the pearls in the shop', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('hanzi-trainer:v1')) return;
+    // Eight perfect rounds a minute ago finish any three quests.
+    const lines = Array.from({ length: 8 }, (_, i) => `r|${Date.now() - 1000 + i}|review|zh|10|10|15`);
+    localStorage.setItem('hanzi-trainer:language', 'zh');
+    localStorage.setItem('hanzi-trainer:v1', JSON.stringify({ version: 1, lessons: { game: { completedWordIds: lines } } }));
+  });
+  await page.goto('/rewards');
+  const pearls = page.getByRole('navigation', { name: 'Rewards', exact: true }).getByRole('link', { name: /pearls$/ });
+  const collect = page.getByRole('button', { name: /^Collect/ });
+  await expect(collect).toHaveCount(3);
+  for (let i = 0; i < 4; i++) await collect.first().click(); // the last one is the chest
+  await expect(pearls).toHaveAccessibleName('60 pearls');
+  await expect(collect).toHaveCount(0);
+
+  const sections = page.getByRole('navigation', { name: 'Rewards sections' });
+  await sections.getByRole('link', { name: 'Badges' }).click();
+  while (await collect.count()) await collect.first().click();
+  await expect(pearls).toHaveAccessibleName('110 pearls');
+
+  await sections.getByRole('link', { name: 'Shop' }).click();
+  await page.getByRole('button', { name: 'Buy Streak shield for 80 pearls' }).click();
+  await expect(page.getByText('You have 1 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Buy Double XP/ })).toBeDisabled();
+
+  // Saved, and still there after a reload.
+  await page.reload();
+  await expect(pearls).toHaveAccessibleName('30 pearls');
+  await sections.getByRole('link', { name: 'League' }).click();
+  await expect(page.getByRole('heading', { name: 'Weekly leagues' })).toBeVisible();
 });

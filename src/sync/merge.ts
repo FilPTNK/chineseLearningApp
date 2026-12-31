@@ -1,4 +1,5 @@
 import type { CustomDeck } from '../lib/decks';
+import { GAME } from '../lib/rewards';
 import type { Card } from '../lib/srs';
 import type { AppState, LessonProgress } from '../lib/storage';
 import { dayKey } from '../lib/streak';
@@ -22,7 +23,8 @@ function since(state: AppState, resetAt: number): AppState {
   // Lesson words have no timestamp; keep those whose card survived (learning a word creates its card).
   const lessons: Record<string, LessonProgress> = {};
   for (const [id, p] of Object.entries(state.lessons)) {
-    const kept = p.completedWordIds.filter((w) => srs[w]);
+    // Lines of the rewards log carry their time instead.
+    const kept = p.completedWordIds.filter((w) => (id === GAME ? Number(w.split('|')[1]) >= resetAt : srs[w]));
     if (kept.length) lessons[id] = { completedWordIds: kept };
   }
   const resetDay = dayKey(new Date(resetAt));

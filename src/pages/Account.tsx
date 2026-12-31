@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { APP_NAME } from '../lib/brand';
-import { currentStreak } from '../lib/streak';
 import { Logo } from '../components/Logo';
 import { useProgress } from '../state/ProgressContext';
+import { useGame } from '../state/useGame';
 import { useSync, type SyncStatus } from '../sync/SyncProvider';
 
 const STATUS_TEXT: Record<SyncStatus, string> = {
@@ -428,7 +428,7 @@ function ProfileCard() {
   const { displayName, email } = useSync();
   const { state } = useProgress();
   const name = displayName ?? email ?? '';
-  const streak = currentStreak(state.activity, new Date());
+  const streak = useGame().streak.current;
   const days = Object.values(state.activity).filter((n) => n > 0).length;
   return (
     <aside className="account-profile" aria-label="Profile">

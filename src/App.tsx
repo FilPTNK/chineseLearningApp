@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Icon, type IconName } from './components/Icon';
@@ -7,6 +7,7 @@ import { Logo } from './components/Logo';
 import { APP_NAME } from './lib/brand';
 import { courseCards, forLanguage, LANGUAGE_INFO, LANGUAGES, languageOfPath, setLastLanguage, useLastLanguage, writingCards, type Language } from './lib/language';
 import { isDue, type Card } from './lib/srs';
+import { toCollect } from './lib/rewards';
 import { useSplashDone } from './lib/splash';
 import { refreshThemeColor, toggleTheme, useTheme } from './lib/theme';
 import { AboutPage } from './pages/About';
@@ -27,6 +28,7 @@ const ChineseLessonPage = lazy(() => import('./pages/ChineseLesson'));
 const SoundsPage = lazy(() => import('./pages/Sounds'));
 const SoundRoundPage = lazy(() => import('./pages/Sounds').then((module) => ({ default: module.SoundRoundPage })));
 const LessonReviewPage = lazy(() => import('./pages/LessonReview'));
+const RewardsPage = lazy(() => import('./pages/Rewards'));
 const StudyPlanPage = lazy(() => import('./pages/StudyPlan'));
 const StudyPlanSettingsPage = lazy(() => import('./pages/StudyPlanSettings'));
 const LessonPage = lazy(() => import('./pages/Lesson').then((module) => ({ default: module.LessonPage })));
@@ -44,13 +46,15 @@ interface Destination {
   label: string;
   icon: IconName;
   end?: boolean;
-  /** Shows the number of these cards that are due for review. */
-  due?: 'writing' | 'course' | 'ko';
+  /** Shows the number of these cards that are due for review, or of rewards to collect. */
+  due?: 'writing' | 'course' | 'ko' | 'rewards';
   /** Left out of the bottom bar on phones, which holds five. Home links to it there. */
   wide?: boolean;
   /** Other pages that belong to this destination, so it stays highlighted there. */
   also?: string[];
 }
+
+const REWARDS: Destination = { path: '/rewards', label: 'Rewards', icon: 'trophy', due: 'rewards' };
 
 const NAV: Record<Language, Destination[]> = {
   zh: [
@@ -59,6 +63,7 @@ const NAV: Record<Language, Destination[]> = {
     { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review', '/zh/sounds'] },
     { path: '/zh/dictionary', label: 'Dictionary', icon: 'search', due: 'writing', also: ['/zh/practice'] },
     { path: '/zh/flashcards', label: 'Flashcards', icon: 'cards' },
+    REWARDS,
   ],
   ko: [
     { path: '/ko', label: 'Home', icon: 'home', end: true },
@@ -66,6 +71,7 @@ const NAV: Record<Language, Destination[]> = {
     { path: '/ko/lessons', label: 'Lessons', icon: 'book', due: 'ko', also: ['/ko/review'] },
     { path: '/ko/dictionary', label: 'Dictionary', icon: 'search', also: ['/ko/practice'] },
     { path: '/ko/flashcards', label: 'Flashcards', icon: 'cards' },
+    REWARDS,
   ],
 };
 
@@ -159,7 +165,11 @@ export function App() {
 
   const now = Date.now();
   const countDue = (cards: Record<string, Card>) => Object.values(cards).filter((c) => isDue(c, now)).length;
+  const { srs, lessons, activity } = state;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only these parts of the state matter
+  const rewards = useMemo(() => toCollect(state, new Date()), [srs, lessons, activity]);
   const dueCounts = {
+    rewards,
     writing: countDue(writingCards(state.srs)),
     course: countDue(courseCards(state.srs)),
     ko: countDue(forLanguage(state.srs, 'ko')),
@@ -258,6 +268,8 @@ export function App() {
             {/* The chart is now the first tab of the Dictionary. */}
             <Route path="/ko/chart" element={<Navigate to="/ko/dictionary" replace />} />
 
+            <Route path="/rewards" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
+            <Route path="/rewards/:tab" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/about" element={<AboutPage />} />

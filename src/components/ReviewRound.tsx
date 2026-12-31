@@ -44,6 +44,7 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
     const asked = questions ?? [];
     return (
       <FinishScreen
+        kind="review"
         title={checkpoint ? 'Checkpoint complete' : 'Review complete'}
         score={result}
         words={asked.map((q) => q.item).filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i)}

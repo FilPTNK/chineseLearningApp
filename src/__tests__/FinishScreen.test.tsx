@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { FinishScreen } from '../components/FinishScreen';
 import { LoaderArt } from '../components/Loading';
 import { cheer, percent } from '../lib/cheer';
+import { loadState } from '../lib/storage';
 import { ProgressProvider } from '../state/ProgressContext';
 
 const word = (id: string) => ({ id, text: id, roman: 'x', sound: '', say: id, meaning: 'y' });
@@ -17,14 +20,21 @@ it('cheers by result, and never mocks a bad round', () => {
 it('lists missed words apart from the ones that went right', () => {
   window.scrollTo = vi.fn();
   render(
-    <ProgressProvider>
-      <FinishScreen title="Review complete" score={{ correct: 1, total: 2 }} words={[word('好'), word('你')]} missed={new Set(['你'])} actions={<button>Done</button>} />
-    </ProgressProvider>,
+    <StrictMode>
+      <MemoryRouter>
+        <ProgressProvider>
+          <FinishScreen kind="review" title="Review complete" score={{ correct: 1, total: 2 }} words={[word('好'), word('你')]} missed={new Set(['你'])} actions={<button>Done</button>} />
+        </ProgressProvider>
+      </MemoryRouter>
+    </StrictMode>,
   );
   const missed = screen.getByRole('heading', { name: 'These will come back soon' }).parentElement!;
   expect(within(missed).getByText('你')).toBeInTheDocument();
   expect(within(missed).queryByText('好')).toBeNull();
-  expect(screen.getByText('0/10')).toBeInTheDocument();
+  // One round is paid once, even where React runs effects twice, and it counts as studying today.
+  expect(screen.getByText('+5')).toBeInTheDocument();
+  expect(loadState().lessons.game.completedWordIds).toHaveLength(1);
+  expect(screen.getByText('1/10')).toBeInTheDocument();
   expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
 });
 

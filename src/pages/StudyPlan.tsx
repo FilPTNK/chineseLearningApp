@@ -1,10 +1,11 @@
 import { Link, Navigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { minutesLabel, PlanTasks, shortDay, totalMinutes } from '../components/PlanTasks';
-import { currentStreak, dayKey } from '../lib/streak';
+import { dayKey } from '../lib/streak';
 import { addDays, daysBetween, mondayOf, parseDay, percentDone, WEEKDAYS } from '../lib/studyPlan';
 import type { Language } from '../lib/language';
 import { useProgress } from '../state/ProgressContext';
+import { useGame } from '../state/useGame';
 import { useStudyPlan, type StudyPlanView } from '../state/useStudyPlan';
 
 const settingsOf = (language: Language) => `/${language}/plan/settings`;
@@ -112,13 +113,14 @@ function GoalStatus({ view: { language, plan, now, finish, steps, words, late, e
 
 /** What to do now, with the week's streak on top. */
 function Today({ view: { language, now, today } }: { view: StudyPlanView }) {
+  const { streak } = useGame();
   const { state } = useProgress();
   const { tasks, done, rest } = today;
   const monday = mondayOf(now);
   const percent = percentDone(done, tasks);
   return (
     <article className="card plan-today">
-      <p className="plan-streak__title">{currentStreak(state.activity, now)}-day streak</p>
+      <p className="plan-streak__title">{streak.current}-day streak</p>
       <ol className="plan-streak">
         {WEEKDAYS.map((weekday, i) => {
           const studied = state.activity[dayKey(addDays(monday, i))] > 0;

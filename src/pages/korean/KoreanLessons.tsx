@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
+import { RewardBar } from '../../components/Rewards';
 import { VoiceNote } from '../../components/korean/SoundButton';
 import { RoadmapLevels } from '../../components/Roadmap';
 import { HANGUL_UNITS } from '../../lib/hangul';
@@ -37,6 +38,7 @@ export default function KoreanLessonsPage() {
   const due = Object.values(forLanguage(state.srs, 'ko')).filter((c) => isDue(c, now)).length;
   return (
     <section className="page library">
+      <RewardBar />
       <header className="page-head">
         <h1>
           Korean lessons<span className="h-zh" lang="ko" aria-hidden="true">한국어</span>

@@ -120,6 +120,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
   if (step === 'done') {
     return (
       <FinishScreen
+        kind="lesson"
         title="Lesson complete"
         score={result ?? undefined}
         words={lesson.words.map((w) => ({ id: w.text, text: w.text, roman: w.roman, sound: '', say: w.text, meaning: w.en }))}

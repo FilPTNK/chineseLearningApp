@@ -17,6 +17,8 @@ export interface Settings {
   studyPlan?: StudyPlan;
   /** The same for Korean. */
   koreanPlan?: StudyPlan;
+  /** Color of the streak flame, once bought in the shop. */
+  flame?: string;
 }
 
 export interface LessonProgress {

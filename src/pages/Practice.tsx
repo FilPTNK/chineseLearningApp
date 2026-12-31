@@ -140,6 +140,7 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
     const asked = [...new Set(queue)];
     return (
       <FinishScreen
+        kind="writing"
         title="Session complete"
         score={{ correct: asked.length - requeued.current.size, total: asked.length }}
         words={asked.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}

@@ -42,24 +42,6 @@ export function heatmapWeeks(activity: Record<string, number>, weeks: number, no
   );
 }
 
-/** Longest run of consecutive active days ever. */
-export function bestStreak(activity: Record<string, number>): number {
-  const days = Object.keys(activity)
-    .filter((d) => activity[d] > 0)
-    .sort();
-  let best = 0;
-  let run = 0;
-  let prev: Date | null = null;
-  for (const key of days) {
-    const [y, m, d] = key.split('-').map(Number);
-    const date = new Date(y, m - 1, d);
-    run = prev && dayKey(addDays(prev, 1)) === key ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = date;
-  }
-  return best;
-}
-
 export const STAGES = ['New', 'Learning', 'Familiar', 'Strong', 'Mastered'] as const;
 
 /** How many words sit in each review box (index 0 = box 1). */

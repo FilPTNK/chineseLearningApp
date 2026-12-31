@@ -99,6 +99,7 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
   if (finished) {
     return (
       <FinishScreen
+        kind="writing"
         title="Lesson complete"
         words={lesson.wordIds.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
         lang={lang}

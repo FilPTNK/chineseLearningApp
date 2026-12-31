@@ -1,4 +1,4 @@
-import { bestStreak, heatmapWeeks, lastDays, levelProgress, stageCounts } from '../lib/dashboard';
+import { heatmapWeeks, lastDays, levelProgress, stageCounts } from '../lib/dashboard';
 import type { Card } from '../lib/srs';
 
 // Wednesday 2026-03-11, mid-afternoon local time.
@@ -29,13 +29,6 @@ describe('heatmapWeeks', () => {
     expect(weeks[0][0]).toMatchObject({ day: '2026-03-02', count: 1 }); // Monday of last week
     expect(weeks[1][2]).toMatchObject({ day: '2026-03-11' }); // today, a Wednesday
     expect(weeks[1].slice(3)).toEqual([null, null, null, null]);
-  });
-});
-
-describe('bestStreak', () => {
-  it('finds the longest run of active days, across month ends', () => {
-    expect(bestStreak({})).toBe(0);
-    expect(bestStreak({ '2026-02-27': 1, '2026-02-28': 2, '2026-03-01': 1, '2026-03-05': 3, '2026-03-06': 0 })).toBe(3);
   });
 });
 

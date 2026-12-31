@@ -86,6 +86,7 @@ function SoundRound({ set }: { set: SoundSet }) {
   if (result)
     return (
       <FinishScreen
+        kind="sounds"
         title="Listening round complete"
         score={result}
         actions={

@@ -2,23 +2,25 @@ import { Link } from 'react-router-dom';
 import { Dashboard, TodayPlan } from '../components/Dashboard';
 import { GoalCard, greeting, Tiles } from '../components/HomeParts';
 import { Icon } from '../components/Icon';
+import { DailyQuests, RewardBar } from '../components/Rewards';
 import { CHINESE_OUTLINE } from '../lib/chineseCourse';
 import { lessonLabel, unitOfLesson } from '../lib/course';
-import { bestStreak } from '../lib/dashboard';
 import { courseCards, writingCards } from '../lib/language';
 import { lessonUpNext, partProgress } from '../lib/lessonParts';
 import { isDue } from '../lib/srs';
-import { currentStreak, dayKey } from '../lib/streak';
+import { dayKey } from '../lib/streak';
 import { CHINESE_VOCAB, LESSONS, levelName } from '../lib/vocab';
 import { learnedWords } from '../lib/vocabSource';
 import type { Lesson } from '../lib/types';
 import { useProgress } from '../state/ProgressContext';
+import { useGame } from '../state/useGame';
 import { useSync } from '../sync/SyncProvider';
 
 /** Chinese home: the next lesson, today's goal, a few numbers and the progress charts. */
 export function HomePage() {
   const { state } = useProgress();
   const sync = useSync();
+  const { streak } = useGame();
   const now = new Date();
   const srs = writingCards(state.srs);
   const cards = Object.values(srs);
@@ -31,7 +33,6 @@ export function HomePage() {
   const courseParts = courseNext && partProgress(state, unitOfLesson(CHINESE_OUTLINE, courseNext).level, courseNext);
   const today = state.activity[dayKey(now)] ?? 0;
   const goal = state.settings.dailyGoal;
-  const streak = currentStreak(state.activity, now);
   const isNew = cards.length === 0;
 
   return (
@@ -46,6 +47,7 @@ export function HomePage() {
             </p>
           )}
         </div>
+        <RewardBar />
       </header>
 
       <TodayPlan language="zh" />
@@ -89,7 +91,7 @@ export function HomePage() {
             </div>
           </article>
         )}
-        <GoalCard today={today} goal={goal} streak={streak} best={bestStreak(state.activity)} />
+        <GoalCard today={today} goal={goal} streak={streak.current} best={streak.best} />
       </div>
 
       <div className="stats">
@@ -106,6 +108,8 @@ export function HomePage() {
           Lessons finished
         </Link>
       </div>
+
+      <DailyQuests more />
 
       <div className="section-head">
         <h2>Speak and read</h2>

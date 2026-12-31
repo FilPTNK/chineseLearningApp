@@ -164,6 +164,7 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
     const firstTry = session.deck.length - session.missed.length;
     return (
       <FinishScreen
+        kind="cards"
         title="Deck complete"
         score={{ correct: firstTry, total: session.deck.length }}
         words={session.deck.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}

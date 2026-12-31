@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 import { Dashboard, TodayPlan } from '../../components/Dashboard';
 import { GoalCard, greeting, Tiles } from '../../components/HomeParts';
 import { Icon } from '../../components/Icon';
+import { DailyQuests, RewardBar } from '../../components/Rewards';
 import { learnedIn, nextUnit, UnitList } from '../../components/korean/UnitList';
 import { Roadmap } from '../../components/Roadmap';
-import { bestStreak } from '../../lib/dashboard';
 import { HANGUL_UNITS } from '../../lib/hangul';
 import { lessonDone, lessonLabel, unitOfLesson } from '../../lib/course';
 import { COURSE_LESSONS, KOREAN_COURSE } from '../../lib/koreanCourse';
@@ -13,8 +13,9 @@ import { forLanguage } from '../../lib/language';
 import { lessonUpNext, partProgress } from '../../lib/lessonParts';
 import { courseRoad } from '../../lib/roadmap';
 import { isDue } from '../../lib/srs';
-import { currentStreak, dayKey } from '../../lib/streak';
+import { dayKey } from '../../lib/streak';
 import { useProgress } from '../../state/ProgressContext';
+import { useGame } from '../../state/useGame';
 import { useSync } from '../../sync/SyncProvider';
 
 /** Roughly how long a unit takes: a quick look at each item, then one or two questions on it. */
@@ -22,6 +23,7 @@ const minutesFor = (items: number) => Math.max(2, Math.round(items * 0.6));
 
 export function KoreanHomePage() {
   const { state } = useProgress();
+  const { streak } = useGame();
   const now = new Date();
   const korean = forLanguage(state.srs, 'ko');
   const cards = Object.values(korean);
@@ -53,6 +55,7 @@ export function KoreanHomePage() {
             </p>
           )}
         </div>
+        <RewardBar />
       </header>
 
       <TodayPlan language="ko" />
@@ -122,8 +125,8 @@ export function KoreanHomePage() {
         <GoalCard
           today={state.activity[dayKey(now)] ?? 0}
           goal={state.settings.dailyGoal}
-          streak={currentStreak(state.activity, now)}
-          best={bestStreak(state.activity)}
+          streak={streak.current}
+          best={streak.best}
         />
       </div>
 
@@ -143,6 +146,8 @@ export function KoreanHomePage() {
           Lessons finished
         </Link>
       </div>
+
+      <DailyQuests more />
 
       <div className="section-head">
         <h2>{unit ? 'Hangul course' : `Korean · ${currentUnit.level}`}</h2>

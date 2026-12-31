@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { RewardBar } from '../components/Rewards';
 import { VoiceNote } from '../components/korean/SoundButton';
 import { RoadmapLevels, type RoadmapLevel } from '../components/Roadmap';
 import { CHINESE_OUTLINE } from '../lib/chineseCourse';
@@ -40,6 +41,7 @@ export default function LessonsPage() {
   });
   return (
     <section className="page library">
+      <RewardBar />
       <header className="page-head">
         <h1>
           Chinese lessons<span className="h-zh" lang="zh-Hans" aria-hidden="true">课程</span>

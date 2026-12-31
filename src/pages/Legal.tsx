@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { APP_NAME, CONTACT_EMAIL } from '../lib/brand';
 
-const UPDATED = 'December 25, 2026';
+const UPDATED = 'January 1, 2027';
 
 function Contact() {
   if (!CONTACT_EMAIL) return null;
@@ -31,8 +31,16 @@ export function PrivacyPage() {
         <li>your password, kept only in hashed form, so we can’t read it</li>
         <li>words and lessons studied, review dates and results, and daily activity</li>
         <li>your custom flashcard decks, settings and the language you study</li>
+        <li>XP, quests, badges and pearls, and your league if you join one</li>
       </ul>
       <p>We don’t sell this data or use it for advertising.</p>
+
+      <h2>Leagues</h2>
+      <p>
+        Weekly leagues are optional. If you join, the up to 30 learners in your group see your display name and the XP
+        you earned that week. They never see your email address or what you studied. You can leave on the{' '}
+        <Link to="/rewards/league">League</Link> page, which removes you from the group right away.
+      </p>
 
       <h2>Who handles it</h2>
       <p>
