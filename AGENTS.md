@@ -143,4 +143,4 @@ npm run e2e        # build + Playwright (desktop + Pixel 7) against vite preview
 - **Files:** write LF line endings. Keep edits minimal and in the existing style: function components, named exports, no new dependencies without a reason.
 - **Tests:** new logic in `src/lib` or `src/sync` gets a Vitest test in `src/__tests__/`. User-facing flows get Playwright coverage in `e2e/app.spec.ts` when practical.
 - **Copy:** UI text is plain, friendly English in sentence case, for example "Continue with Google" or "Display name updated.".
-- **Git remote:** `origin` is the upstream repo `FilPTNK/chineseLearningApp`. Confirm with the user where to push before pushing anything.
+- **Git remotes:** `origin` is the user's own repo `FilPTNK/chineseLearningApp` (Vercel deploys it to https://globally-app.vercel.app); `hgt` is `HGTNewCoder/chineseLearningApp`. When the user asks to push, push `master` to both.

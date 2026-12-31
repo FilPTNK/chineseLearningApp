@@ -2,7 +2,13 @@
 
 Cập nhật: 2027-01-01. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: đường thanh điệu (2027-01-01)
+## Web thật và đăng nhập (2027-01-01)
+
+- **Web:** https://globally-app.vercel.app, project Vercel `globally-app` của người dùng, tự deploy khi push lên `origin` (`FilPTNK/chineseLearningApp`, GitHub của người dùng). `hgt` (HGTNewCoder) có Vercel riêng. Người dùng muốn mỗi lần push thì push lên cả hai.
+- **Đăng nhập** chạy với Supabase của người dùng: hai biến `VITE_SUPABASE_*` ở môi trường Production, Site URL và Redirect URL đã có địa chỉ này; localhost vẫn được giữ.
+- **Còn lại trước khi mời người lạ:** SMTP riêng để gửi email xác nhận, `VITE_CONTACT_EMAIL`.
+
+## Đường thanh điệu (2027-01-01)
 
 - **Người dùng thích** đường cao độ trong trang nghe thử giọng và muốn đưa vào web cho đẹp hơn: `ToneLine.tsx`, có ở trang Sounds và câu nghe âm trong Unit 1, bấm nghe thì đường tự chạy. Chỉ là hình, không giảng lý thuyết.
 
