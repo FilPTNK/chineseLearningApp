@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { wordId } from '../../lib/chineseLesson';
+import { parseUses, wordId } from '../../lib/chineseLesson';
 import { levelWords, parseCharacters, parseLessons, parseWordNotes } from '../../lib/chineseSource';
 import { buildRadical, BUILT, RADICAL_LIST, radicalsOf } from '../../lib/radicalScenes';
 import { createCourse, type CourseUnit } from '../../lib/course';
@@ -49,6 +49,12 @@ for (const { level, name } of TEXT_LEVELS) {
   for (const char of Object.keys(own)) if (characters[char]) throw new Error(`${char} was explained in an earlier level`);
   Object.assign(characters, own);
   Object.assign(wordNotes, parseWordNotes(read(`hsk${level}-words.txt`), characters));
+}
+
+for (const [slug, uses] of parseUses(read('hsk1-uses.txt'))) {
+  const lesson = units.flatMap((u) => u.lessons).find((l) => l.slug === slug);
+  if (!lesson) throw new Error(`hsk1-uses.txt has questions for ${slug}, which is no lesson`);
+  lesson.uses = uses;
 }
 
 for (const [char, note] of Object.entries(characters)) characters[char] = pinyinNames(note);

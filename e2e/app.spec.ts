@@ -395,7 +395,8 @@ test('asks a question early, and brings a missed word back in the next part', as
   const unit = await (await page.request.get('/course/u2.json')).json();
   const meaning: Record<string, string> = Object.fromEntries(unit.unit.lessons[0].words.map((w: { text: string; en: string }) => [w.en, w.text]));
   const met = await finishQuiz(page, (shown, options) => (meaning[shown] === '我' ? options.find((o) => o !== '我') : meaning[shown]));
-  expect(met).toContain('Which word means this?');
+  // The last question about a new word puts it in a sentence.
+  expect(met).toContain('Fill in the blank');
   expect(met).toContain('Match the words with their meanings');
   await expect(page.locator('.missed')).toContainText('我');
 

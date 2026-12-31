@@ -19,9 +19,10 @@ export { shuffle };
  * The beginner course adds meaning, fill, conjugate, order, translate and hear questions; they are
  * built in courseQuiz.ts. Split Chinese lessons also use pick (see a meaning, pick the word) and match (pair words
  * with meanings), and some are answered by hand: write (from the meaning), finish (the part left out) and dictate
- * (from the sound). `radical` asks what a radical means, or which one a picture shows; see partQuiz.ts.
+ * (from the sound). HSK 1 also uses words: in a blank (`use`), to answer someone (`reply`) or in a moment described
+ * in English (`situation`); see hsk1-uses.txt. `radical` asks what a radical means, or which one a picture shows; see partQuiz.ts.
  */
-export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate' | 'radical';
+export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate' | 'radical' | 'use' | 'reply' | 'situation';
 
 /** One row of a matching question: a word and a short form of its meaning. */
 export interface MatchPair {

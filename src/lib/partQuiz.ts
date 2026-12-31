@@ -1,4 +1,4 @@
-import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence } from './course';
+import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence, type WordUse } from './course';
 import { buildPatternQuestion, exerciseQuestion, orderQuestion, sentenceItem, wordsOf } from './courseQuiz';
 import { clashes, soundOf, soundsAlike } from './clashes';
 import type { HangulItem } from './hangul';
@@ -15,6 +15,8 @@ import { missingPart, practisesWriting, wholeWord } from './writing';
  * Questions for one part of a split lesson (see lessonParts.ts). Every new word is asked three times in
  * the part that teaches it, each time harder: its meaning, its sound, then finding it from its meaning. The words
  * of the part before come back once each, older ones at growing distances, and the last part asks all of them.
+ * Where the lessons have questions that use a word (`uses`, HSK 1), the third one is such a question, and so are many
+ * about words that come back: about four in ten questions are then about a sentence or a moment, not a lone word.
  * New radicals are asked too: what each means, then which one a picture shows. Later parts bring one back.
  */
 
@@ -43,7 +45,7 @@ const WRITTEN_AGAIN = 2;
 /** Questions about the new radicals of a part: every one is asked, some twice while there is room. */
 const RADICAL_QUESTIONS = 4;
 
-const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell', 'write', 'finish', 'dictate']);
+const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell', 'write', 'finish', 'dictate', 'use', 'reply', 'situation']);
 /** The word a question is about, or null for sentences and matching. */
 export const askedWord = (q: Question) => (WORD_KINDS.has(q.kind) ? q.item.id : null);
 
@@ -94,6 +96,14 @@ export function toneVariants(item: HangulItem): string[] {
     );
   });
 }
+
+/**
+ * Never extra tiles in a sentence: words that could take the place of another without changing the meaning much,
+ * or that fit in almost anywhere.
+ */
+const LOOSE_WORDS = new Set(
+  '的 了 吗 呢 吧 们 也 还 都 和 很 太 真 非常 有点儿 一点儿 一些 些 有些 有的 一半 一下 再 不 没有 不要 会 能 可以 想 要 在 正在 是 有 对 好 个 口 两 几 多 多少 半 点 分 块 元 到 见 看 读 听 说 学 叫 喂 大家 爱 喜欢 觉得 知道 认识 这 那 哪 这个 那个 哪个 这些 那些 哪些 它 它们 第 给 上 下 里 外 前 后 边 天 时候 请 请问'.split(' '),
+);
 
 const partsIn = (word: string) => new Set([...word].flatMap((c) => [c, ...(charNote(c)?.parts ?? []).map((p) => p.glyph)]));
 const looksAlike = (a: string, b: string) => {
@@ -253,6 +263,38 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     return { kind, item, answer: item.text, options: mix([item.text, ...wrong.map((o) => o.text)]) };
   }
 
+  // ---- Questions that use a word (HSK 1)
+
+  /** Not taught yet: the rest of this lesson, and the lessons after it in the unit. */
+  const ahead = new Set([...wordsAfter(lesson, part), ...unit.lessons.slice(unit.lessons.indexOf(lesson) + 1).flatMap((l) => l.words).map((w) => w.text)]);
+  const usesOf = new Map<string, WordUse[]>();
+  for (const use of course.lessons.flatMap((l) => l.uses ?? []))
+    if (!use.needs.some((w) => ahead.has(w))) usesOf.set(course.wordId(use.word), [...(usesOf.get(course.wordId(use.word)) ?? []), use]);
+  /** Whether this unit has them. */
+  const applies = unit.lessons.some((l) => l.uses);
+  /** The word in a sentence or a moment, or null when there is nothing left to ask. */
+  function putToUse(item: HangulItem): Question | null {
+    const free = (usesOf.get(item.id) ?? []).filter((u) => !asked.get(item.id)?.has(u.kind) && !used.has(sentenceKey(u.full.text)));
+    const use = mix(free)[0];
+    if (!use) return null;
+    used.add(sentenceKey(use.full.text));
+    note(item.id, use.kind);
+    return { kind: use.kind, item, prompt: use.prompt, hint: use.hint, answer: use.answer, options: mix([use.answer, ...use.wrong]), full: use.full };
+  }
+  /** Words that come back are put to use every other time, so they are still remembered from their meaning too. */
+  const sometimesUsed = (item: HangulItem, other: (item: HangulItem) => Question) => (random() < 0.5 && putToUse(item)) || other(item);
+  /** Adds up to two tiles that don't belong in the sentence, so it can't be put together without understanding it. */
+  function withExtraTiles(q: Question): Question {
+    if (!applies || !q.pieces) return q;
+    const pieces = q.pieces;
+    const own = pieces.flatMap((p) => course.items.find((i) => i.text === p) ?? []);
+    const extra: HangulItem[] = [];
+    for (const other of mix([...fresh, ...learned]))
+      if (extra.length < 2 && !LOOSE_WORDS.has(other.text) && !pieces.some((p) => p.includes(other.text) || other.text.includes(p)) && ![...own, ...extra].some((o) => clashes(o, other) || soundsAlike(o, other)))
+        extra.push(other);
+    return { ...q, options: mix([...q.options, ...extra.map((e) => e.text)]) };
+  }
+
   /** Kinds each word was asked in so far, so a top-up asks something new. */
   const asked = new Map<string, Set<QuestionKind>>();
   const note = (id: string, kind: QuestionKind) => asked.set(id, (asked.get(id) ?? new Set()).add(kind));
@@ -359,7 +401,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       const q = unused([sentence]).length ? orderQuestion(course, lesson, sentence, random) : null;
       if (!q) continue;
       used.add(sentenceKey(sentence.text));
-      ordered.push(q);
+      ordered.push(withExtraTiles(q));
     }
     const missing = plan.order - ordered.length;
     const read: Question[] = [];
@@ -397,7 +439,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
         pattern = true;
       } else {
         const item = course.items.find((i) => i.id === id);
-        if (item) picked.push(askByBox(item));
+        if (item) picked.push(sometimesUsed(item, askByBox));
       }
     }
     for (const home of [...before].reverse()) {
@@ -459,9 +501,12 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const missed = (item: HangulItem) => cards[item.id]?.box === 1;
 
     // Each round has its own order, so the answer can't be guessed from the one before.
-    const rounds = [fresh.map((i) => ask(i, 'meaning')), mix(fresh.map(hearOrRead)), mix(fresh.map(produce))];
-    const core = rounds.flat();
+    // Where words are put to use, that comes last. Writing a character shows its pinyin, so it takes the place of reading.
     const written = allPractice(practiceByPart(lesson)[part.number - 1]);
+    const third = new Map(applies ? fresh.map((i) => [i.id, putToUse(i)]) : []);
+    const second = (item: HangulItem, i: number) => (byHand && third.get(item.id) ? produce(item) : hearOrRead(item, i));
+    const rounds = [fresh.map((i) => ask(i, 'meaning')), mix(fresh.map(second)), mix(fresh.map((i) => third.get(i.id) ?? produce(i)))];
+    const core = rounds.flat();
 
     // Words of this lesson that come back: all of the part before, and older ones that were missed or whose turn it is.
     const older = mix(met.filter((i) => taughtAgo(i) > 1)).sort((a, b) => Number(missed(b)) - Number(missed(a)));
@@ -491,7 +536,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     }
     const again = mix(back)
       .sort((a, b) => Number(missed(b)) - Number(missed(a)))
-      .map((i) => (writtenAgain > 0 ? writeAgain(i) : missed(i) ? askByBox(i) : recall(i)));
+      .map((i) => (writtenAgain > 0 ? writeAgain(i) : missed(i) ? askByBox(i) : sometimesUsed(i, recall)));
     room -= again.length;
     const due = fromBefore(Math.max(0, Math.min(wanted.due, room - 1)));
     room -= due.length;
@@ -527,8 +572,8 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const half = own.filter((_, i) => i % 2 === part.from);
     const words = [...mix(half)].sort((a, b) => weakestFirst(cards)(a.id, b.id)).slice(0, REVIEW_WORDS);
     const kinds: ((item: HangulItem, i: number) => Question)[] = part.from
-      ? [hearOrRead, (i) => ask(i, 'pick'), (i) => ask(i, canSpell(i) ? 'spell' : 'pick')]
-      : [(i) => ask(i, 'meaning'), hearOrRead, (i) => ask(i, 'pick')];
+      ? [hearOrRead, (i) => ask(i, 'pick'), (i) => putToUse(i) ?? ask(i, canSpell(i) ? 'spell' : 'pick')]
+      : [(i) => ask(i, 'meaning'), hearOrRead, (i) => putToUse(i) ?? ask(i, 'pick')];
     const questions = mix(words).map((item, i) => kinds[i % 3](item, Math.floor(i / 3)));
     const { read } = sentenceQuestions([soFar], { hear: 2, order: 0, translate: 0 });
     return interleave(questions, [read[0], matchQuestion([words]), read[1]].filter(Boolean));

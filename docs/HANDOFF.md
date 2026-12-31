@@ -2,11 +2,19 @@
 
 Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: sửa bài 3 và thêm bài tập bộ thủ (2026-12-31, đã push lên `hgt`)
+## Mới nhất: câu hỏi áp dụng từ vựng, đợt 1 (2026-12-31, đã push lên `hgt`)
+
+- **Người dùng thấy** quiz dạy từ tốt nhưng chưa dạy cách dùng, và đã duyệt kế hoạch ba đợt.
+- **Đợt 1 đã làm (chỉ HSK 1):** câu dùng từ trong câu hoặc tình huống tăng từ 18% lên 42%, số câu mỗi phần giữ nguyên (khoảng 15). Bốn dạng: điền từ mới vào câu, chọn câu đáp lại, tình huống thì nói gì, xếp câu có mảnh thừa.
+- **Dữ liệu:** `src/data/chinese/hsk1-uses.txt`, viết tay, chưa có người bản ngữ soát.
+- **Đợt 2, chưa làm:** câu nghe chọn thanh, phụ âm, nguyên âm bằng giọng người thật ở Unit 1 và một trang luyện âm; không hỏi lý thuyết. Ứng viên âm thanh: repo carr-engineering/shenzhen-mandarin-audio (hai giọng, phần âm tiết tương thích CC BY 4.0), phải kiểm tra giấy phép gốc và nghe thử. Bộ hugolpz/audio-cmn ghi giấy phép không rõ, đừng dùng khi chưa hỏi tác giả.
+- **Đợt 3, chưa làm:** thu giọng, nghe lại, vẽ đường thanh điệu trong trình duyệt, không tính điểm.
+
+## Sửa bài 3 và thêm bài tập bộ thủ (2026-12-31, đã push lên `hgt`)
 
 - **Chữ 对 và 对不起:** theo yêu cầu người dùng, 对 chỉ dạy nghĩa "đối, đối mặt"; 对不起 = 对 đối mặt + 不起 không nổi; slide cuối nói rõ 起 là dậy, lên, 不起 là không lên được, tức là không nổi (người dùng từng nhầm 起 với 走). Nguồn gốc và nghĩa "đúng" nằm trong mục đóng "More about 对" dưới hoạt ảnh (`more` trong `characters.ts`, thêm được cho chữ khác). Nội dung mục này là nguyên văn của người dùng, đừng rút gọn hay viết lại. Lưu ý: Thuyết Văn chỉ giảng 對 là "đáp lời", không nói tới đèn; đã báo người dùng. Bộ yòu (又) dạy ở bài "We are all friends", trước 朋友.
 - **Chữ 没:** nói rõ chữ cổ vẽ xoáy nước (nay thành 几) trên bàn tay (又). **Hình bộ shuǐ (水)** vẽ lại theo ý người dùng: nhìn từ trên xuống, sông chính chạy thẳng ở giữa, hai bên là nhánh sông rộng đều chảy ra tới mép, không vuốt nhọn cho giống nét chữ.
-- **Số 4 và số 5** có mục mở rộng, nguyên văn của người dùng; các số khác không cần.
+- **Số 4, 5 và 10** có mục mở rộng, nguyên văn của người dùng; các số khác không cần.
 - **Bỏ mọi phần dạy âm** (thanh điệu, phụ âm, nguyên âm, biến điệu) và câu hỏi về cách phát âm, theo yêu cầu người dùng; đừng thêm lại. Unit 1 giờ là "Greetings and numbers"; bốn bài đầu là "Saying hello", "Saying thank you", "Saying sorry", "Please, and no thank you". Giữ slug cũ để không mất tiến độ. Câu hỏi chọn pinyin của một từ vẫn còn.
 - **Bài tập bộ thủ:** mỗi bộ mới được hỏi nghĩa ngay trong phần đó, còn chỗ thì hỏi thêm câu nhìn hình chọn bộ; phần sau nhắc lại một bộ. Áp dụng cho mọi bài HSK 1.
 

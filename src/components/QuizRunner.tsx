@@ -47,10 +47,13 @@ const PROMPT: Record<QuestionKind, string> = {
   finish: 'Write the missing part',
   dictate: 'Write what you hear',
   radical: 'What does this radical mean?',
+  use: 'Fill in the blank',
+  reply: 'What do you answer?',
+  situation: 'What do you say?',
 };
 
 /** Kinds whose options are in the script being taught (the rest offer romanization or English). */
-const SCRIPT_OPTIONS = new Set<QuestionKind>(['listen', 'fill', 'conjugate', 'translate', 'pick']);
+const SCRIPT_OPTIONS = new Set<QuestionKind>(['listen', 'fill', 'conjugate', 'translate', 'pick', 'use', 'reply', 'situation']);
 const BY_HAND = new Set<QuestionKind>(['write', 'finish', 'dictate']);
 const TILES = new Set<QuestionKind>(['spell', 'order']);
 
@@ -154,7 +157,8 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const { item, kind } = question;
   const isWord = [...item.text].length > 1;
   const spoken = question.word ?? { word: item.text, roman: item.roman, meaning: item.meaning };
-  const long = question.options.some((o) => [...o].length > 12);
+  // Whole sentences to say stand under each other, so they don't break in the middle of a word.
+  const long = kind === 'reply' || kind === 'situation' || question.options.some((o) => [...o].length > 12);
   const placed = tiles.map((t) => question.options[t]).join(joiner);
 
   return (
@@ -214,7 +218,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             <Icon name="sound" />
           </button>
         )}
-        {kind === 'fill' && question.prompt && (
+        {(kind === 'fill' || kind === 'use') && question.prompt && (
           <>
             <p className="quiz__sentence" lang={lang}>
               <Blanked text={question.prompt} filled={picked} />
@@ -232,7 +236,15 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             </p>
           </>
         )}
-        {kind === 'choice' && <p className="quiz__sentence quiz__sentence--plain">{question.prompt}</p>}
+        {kind === 'reply' && (
+          <div>
+            <p className="quiz__sentence" lang={lang}>
+              {question.prompt}
+            </p>
+            <p className="quiz__hint">{question.hint}</p>
+          </div>
+        )}
+        {(kind === 'choice' || kind === 'situation') && <p className="quiz__sentence quiz__sentence--plain">{question.prompt}</p>}
         {(kind === 'translate' || kind === 'order') && <p className="quiz__sentence">“{question.prompt}”</p>}
 
         {BY_HAND.has(kind) ? (

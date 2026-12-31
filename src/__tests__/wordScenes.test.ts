@@ -76,8 +76,8 @@ describe('word scenes', () => {
 
   it('keeps the long story of a character out of the animation', () => {
     expect(CHARACTERS['对'].more).toHaveLength(4);
-    // Of the numbers, only 4 and 5 have one.
-    expect([...'一二三四五六七八九十'].filter((char) => CHARACTERS[char].more)).toEqual(['四', '五']);
+    // Of the numbers, only 4, 5 and 10 have one.
+    expect([...'一二三四五六七八九十'].filter((char) => CHARACTERS[char].more)).toEqual(['四', '五', '十']);
     expect(CHARACTERS['五'].more![0].points).toHaveLength(3);
     expect(wordScenes('对不起')[0]).toMatchObject({ kind: 'write', char: '对', caption: '' });
     expect(wordScenes('对不起').at(-1)!.caption).toMatch(/không nổi\. Không đối mặt nổi/);

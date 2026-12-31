@@ -182,9 +182,9 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
           </summary>
           <div className="player__more-text" lang="vi">
             {more.map(({ title, text, points }) => (
-              <section key={text}>
+              <section key={title ?? text}>
                 {title && <h3>{title}</h3>}
-                <p>{text}</p>
+                {text && <p>{text}</p>}
                 {points && (
                   <ul>
                     {points.map((point) => (

@@ -1,6 +1,6 @@
 import hsk1 from '../data/hsk1-words.json';
 import hsk2 from '../data/hsk2-words.json';
-import type { CourseLesson, CourseUnit, CourseWord, Exercise, Line, Sentence } from './course';
+import { BLANK, type CourseLesson, type CourseUnit, type CourseWord, type Exercise, type Line, type Sentence, type WordUse } from './course';
 
 /**
  * Authoring helpers for HSK 1 and 2 of the Chinese course. The data lives in src/data/chinese/;
@@ -74,6 +74,41 @@ export const translate = (en: string, options: string[], note?: string): Exercis
   note,
 });
 export const choice = (question: string, options: string[], note?: string): Exercise => ({ kind: 'choice', question, options, note });
+
+/** The questions of hsk1-uses.txt by lesson slug. The format is described at the top of that file. */
+export function parseUses(file: string): Map<string, WordUse[]> {
+  const lessons = new Map<string, WordUse[]>();
+  let list: WordUse[] = [];
+  for (const row of file.split(/\r?\n/)) {
+    if (!row.trim() || row.startsWith('//')) continue;
+    if (row.startsWith('# ')) {
+      lessons.set(row.slice(2).trim(), (list = []));
+      continue;
+    }
+    const [, word, mark, rest] = /^([^\s:>?]+)([:>?]) (.*)$/.exec(row) ?? [];
+    if (!word) throw new Error(`Can't read this question: ${row}`);
+    const fields = rest.split('|').map((f) => f.trim());
+    const joined = (spaced: string) => spaced.replace(/ /g, '');
+    // Numbers count as known once their digits are.
+    const wordsIn = (...sentences: string[]) => [...new Set(sentences.flatMap((x) => tokens(x).flatMap((t) => (NUMERAL.test(t.word) ? [...t.word] : [t.word]))))].filter((w) => w && w !== BLANK);
+    if (mark === ':') {
+      const [text, en, others] = fields;
+      const wrong = others.split(/\s+/);
+      list.push({ word, kind: 'use', prompt: joined(text), hint: en, answer: word, wrong, full: s(text.replace(BLANK, word), en), needs: wordsIn(text, word, ...wrong) });
+      continue;
+    }
+    const line = mark === '>' ? s(fields[0], fields[1]) : null;
+    const [right, ...wrong] = fields.slice(line ? 2 : 1);
+    const [text, en] = right.split(' = ');
+    const said = s(text, en);
+    const full = line ? { ...said, text: `${line.text} ${said.text}`, roman: `${line.roman} ${said.roman}`, en: `${line.en} ${en}` } : said;
+    list.push({
+      word, kind: line ? 'reply' : 'situation', prompt: line?.text ?? fields[0], hint: line?.roman, answer: said.text, wrong: wrong.map(joined), full,
+      needs: wordsIn(...(line ? [fields[0]] : []), text, ...wrong),
+    });
+  }
+  return lessons;
+}
 
 /** "你 叫" → lesson words, with pinyin and meaning from the HSK list. */
 const lessonWords = (list: string): CourseWord[] =>

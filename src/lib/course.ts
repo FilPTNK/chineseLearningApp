@@ -45,6 +45,27 @@ export type Exercise =
   | { kind: 'conjugate'; verb: string; ending: Ending; en: string }
   | { kind: 'choice'; question: string; options: string[]; note?: string };
 
+/**
+ * A question that makes the learner use a word instead of naming it. Written by hand, with one right answer.
+ *
+ * - use:       the word goes in the blank of a sentence.
+ * - reply:     someone says `prompt`; pick what to answer.
+ * - situation: `prompt` describes a moment in English; pick what to say.
+ */
+export interface WordUse {
+  word: string;
+  kind: 'use' | 'reply' | 'situation';
+  prompt: string;
+  /** Shown under the prompt: what the sentence means, or how the line is read. */
+  hint?: string;
+  answer: string;
+  wrong: string[];
+  /** The finished sentence, shown after answering. */
+  full: Sentence;
+  /** Every word it shows: it is only asked once they have all been taught. */
+  needs: string[];
+}
+
 export interface CourseLesson {
   /** Lesson id in progress state, and the id of the review card for its grammar pattern. */
   id: string;
@@ -63,6 +84,8 @@ export interface CourseLesson {
   words: CourseWord[];
   dialogue: Line[];
   practice: Exercise[];
+  /** Questions that use the lesson's words. Chinese HSK 1 only. */
+  uses?: WordUse[];
   /** Characters or syllables of the new words that earlier lessons explained. */
   known?: string;
   /** Radicals to teach with a picture, each right before the word at that index. Chinese only. */

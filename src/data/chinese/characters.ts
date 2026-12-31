@@ -29,7 +29,7 @@ export interface CharNote {
   story?: string;
   mnemonic?: boolean;
   /** Where its meanings come from, for the curious: closed until the learner opens it. It may name characters not taught yet. */
-  more?: { title?: string; text: string; points?: string[] }[];
+  more?: { title?: string; text?: string; points?: string[] }[];
 }
 
 /** A part before its strokes are known: a stroke count, or the indexes when they aren't consecutive. */
@@ -194,7 +194,7 @@ export const CHARACTERS: Record<string, CharNote> = {
   零: c('líng', 'số không', 'Nghĩa gốc là mưa rơi lác đác, sau dùng cho số không.', [m('雨'), p('令', 'Chữ Lệnh', 'lìng', 5)]),
   二: c('èr', 'hai', 'Hai nét ngang là số hai.'),
   三: c('sān', 'ba', 'Ba nét ngang là số ba.'),
-  // The user's own words again. The other numbers have no such section, at the user's request.
+  // The user's own words again. The other numbers, except 十 below, have no such section, at the user's request.
   四: { ...c('sì', 'bốn'), more: [{ text: 'Chữ 四 vốn không phải là con số. Ở thời cổ đại, việc viết 4 nét ngang chồng lên nhau (亖) rất tốn diện tích và dễ nhìn nhầm với số 3 (三) khi khắc nhanh trên thẻ tre hay xương thú. Nên người xưa mới dùng phương pháp "mượn chữ" (Giả tá), tức là mượn chữ đồng âm, có cách đọc giống hệt từ chỉ "số 4" trong tiếng Hán cổ. Lâu dần, nghĩa gốc biến mất, và chữ 四 chỉ còn mang nghĩa là số 4. Tương tự các số 5,6,7,... cũng vậy.' }] },
   五: {
     ...c('wǔ', 'năm'),
@@ -213,7 +213,25 @@ export const CHARACTERS: Record<string, CharNote> = {
   七: c('qī', 'bảy'),
   八: c('bā', 'tám', 'Hai nét rẽ ra hai bên. Nghĩa gốc là chia ra.'),
   九: c('jiǔ', 'chín'),
-  十: c('shí', 'mười'),
+  十: {
+    ...c('shí', 'mười'),
+    more: [
+      {
+        title: 'Nguồn gốc từ việc "thắt nút dây" (Kết thằng)',
+        points: [
+          'Ban đầu chỉ là một nét sổ thẳng (丨). Trước khi có chữ viết hoàn chỉnh, người xưa dùng dây thừng để đếm: cứ đếm đủ 10 đơn vị (tương ứng với 10 ngón tay) thì họ sẽ thắt một nút trên sợi dây để đánh dấu. Trong chữ Giáp Cốt văn cổ, số 10 được vẽ đơn giản là một nét sổ thẳng đứng.',
+          'Thêm dấu chấm thành dấu cộng (十). Để thể hiện rõ cái "nút thắt" nằm ở giữa sợi dây, người đời sau (thời Kim văn) đã chấm thêm một chấm tròn ở giữa nét sổ thẳng. Về sau, dấu chấm này kéo dài ra thành nét ngang, tạo nên hình chữ 十.',
+        ],
+      },
+      {
+        title: 'Cách giải thích theo triết lý cổ xưa',
+        points: [
+          'Tượng trưng cho 4 phương 8 hướng. Trong từ điển cổ Thuyết văn giải tự, nét ngang tượng trưng cho trục Đông - Tây, nét dọc tượng trưng cho trục Nam - Bắc. Sự giao nhau của hai trục này bao trùm cả bốn phương, mang ý nghĩa đầy đủ, trọn vẹn và hoàn hảo (như trong thành ngữ Thập toàn thập mỹ - 十全十美).',
+          'Quy ước ghép số cực kỳ logic. Ngày xưa, khi viết các số tròn chục như 20, 30, 40, người Trung Quốc chỉ việc ghép nhiều nét sổ thẳng đứng cạnh nhau: 廿 (20), 卅 (30), 卌 (40).',
+        ],
+      },
+    ],
+  },
 
   // Unit 2: people and family
   我: c('wǒ', 'tôi'),

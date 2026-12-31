@@ -1,0 +1,425 @@
+// Questions that make the learner use a word of HSK 1, asked in the part that teaches it and again later.
+// Sentences have a space between words. A line may only use words taught by the end of its unit; it is
+// asked once all of them have been. Only one option may be right: read every wrong one in the sentence.
+//
+//   word: sentence with ___ | English | wrong words
+//   word> what someone says | English | right reply = English | wrong reply | …
+//   word? a situation       | what to say = English | wrong | …
+
+# tones
+好? A friend says: “Let’s start.” You agree. | 好！ = OK! | 你好！ | 再见！
+你好? You walk into class and see a classmate. | 你好！ = Hello! | 再见！ | 好！
+再见? The lesson is over and you leave. | 再见！ = Goodbye! | 你好！ | 好！
+
+# initials
+谢谢? Someone holds the door for you. | 谢谢！ = Thank you! | 你好！ | 再见！
+不客气> 谢谢！ | Thank you! | 不客气。 = You’re welcome. | 你好！ | 再见！
+您? You greet an older person with respect. | 您好！ = Hello! (polite) | 你好！ | 再见！ | 谢谢！
+
+# finals
+对不起? You bump into someone. | 对不起！ = I’m sorry! | 谢谢！ | 你好！ | 不客气。
+没关系> 对不起！ | I’m sorry! | 没关系。 = That’s OK. | 谢谢！ | 你好！ | 再见！
+没事? A friend says sorry for being late. You don’t mind. | 没事。 = It’s nothing. | 谢谢！ | 再见！ | 对不起！
+
+# tone-changes
+不: ___， 谢谢。 | No, thank you. | 好 再见 您
+请? You hold the door for an older person. | 您 请。 = After you. | 对不起。 | 不客气。 | 再见！
+一: ___， 二， 三， 四， 五。 | One, two, three, four, five. | 零 三 六
+
+# numbers
+零: ___， 一， 二。 | Zero, one, two. | 一 二 三
+二: 一， ___， 三。 | One, two, three. | 零 一 三
+三: 零， 一， 二， ___。 | Zero, one, two, three. | 零 一 二
+四: 二， 三， ___。 | Two, three, four. | 一 五 六
+五: 四， ___， 六。 | Four, five, six. | 一 二 三
+六: 三， 四， 五， ___。 | Three, four, five, six. | 一 二 三
+七: 五， 六， ___。 | Five, six, seven. | 二 四 八
+八: 六， 七， ___。 | Six, seven, eight. | 三 四 五
+九: 七， 八， ___。 | Seven, eight, nine. | 四 六 十
+十: 八， 九， ___。 | Eight, nine, ten. | 五 六 七
+
+# name
+我: ___ 叫 大明。 | My name is Daming. | 你 叫 您
+你: ___ 叫 小林。 | Your name is Xiaolin. | 我 叫 好
+叫: 我 ___ 王月。 | My name is Wang Yue. | 你 好 请
+什么: 你 叫 ___？ | What are you called? | 名字 好 我
+名字: 你 叫 什么 ___？ | What is your name? | 你好 谢谢 再见
+名字> 你 叫 什么 名字？ | What is your name? | 我 叫 小林。 = My name is Xiaolin. | 没关系。 | 谢谢！ | 再见！
+呢> 我 叫 大明， 你 呢？ | My name is Daming. And you? | 我 叫 小林。 = My name is Xiaolin. | 不客气。 | 你 叫 大明。
+请问? You politely ask a stranger their name. | 请问， 你 叫 什么 名字？ = Excuse me, what is your name? | 对不起， 再见！ | 谢谢！ | 我 叫 大明。
+先生: 王 ___， 您好！ | Hello, Mr. Wang! | 女士 名字 什么
+女士: 您好， 王 ___！ | Hello, Ms. Wang! | 先生 名字 请问
+很: 认识 你 ___ 高兴。 | I’m very happy to meet you. | 不 叫 什么
+高兴: 很 ___ 认识 你。 | Nice to meet you. | 名字 先生 再见
+认识: 我 ___ 王 先生。 | I know Mr. Wang. | 叫 高兴 请
+认识> 我 叫 大明， 很 高兴 认识 你！ | My name is Daming. Nice to meet you! | 认识 你 很 高兴！ = Nice to meet you, too! | 对不起！ | 再见！ | 没关系。
+
+# to-be
+是: 我 ___ 大明。 | I am Daming. | 不 很 你
+吗: 你 是 大明 ___？ | Are you Daming? | 呢 什么 不
+他: ___ 是 大明。 | He is Daming. | 我 你 您
+她: ___ 叫 王月。 | Her name is Wang Yue. | 他 我 你
+人: 我 是 越南 ___。 | I am Vietnamese. | 国 名字 什么
+国: 她 是 哪 ___ 人？ | Which country is she from? | 名字 女士 先生
+哪: 你 是 ___ 国 人？ | Which country are you from? | 他 很 吗
+哪> 你 是 哪 国 人？ | Which country are you from? | 我 是 越南 人。 = I am Vietnamese. | 我 是 学生。 | 我 叫 大明。 | 不 是。
+中国: 他 是 ___ 人。 | He is Chinese. | 越南 美国 学生
+学生: 她 是 ___ 吗？ | Is she a student? | 中国 人 名字
+老师: 他 不 是 学生， 他 是 ___。 | He isn’t a student, he’s a teacher. | 医生 中国 名字
+老师> 他 是 老师 吗？ | Is he a teacher? | 不 是， 他 是 医生。 = No, he’s a doctor. | 不客气。 | 他 叫 什么 名字？ | 我 是 学生。
+医生: 请问， 您 是 ___ 吗？ | Excuse me, are you a doctor? | 老师 学生 女士
+
+# family
+的: 我 ___ 老师 是 中国 人。 | My teacher is Chinese. | 是 吗 很
+这: ___ 是 我 的 老师。 | This is my teacher. | 那 他 哪
+那: ___ 是 我 的 名字。 | That is my name. | 这 她 什么
+谁: 他 是 ___？ | Who is he? | 什么 哪 吗
+谁> 那 是 谁？ | Who is that? | 那 是 我 妈妈。 = That’s my mom. | 那 是 我 的 名字。 | 我 是 医生。 | 不 是。
+爸爸: 这 是 我 ___。 | This is my dad. | 妈妈 老师 的
+妈妈: 我 ___ 是 医生。 | My mom is a doctor. | 爸爸 老师 名字
+哥哥: 他 是 我 ___。 | He is my older brother. | 姐姐 爸爸 老师
+姐姐: 我 ___ 是 学生。 | My older sister is a student. | 哥哥 妈妈 爸爸
+弟弟: 你 ___ 叫 什么 名字？ | What is your younger brother’s name? | 妹妹 哥哥 姐姐
+弟弟> 他 是 你 弟弟 吗？ | Is he your younger brother? | 不 是， 他 是 我 哥哥。 = No, he’s my older brother. | 她 是 我 姐姐。 | 我 叫 小林。 | 那 是 谁？
+妹妹: 那 是 我 ___。 | That is my younger sister. | 弟弟 姐姐 妈妈
+
+# have
+有: 我 ___ 一 个 哥哥。 | I have an older brother. | 是 叫 没有
+没有: 我 ___ 弟弟。 | I don’t have a younger brother. | 有 很 是
+个: 他 有 三 ___ 妹妹。 | He has three younger sisters. | 的 人 很
+口: 你 家 有 几 ___ 人？ | How many people are there in your family? | 的 两 名字
+几: 你 有 ___ 个 妹妹？ | How many younger sisters do you have? | 什么 哪 谁
+几> 你 有 几 个 弟弟？ | How many younger brothers do you have? | 我 有 一 个 弟弟。 = I have one younger brother. | 我 没有 妹妹。 | 我 弟弟 是 学生。 | 他 叫 大明。
+两: 我 有 ___ 个 姐姐。 | I have two older sisters. | 三 一 几
+家: 我 ___ 有 五 口 人。 | There are five people in my family. | 人 爸爸 孩子
+家人: 他 是 我 的 ___。 | He is a member of my family. | 名字 学生 老师
+孩子: 她 有 两 个 ___。 | She has two children. | 国 家 名字
+孩子> 您 有 孩子 吗？ | Do you have children? | 有， 我 有 两 个 儿子。 = Yes, I have two sons. | 是， 我 是 老师。 | 他 叫 小林。 | 我 家 有 三 口 人。
+儿子: 老师 有 一 个 ___。 | The teacher has a son. | 女儿 妹妹 哥哥
+女儿: 他 的 ___ 是 医生。 | His daughter is a doctor. | 儿子 妈妈 姐姐
+
+# friends
+我们: ___ 是 学生。 | We are students. | 你们 他们 我
+你们: ___ 是 中国 人 吗？ | Are you all Chinese? | 我们 他们 谁
+他们: ___ 是 我 的 孩子。 | They are my children. | 我们 你们 我
+她们: ___ 是 我 的 女儿。 | They are my daughters. | 你们 我们 我
+们: 老师 ___ 好！ | Hello, teachers! | 的 个 吗
+大家: ___ 好！ 我 叫 小林。 | Hello, everyone! My name is Xiaolin. | 谁 他们 名字
+也: 他 是 学生， 我 ___ 是 学生。 | He is a student, and I am too. | 都 不 很
+也> 我 是 越南 人。 | I am Vietnamese. | 我 也 是 越南 人。 = I’m Vietnamese, too. | 我 有 一 个 姐姐。 | 没关系。 | 不客气。
+都: 我们 ___ 是 越南 人。 | We are all Vietnamese. | 不 和 也
+和: 我 ___ 她 都 是 老师。 | She and I are both teachers. | 也 的 是
+朋友: 他 是 我 的 好 ___。 | He is my good friend. | 家 国 名字
+男朋友: 她 的 ___ 是 医生。 | Her boyfriend is a doctor. | 朋友 妹妹 名字
+女朋友: 这 是 我 的 ___， 她 叫 王月。 | This is my girlfriend. Her name is Wang Yue. | 男朋友 弟弟 名字
+女朋友> 她 是 你 的 女朋友 吗？ | Is she your girlfriend? | 不 是， 我们 是 朋友。 = No, we’re friends. | 我 没有 妹妹。 | 你们 是 学生 吗？ | 她 叫 什么 名字？
+同学: 他 也 是 我们 的 ___。 | He is our classmate, too. | 老师 家人 医生
+
+# age
+岁: 我 弟弟 八 ___。 | My younger brother is eight years old. | 个 口 人
+岁> 你 今年 多 大？ | How old are you this year? | 我 今年 二十 岁。 = I’m twenty this year. | 我 家 有 四 口 人。 | 我 很 高兴。 | 我 有 两 个 哥哥。
+多: 你 ___ 大？ | How old are you? | 几 很 什么
+大: 你 哥哥 多 ___？ | How old is your older brother? | 好 个 高兴
+小: 我 妹妹 很 ___。 | My younger sister is very little. | 大 好 高兴
+年: 一 ___ 有 十二 个 月。 | A year has twelve months. | 号 个 口
+今年: 我 ___ 二十一 岁。 | I’m twenty-one this year. | 年 都 多
+今年> 你 女儿 今年 几 岁？ | How old is your daughter this year? | 她 今年 五 岁。 = She’s five this year. | 她 是 我 妹妹。 | 我 有 一 个 女儿。 | 她 叫 王月。
+去年: ___ 我 十八 岁。 | Last year I was eighteen. | 今年 明年 年
+明年: 我 妹妹 ___ 六 岁。 | My younger sister will be six next year. | 去年 今年 多
+百: 一 ___ 个 学生。 | One hundred students. | 零 岁 年
+千: 两 ___ 个 人。 | Two thousand people. | 百 十 岁
+男: 他们 都 是 ___ 老师。 | They are all male teachers. | 女 小 大
+女: 我们 有 两 个 ___ 同学。 | We have two female classmates. | 男 大 的
+
+# dates
+月: 十二 个 ___ 是 一 年。 | Twelve months make a year. | 岁 号 人
+号: 今天 五 月 一 ___。 | Today is May 1. | 个 岁 年
+日: 一 月 一 ___。 | January 1. | 年 岁 个
+星期: 一 年 有 五十二 个 ___。 | A year has fifty-two weeks. | 月 日 号
+星期天: 星期 六 和 ___。 | Saturday and Sunday. | 年 月 星期
+星期日: 明天 是 ___ 吗？ | Is tomorrow Sunday? | 星期 今天 去年
+今天: ___ 几 月 几 号？ | What is the date today? | 今年 明年 明天
+今天> 今天 星期 几？ | What day of the week is it? | 今天 星期 三。 = Today is Wednesday. | 今天 十 月 九 号。 | 我 今年 二十 岁。 | 昨天 不 是 星期天。
+明天: ___ 是 星期 五。 | Tomorrow is Friday. | 今天 昨天 去年
+昨天: ___ 是 星期 四。 | Yesterday was Thursday. | 今天 明天 星期
+
+# clock
+现在: ___ 几 点？ | What time is it now? | 今年 明年 去年
+现在> 请问， 现在 几 点？ | Excuse me, what time is it? | 现在 九 点 二十 分。 = It’s twenty past nine. | 今天 九 号。 | 明天 星期 二。 | 我 十八 岁。
+点: 现在 三 ___。 | It’s three o’clock. | 分 号 岁
+分: 现在 八 点 十 ___。 | It’s ten past eight. | 点 个 日
+半: 现在 两 点 ___。 | It’s half past two. | 分 个 日
+分钟: 一 个 小时 有 六十 ___。 | An hour has sixty minutes. | 小时 点 岁
+小时: 两 个 ___ 有 一百二十 分钟。 | Two hours have 120 minutes. | 分钟 星期 月
+早上: 现在 是 ___ 六 点。 | It’s six in the morning. | 中午 明天 小时
+上午: 现在 是 ___ 十 点 半。 | It’s half past ten in the morning. | 中午 昨天 小时
+中午: 现在 是 ___ 十二 点。 | It’s twelve noon. | 早上 上午 去年
+下午: 现在 是 ___ 三 点。 | It’s three in the afternoon. | 上午 早上 中午
+晚上: 现在 是 ___ 九 点。 | It’s nine at night. | 早上 中午 下午
+
+# routine
+起床: 我 早上 六 点 半 ___。 | I get up at half past six in the morning. | 睡觉 现在 认识
+睡觉: 他 晚上 十一 点 ___。 | He goes to bed at eleven at night. | 起床 高兴 认识
+睡觉> 你 晚上 几 点 睡觉？ | What time do you go to bed? | 我 十 点 半 睡觉。 = I go to bed at half past ten. | 我 早上 六 点 起床。 | 我 今年 十 岁。 | 我 睡 七 个 小时。
+睡: 我 晚上 ___ 八 个 小时。 | I sleep eight hours a night. | 起床 有 叫
+上班: 我 爸爸 星期天 不 ___。 | My dad doesn’t work on Sundays. | 起床 上学 睡觉
+下班: 妈妈 下午 五 点 ___。 | Mom finishes work at five in the afternoon. | 上班 上学 起床
+上学: 我 弟弟 早上 七 点 ___。 | My younger brother goes to school at seven in the morning. | 上班 下班 睡觉
+上课: 我们 上午 八 点 ___。 | Our class starts at eight in the morning. | 下课 下班 起床
+下课: 老师， 我们 几 点 ___？ | Teacher, what time does our class finish? | 上课 上班 起床
+课: 我 明天 没有 ___。 | I have no class tomorrow. | 小时 点 岁
+时候: 你 什么 ___ 上班？ | When do you go to work? | 点 小时 名字
+时候> 你 什么 时候 下班？ | When do you finish work? | 下午 六 点。 = At six in the afternoon. | 我 爸爸 是 医生。 | 五 个 小时。 | 我 没有 课。
+早: 你 五 点 起床？ 很 ___！ | You get up at five? That’s early! | 晚 小 大
+晚: 十二 点 睡觉 很 ___。 | Going to bed at twelve is late. | 早 好 大
+
+# likes
+喜欢: 我 很 ___ 我 的 老师。 | I really like my teacher. | 认识 高兴 吃
+喜欢> 你 喜欢 吃 什么？ | What do you like to eat? | 我 喜欢 吃 饺子。 = I like dumplings. | 我 喜欢 喝 茶。 | 我 喜欢 我 的 老师。 | 我 八 点 上课。
+爱: 我 ___ 我 的 家。 | I love my family. | 有 吃 是
+吃: 你 喜欢 ___ 什么？ | What do you like to eat? | 叫 睡 是
+喝: 你 ___ 茶 吗？ | Do you drink tea? | 吃 睡 叫
+米饭: 我 弟弟 不 爱 吃 ___。 | My younger brother doesn’t like rice. | 面条儿 课 时候
+面条儿: 我 妈妈 爱 吃 ___。 | My mom loves noodles. | 米饭 名字 朋友
+饺子: 中国 人 爱 吃 ___。 | Chinese people love dumplings. | 包子 米饭 面条儿
+包子: 我 早上 吃 一 个 ___。 | I eat a steamed bun in the morning. | 饺子 米饭 面条儿
+茶: 老师， 您 喝 ___ 吗？ | Teacher, would you like tea? | 水 饺子 米饭
+水: 我 早上 喝 ___。 | I drink water in the morning. | 茶 面条儿 包子
+
+# meals
+菜: 你 喜欢 中国 ___ 吗？ | Do you like Chinese food? | 人 课 茶
+饭: 我们 几 点 吃 ___？ | What time do we eat? | 茶 水 课
+早饭: 我 早上 七 点 吃 ___。 | I have breakfast at seven in the morning. | 包子 饺子 茶
+早饭> 你 早饭 吃 什么？ | What do you have for breakfast? | 我 吃 鸡蛋 和 面包。 = I have eggs and bread. | 我 七 点 吃 早饭。 | 我 妈妈 做饭。 | 我 晚上 喝 茶。
+午饭: 我们 中午 十二 点 吃 ___。 | We have lunch at twelve noon. | 早饭 晚饭 水果
+晚饭: 你 爸爸 几 点 吃 ___？ | What time does your dad have dinner? | 早饭 午饭 米饭
+水果: 我 妹妹 爱 吃 ___。 | My younger sister loves fruit. | 米饭 晚饭 面条儿
+苹果: 我 有 三 个 ___。 | I have three apples. | 鸡蛋 包子 朋友
+牛奶: 我 儿子 早上 喝 ___。 | My son drinks milk in the morning. | 水 茶 鸡蛋
+鸡蛋: 我 早饭 吃 两 个 ___。 | I eat two eggs for breakfast. | 苹果 牛奶 包子
+面包: 你 喜欢 吃 ___ 吗？ | Do you like bread? | 米饭 鸡蛋 牛奶
+做饭: 我 爸爸 晚上 ___。 | My dad cooks in the evening. | 上班 上课 睡觉
+做饭> 你 妈妈 几 点 做饭？ | What time does your mom cook? | 她 五 点 半 做饭。 = She cooks at half past five. | 她 爱 吃 米饭。 | 她 是 老师。 | 我 不 做饭。
+还: 我 吃 面包， ___ 喝 牛奶。 | I eat bread and also drink milk. | 的 很 都
+
+# want
+想: 我 ___ 吃 饺子。 | I’d like to eat dumplings. | 有 是 叫
+要: 我 ___ 一 个 苹果。 | I want an apple. | 是 叫 喝
+买: 你 想 ___ 什么？ | What would you like to buy? | 吃 喝 叫
+买> 你 想 买 什么？ | What would you like to buy? | 我 想 买 一 个 杯子。 = I’d like to buy a cup. | 我 想 吃 米饭。 | 超市 很 大。 | 我 有 两 个 杯子。
+卖: 这 个 商店 ___ 水果 吗？ | Does this store sell fruit? | 买 吃 喝
+东西: 你 要 买 什么 ___？ | What things do you want to buy? | 商店 时候 名字
+商店: 这 个 ___ 很 大。 | This store is big. | 东西 苹果 学生
+商店> 这 个 商店 卖 水果 吗？ | Does this store sell fruit? | 卖， 有 苹果。 = Yes, there are apples. | 我 不 爱 吃 水果。 | 我 想 买 面包。 | 商店 很 小。
+超市: 那 个 ___ 卖 牛奶。 | That supermarket sells milk. | 杯子 东西 水果
+杯子: 我 要 买 两 个 ___。 | I want to buy two cups. | 超市 面包 苹果
+些: 这 ___ 苹果 很 大。 | These apples are big. | 个 是 口
+一些: 我 想 吃 ___ 水果。 | I’d like to eat some fruit. | 两 很 不
+
+# money
+多少: 这 个 杯子 ___ 钱？ | How much is this cup? | 什么 很 哪
+多少> 这 个 多少 钱？ | How much is this? | 二十 块。 = Twenty yuan. | 两 个。 | 我 没有 钱。 | 现在 八 点。
+钱: 我 没有 ___。 | I have no money. | 时候 多少 东西
+块: 一 个 面包 五 ___。 | A loaf of bread is five yuan. | 个 岁 点
+元: 这 个 苹果 三 ___。 | This apple is three yuan. | 岁 口 点
+贵: 这 个 杯子 很 ___。 | This cup is expensive. | 便宜 大 小
+便宜: 这 个 超市 的 东西 很 ___。 | Things in this supermarket are cheap. | 贵 大 早
+便宜? You like it, but you want the seller to lower the price. | 便宜 一点儿， 好 吗？ = Could you make it a little cheaper? | 太 便宜 了！ | 多少 钱？ | 我 不 喜欢 这 个。
+太: ___ 贵 了！ | That’s too expensive! | 不 的 都
+太? You hear the price of a cup: 900 yuan. You are shocked. | 太 贵 了！ = That’s too expensive! | 太 小 了！ | 很 便宜！ | 太 早 了！
+了: 太 大 ___！ | It’s too big! | 的 吗 呢
+怎么样: 这 个 菜 ___？ | How is this dish? | 什么 多少 谁
+一点儿: 我 想 喝 ___ 水。 | I’d like to drink a little water. | 很 两 太
+
+# measure-words
+本: 这 ___ 书 很 好。 | This book is good. | 件 口 岁
+书: 我 想 买 一 本 ___。 | I’d like to buy a book. | 杯子 苹果 钱
+件: 这 ___ 衣服 很 贵。 | These clothes are expensive. | 本 口 岁
+衣服: 妈妈 买 两 件 ___。 | Mom buys two pieces of clothing. | 书 猫 杯子
+只: 我 有 一 ___ 猫。 | I have a cat. | 本 件 口
+猫: 我 家 有 两 只 ___。 | My family has two cats. | 书 衣服 人
+狗: 这 只 ___ 很 大。 | This dog is big. | 猫 书 衣服
+穿: 你 今天 ___ 什么 衣服？ | What are you wearing today? | 吃 喝 叫
+漂亮: 你 姐姐 很 ___。 | Your older sister is pretty. | 便宜 贵 小
+漂亮> 这 件 衣服 怎么样？ | What do you think of these clothes? | 很 漂亮！ 是 新 的 吗？ = Very pretty! Are they new? | 我 不 喜欢 喝 茶。 | 这 本 书 很 贵。 | 我 有 一 只 猫。
+好看: 你 的 衣服 很 ___。 | Your clothes look nice. | 便宜 贵 早
+新: 我 想 买 ___ 衣服。 | I want to buy new clothes. | 大 早 贵
+店: 这 个 ___ 卖 衣服。 | This shop sells clothes. | 衣服 狗 水果
+书店: 那 个 ___ 有 中国 书。 | That bookstore has Chinese books. | 书 超市 杯子
+
+# where
+在: 我 妈妈 ___ 家。 | My mom is at home. | 是 有 叫
+哪儿: 你 现在 在 ___？ | Where are you now? | 谁 什么 多少
+哪儿> 你 妈妈 在 哪儿？ | Where is your mom? | 她 在 医院。 = She’s at the hospital. | 她 是 医生。 | 她 很 漂亮。 | 她 叫 王月。
+哪里: 你 的 书 在 ___？ | Where is your book? | 谁 什么 多少
+这儿: 你 的 衣服 在 ___。 | Your clothes are here. | 那儿 哪儿 现在
+这里: 我们 在 ___ 吃 饭。 | We eat here. | 那儿 哪里 时候
+那儿: 他 的 狗 在 ___。 | His dog is there. | 这儿 哪儿 什么
+那里: 书店 在 ___。 | The bookstore is there. | 这里 哪里 时候
+学校: 我 姐姐 在 ___ 上课。 | My older sister has class at school. | 医院 超市 时候
+医院: 医生 在 ___ 上班。 | The doctor works at a hospital. | 学校 商店 书店
+公司: 爸爸 现在 在 ___。 | Dad is at the company now. | 学校 家 医院
+住: 你 ___ 在 哪儿？ | Where do you live? | 吃 有 叫
+住> 你 住 在 哪儿？ | Where do you live? | 我 住 在 北京。 = I live in Beijing. | 我 在 公司 上班。 | 我 是 越南 人。 | 学校 在 那儿。
+
+# position
+上: 你 的 书 ___ 有 名字。 | There’s a name on your book. | 下 在 的
+下: 椅子 ___ 有 一 只 狗。 | There is a dog under the chair. | 上 里 前
+里: 杯子 ___ 有 水。 | There is water in the cup. | 上 下 的
+外: 学校 ___ 有 一 个 商店。 | There is a store outside the school. | 里 上 下
+前: 学校 ___ 边 有 一 个 书店。 | There is a bookstore in front of the school. | 后 里 外
+后: 商店 在 医院 ___ 边。 | The store is behind the hospital. | 前 里 外
+边: 他 在 你 后 ___。 | He is behind you. | 里 上 在
+外边: 你 的 狗 在 ___。 | Your dog is outside. | 这边 家 学校
+这边: 超市 在 ___。 | The supermarket is on this side. | 外边 那儿 哪儿
+那边: 我 的 公司 在 ___。 | My company is over there. | 这边 外边 哪儿
+桌子: 杯子 在 ___ 上。 | The cup is on the table. | 椅子 衣服 学校
+桌子> 我 的 书 在 哪儿？ | Where is my book? | 在 桌子 上。 = On the table. | 我 在 学校。 | 这 本 书 很 新。 | 我 爱 吃 苹果。
+椅子: 我 想 买 四 个 ___。 | I want to buy four chairs. | 桌子 杯子 商店
+
+# there-is
+房间: 你 的 ___ 很 大。 | Your room is big. | 电脑 电视 桌子
+电脑: 我 想 买 一 个 新 ___。 | I want to buy a new computer. | 电视 房间 桌子
+电视: 他 房间 里 没有 ___。 | There’s no TV in his room. | 电脑 椅子 桌子
+手机: 你 的 ___ 在 桌子 上。 | Your phone is on the table. | 电脑 书 杯子
+饭店: 我们 在 ___ 吃 晚饭。 | We have dinner at a restaurant. | 电影院 学校 医院
+饭店> 请问， 这儿 有 饭店 吗？ | Excuse me, is there a restaurant here? | 有， 在 学校 后 边。 = Yes, behind the school. | 我 不 吃 米饭。 | 手机 在 桌子 上。 | 我 七 点 吃 早饭。
+电影院: ___ 在 超市 后 边。 | The cinema is behind the supermarket. | 饭店 医院 手机
+小学: 我 弟弟 八 岁， 在 ___ 上学。 | My younger brother is eight. He goes to elementary school. | 大学 中学 医院
+中学: 我 妹妹 十四 岁， 在 ___ 上学。 | My younger sister is fourteen. She goes to middle school. | 大学 小学 医院
+大学: 我 哥哥 的 ___ 在 北京。 | My older brother’s university is in Beijing. | 小学 中学 公司
+
+# going
+去: 你 想 ___ 哪儿？ | Where would you like to go? | 吃 回 买
+去> 你 去 哪儿？ | Where are you going? | 我 去 超市 买 水果。 = I’m going to the supermarket to buy fruit. | 我 家 在 那边。 | 我 家 有 三 口 人。 | 我 七 点 起床。
+来: 你 几 点 ___ 我 家？ | What time are you coming to my home? | 去 回 在
+回: 我 晚上 六 点 ___ 家。 | I get back home at six in the evening. | 来 有 买
+到: 我 早上 八 点 ___ 学校。 | I arrive at school at eight in the morning. | 回 买 见
+见: 我们 明天 ___！ | See you tomorrow! | 去 玩 到
+玩: 星期天 我们 去 朋友 家 ___。 | On Sunday we go to a friend’s home to have fun. | 上班 见 到
+玩> 明天 来 我 家 玩 吧！ | Come over to my place tomorrow! | 好， 明天 见！ = OK, see you tomorrow! | 对不起， 我 不 认识 他。 | 昨天 是 星期天。 | 你 的 狗 很 大。
+找: 你 ___ 谁？ | Who are you looking for? | 回 到 玩
+再: 请 你 ___ 来。 | Please come again. | 都 很 太
+吧: 我们 回 家 ___！ | Let’s go home! | 吗 呢 的
+
+# transport
+坐: 请 ___！ | Please sit down! | 开 去 回
+开: 我 爸爸 ___ 车 去 公司。 | My dad drives to the company. | 坐 买 去
+车: 他 的 ___ 很 新。 | His car is new. | 家 公司 猫
+开车: 我 妈妈 ___ 去 超市。 | My mom drives to the supermarket. | 坐 火车 车
+出租车: 我们 坐 ___ 去 饭店 吧。 | Let’s take a taxi to the restaurant. | 火车 开车 椅子
+火车: 我 想 坐 ___ 去 北京。 | I’d like to take the train to Beijing. | 出租车 开车 椅子
+飞机: 我 坐 ___ 回 越南。 | I’m taking a plane back to Vietnam. | 火车 出租车 开车
+怎么: 我们 ___ 去 电影院？ | How do we get to the cinema? | 谁 哪儿 多少
+怎么> 你 怎么 去 学校？ | How do you get to school? | 我 坐 车 去。 = I go by car. | 我 八 点 去。 | 学校 很 大。 | 我 去 学校 上课。
+时间: 你 今天 有 ___ 吗？ | Do you have time today? | 小时 分钟 飞机
+
+# can-learned
+会: 你 ___ 开车 吗？ | Do you know how to drive? | 是 有 在
+会> 你 会 说 中文 吗？ | Can you speak Chinese? | 会 一点儿。 = Yes, a little. | 我 是 学生。 | 中文 书 很 贵。 | 我 不 会 开车。
+说: 请 你 再 ___。 | Please say it again. | 去 坐 开
+说话: 我 儿子 一 岁， 会 ___ 了。 | My son is one. He can talk now. | 开车 做饭 上班
+汉语: 我 的 ___ 老师 是 北京 人。 | My Chinese teacher is from Beijing. | 汉字 小学 电脑
+中文: 你 会 说 ___ 吗？ | Can you speak Chinese? | 汉字 手机 飞机
+汉字: 这 是 一 个 ___。 | This is a Chinese character. | 中文 汉语 名字
+字: 你 会 写 这 个 ___ 吗？ | Can you write this character? | 书 中文 汉语
+写: 请 ___ 你 的 名字。 | Please write your name. | 说 叫 买
+写> 你 会 写 汉字 吗？ | Can you write Chinese characters? | 会， 我 会 写 我 的 名字。 = Yes, I can write my name. | 我 有 汉语 课。 | 我 会 做饭。 | 他 是 中文 老师。
+
+# can-may
+能: 我 今天 没有 时间， 不 ___ 去。 | I have no time today, so I can’t go. | 有 是 在
+能> 你 明天 能 来 吗？ | Can you come tomorrow? | 对不起， 我 明天 没有 时间。 = I’m sorry, I don’t have time tomorrow. | 我 昨天 在 家。 | 我 会 写 汉字。 | 现在 六 点。
+可以: 老师， 我 ___ 坐 这儿 吗？ | Teacher, may I sit here? | 有 是 叫
+一下: 你 来 ___， 好 吗？ | Come here a moment, OK? | 一些 的 很
+问: 我 想 ___ 老师。 | I want to ask the teacher. | 写 穿 开
+问题: 我 有 一 个 ___。 | I have a question. | 时间 汉语 钱
+问题? You don’t understand something in class. | 老师， 我 可以 问 一 个 问题 吗？ = Teacher, may I ask a question? | 老师， 您 多 大？ | 老师， 再见！ | 老师， 我 不 听。
+听: 你 ___ 一下。 | Listen for a moment. | 问 写 说
+看: 他 晚上 ___ 电视。 | He watches TV in the evening. | 听 读 问
+读: 请 ___ 这 个 字。 | Please read this character aloud. | 写 听 问
+读书: 我 妹妹 喜欢 ___。 | My younger sister likes reading. | 说话 开车 做饭
+学: 我 想 ___ 开车。 | I want to learn to drive. | 问 读 写
+学习: 我们 在 学校 ___。 | We study at school. | 上班 做饭 睡觉
+
+# right-now
+正在: 我 ___ 吃 饭 呢。 | I’m eating right now. | 会 可以 明天
+正在> 你 在 做 什么？ | What are you doing? | 我 正在 看 书。 = I’m reading a book. | 我 是 老师。 | 我 会 做饭。 | 我 明天 休息。
+喂: ___， 你 是 小林 吗？ | Hello? Is that Xiaolin? | 再见 请 吧
+喂? Your phone rings and you pick it up. | 喂， 你好！ = Hello? | 再见！ | 不客气。 | 请 坐！
+电话: 你 的 ___ 是 多少？ | What’s your phone number? | 名字 家 问题
+打电话: 妈妈 在 ___。 | Mom is on the phone. | 做饭 睡觉 学习
+做: 你 明天 想 ___ 什么？ | What would you like to do tomorrow? | 去 说 穿
+工作: 我 哥哥 在 医院 ___。 | My older brother works at a hospital. | 学习 睡觉 玩
+休息: 你 ___ 一下 吧。 | Have a little rest. | 工作 听 写
+忙: 老师 今天 很 ___。 | The teacher is busy today. | 早 贵 高兴
+忙> 你 现在 忙 吗？ | Are you busy now? | 我 不 忙， 你 有 什么 事？ = I’m not busy. What is it? | 我 的 工作 在 北京。 | 他 在 打电话。 | 你 会 开车 吗？
+事: 你 找 我 有 什么 ___？ | What did you want to see me about? | 时间 小时 忙
+
+# describing
+非常: 这 个 问题 ___ 好。 | This is an extremely good question. | 一点儿 一下 都
+真: 你 的 狗 ___ 大！ | Your dog is really big! | 都 一下 在
+有点儿: 这 件 衣服 ___ 贵。 | These clothes are a bit expensive. | 在 会 都
+天气: 今天 ___ 怎么样？ | How is the weather today? | 时间 工作 时候
+天气> 今天 天气 怎么样？ | How is the weather today? | 有点儿 冷。 = A bit cold. | 有点儿 贵。 | 今天 星期 五。 | 我 很 忙。
+冷: 今天 很 ___， 喝 一点儿 茶 吧。 | It’s cold today. Have some tea. | 热 贵 漂亮
+热: 今天 很 ___， 喝 一点儿 水 吧。 | It’s hot today. Have some water. | 冷 贵 晚
+少: 今天 学生 很 ___。 | There are few students today. | 多 大 高兴
+好吃: 你 做 的 菜 真 ___！ | The food you make is really tasty! | 漂亮 冷 少
+好吃? Your friend cooked for you, and you love it. | 真 好吃！ 谢谢！ = Really tasty! Thank you! | 太 热 了！ | 有点儿 贵。 | 我 不 想 吃。
+好听: 你 的 名字 很 ___。 | Your name sounds nice. | 好吃 好看 热
+好玩儿: 学 中文 真 ___！ | Learning Chinese is really fun! | 好吃 冷 少
+
+# opinions
+觉得: 我 ___ 这 个 菜 很 好吃。 | I think this dish is tasty. | 喜欢 听 会
+觉得> 你 觉得 这 个 电影 怎么样？ | What do you think of this movie? | 我 觉得 非常 好看。 = I think it’s very good. | 电影院 在 那边。 | 我 会 说 中文。 | 我 晚上 有 时间。
+知道: 我 不 ___ 他 的 电话。 | I don’t know his phone number. | 觉得 听 会
+知道> 小林 在 哪儿？ | Where is Xiaolin? | 我 也 不 知道。 = I don’t know, either. | 我 认识 他。 | 他 很 好。 | 他 会 说 中文。
+电影: 我们 去 看 ___ 吧。 | Let’s go and see a movie. | 电话 天气 汉字
+唱: 你 会 ___ 什么 歌？ | What songs can you sing? | 听 看 写
+歌: 这 个 ___ 很 好听。 | This song sounds nice. | 电影 字 菜
+看见: 我 ___ 你 的 猫 了。 | I saw your cat. | 觉得 问 唱
+听见: 你 能 ___ 吗？ | Can you hear it? | 看见 知道 唱
+对: ___， 我 是 老师。 | Right, I’m a teacher. | 喂 请 再
+
+# finished
+病: 他 ___ 了， 今天 不 上班。 | He’s ill, so he isn’t working today. | 起床 来 高兴
+生病: 我 弟弟 ___ 了， 不 能 上学。 | My younger brother is sick and can’t go to school. | 起床 下课 高兴
+生病> 你 今天 怎么 没有 来 上课？ | Why didn’t you come to class today? | 我 生病 了。 = I was sick. | 我 会 写 汉字。 | 我 喜欢 上课。 | 我 在 上课。
+看病: 我 昨天 去 医院 ___。 | I went to the hospital to see a doctor yesterday. | 上课 生病 买
+看病> 你 昨天 去 哪儿 了？ | Where did you go yesterday? | 我 去 医院 看病 了。 = I went to the hospital to see a doctor. | 我 明天 去 北京。 | 我 在 看 书。 | 医院 在 那边。
+
+# changes
+下雨: 今天 ___ 吗？ | Is it raining today? | 天气 忙 休息
+下雨> 我们 去 外边 玩 吧！ | Let’s go outside and play! | 下雨 了， 我 不 想 去。 = It’s raining. I don’t want to go. | 我 的 房间 很 大。 | 他 在 外边 工作。 | 我 昨天 休息 了。
+雨: 昨天 的 ___ 很 大。 | The rain was heavy yesterday. | 天气 电影 时间
+雪: 北京 下 ___ 了。 | It’s snowing in Beijing. | 雨 天气 冷
+白天: 我 ___ 工作， 晚上 学习。 | I work during the day and study at night. | 晚上 小时 一下
+天: 我 在 北京 玩 了 三 ___。 | I had fun in Beijing for three days. | 点 岁 号
+
+# giving
+给: 请 ___ 我 一 个 杯子。 | Please give me a cup. | 买 有 说
+给? You’re thirsty at a friend’s home. | 请 给 我 一点儿 水。 = Please give me some water. | 请 给 我 一 本 书。 | 我 不 喝 水。 | 这 是 给 你 的。
+不要: ___ 说话！ | Don’t talk! | 喜欢 想 可以
+不要? You want to sleep, but your brother keeps talking. | 不要 说话 了！ = Stop talking! | 我们 唱 歌 吧！ | 你 说 什么？ | 我 不 会 说话。
+
+# these-and-some
+这个: 我 喜欢 ___ 手机。 | I like this phone. | 那个 哪个 谁
+那个: ___ 人 是 谁？ | Who is that person? | 这个 哪个 一下
+哪个: 你 想 买 ___？ | Which one would you like to buy? | 这个 那个 怎么
+哪个> 你 喜欢 哪个？ | Which one do you like? | 我 喜欢 这个。 = I like this one. | 我 不 认识 他。 | 这个 五十 块。 | 我 有 两 个。
+这些: ___ 书 都 是 我 的。 | These books are all mine. | 那些 哪些 一下
+那些: ___ 学生 是 中国 人。 | Those students are Chinese. | 这些 哪些 那个
+哪些: 你 喜欢 ___ 电影？ | Which movies do you like? | 这些 那些 一下
+有的: ___ 同学 喜欢 唱 歌。 | Some classmates like singing. | 这些 那个 哪个
+有些: ___ 商店 星期天 不 开。 | Some stores don’t open on Sundays. | 这些 那些 哪个
+它: 我 的 狗 很 小， ___ 一 岁。 | My dog is little. It’s one year old. | 他们 我 你
+它们: 我 有 两 只 猫， ___ 很 漂亮。 | I have two cats. They are beautiful. | 它 我们 你们
+一半: 这些 书， ___ 是 中文 的。 | Half of these books are in Chinese. | 怎么 一下 多少
+
+# ordinals
+第: 今天 是 我 上学 的 ___ 一 天。 | Today is my first day of school. | 个 有 那
+小学生: 我 儿子 七 岁， 他 是 ___。 | My son is seven. He’s a primary school student. | 老师 医生 小学
+中学生: 我 妹妹 十五 岁， 她 是 ___。 | My younger sister is fifteen. She’s a middle-school student. | 小学生 大学生 中学
+大学生: 我 哥哥 二十 岁， 他 是 ___。 | My older brother is twenty. He’s a university student. | 小学生 中学生 大学
+小朋友: ___， 你 几 岁 了？ | How old are you, little friend? | 先生 女士 医生
+小朋友> 小朋友， 你 几 岁 了？ | How old are you, little friend? | 我 六 岁 了。 = I’m six. | 我 有 两 个 孩子。 | 我 去 上班。 | 我 是 老师。

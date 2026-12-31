@@ -73,6 +73,9 @@ function everyQuiz(check: (c: Case) => void, seeds = 20) {
             check({ name: `${lesson.slug} ${part.number} (${who}, ${listen ? 'voice' : 'no voice'}, seed ${seed})`, lesson, part, listen, quiz });
           }
 }
+/** Kinds that use a word instead of naming it. */
+const APPLIED: string[] = ['use', 'reply', 'situation'];
+
 /** Checks on every quiz. They are all run in one pass, which takes a while: there are about 14,000 quizzes. */
 const checks: { find: (c: Case) => string[]; found: string[] }[] = [];
 function itAlways(name: string, find: (c: Case) => string[]) {
@@ -138,10 +141,39 @@ describe('questions of a part', () => {
     if (part.kind !== 'words') return [];
     return lesson.words.slice(part.from, part.to).flatMap((w) => {
       const kinds = quiz.filter((q) => askedWord(q) === wordId(w.text)).map((q) => (q.kind === 'listen' ? 'read' : q.kind === 'dictate' ? 'write' : q.kind));
-      const steps = (['meaning', 'read', practisesWriting(unitOfLesson(COURSE, lesson)) ? 'write' : 'pick'] as const).map((k) => kinds.indexOf(k));
+      // Put to use in the end, unless its sentence needs words of a later part.
+      const applied = kinds.findIndex((k) => APPLIED.includes(k!));
+      const byHand = practisesWriting(unitOfLesson(COURSE, lesson));
+      const steps = applied < 0 ? [kinds.indexOf('meaning'), kinds.indexOf('read'), kinds.indexOf(byHand ? 'write' : 'pick')] : [kinds.indexOf('meaning'), kinds.indexOf(byHand ? 'write' : 'read'), applied];
       return steps.every((at, i) => at > (steps[i - 1] ?? -1)) ? [] : [`${w.text}: ${kinds.join()}`];
     });
   });
+
+  // Counted over all quizzes: single ones differ with the words they have.
+  const share = { applied: 0, total: 0 };
+  const without = new Map<string, number>();
+  itAlways('counts how many questions use words in a sentence or a moment', ({ lesson, part, quiz }) => {
+    const applied = quiz.filter((q) => [...APPLIED, 'fill', 'hear', 'order', 'translate'].includes(q.kind)).length;
+    share.applied += applied;
+    share.total += quiz.length;
+    if (!applied) without.set(`${lesson.slug} ${part.number}`, (without.get(`${lesson.slug} ${part.number}`) ?? 0) + 1);
+    return [];
+  });
+  it('uses words in a sentence or a moment in about four questions of ten', () => {
+    expect(share.applied / share.total).toBeGreaterThan(0.38);
+    expect(share.applied / share.total).toBeLessThan(0.52);
+    // The first lesson has only 好, 你好 and 再见, and asks about moments in its written practice.
+    expect([...without.keys()].filter((part) => !part.startsWith('tones'))).toEqual([]);
+  });
+
+  itAlways('adds tiles to a sentence that fit nowhere in it', ({ quiz }) =>
+    quiz.filter((q) => q.kind === 'order').flatMap((q) => {
+      const extra = [...q.options];
+      q.pieces!.forEach((p) => extra.splice(extra.indexOf(p), 1));
+      const near = extra.filter((e) => q.pieces!.some((p) => byText.has(p) && clashes(byText.get(p)!, byText.get(e)!)));
+      return extra.length > 2 || near.length || q.options.length > 9 ? [`${q.answer} + ${extra}`] : [];
+    }),
+  );
 
   /** Every word a question asks for: one, those to be matched, or the one that fills the blank. */
   const asksFor = (q: Question) => (q.kind === 'match' ? q.pairs!.map((p) => p.id) : q.kind === 'fill' ? [wordId(q.answer)] : [askedWord(q)]);
@@ -185,12 +217,14 @@ describe('questions of a part', () => {
   itAlways('never shows a word that a later part teaches', ({ lesson, part, quiz }) => {
     if (part.kind !== 'words') return [];
     const later = new Set(lesson.words.slice(part.to).map((w) => w.text));
+    // 女 is not shown by 女儿, which was taught before it.
+    const longer = order.slice(0, order.indexOf(lesson.words[0].text) + part.to).filter((w) => w.length > 1);
     const glyphs = (lesson.radicals ?? []).filter((x) => x.before < part.to).map((x) => x.radical.glyph);
     const taught = new Set([...order.slice(0, order.indexOf(lesson.words[0].text) + part.to).join(''), ...glyphs]);
     return quiz.flatMap((q) => {
-      const shown = [...(q.full?.words ?? []), ...(q.pairs ?? []).map((p) => p.text), ...(['pick', 'listen'].includes(q.kind) ? q.options : [q.item.text])];
+      const shown = [...(q.full?.words ?? []), ...(q.pairs ?? []).map((p) => p.text), ...(['pick', 'listen', 'use', 'order'].includes(q.kind) ? q.options : [q.item.text])];
       const tiles = q.kind === 'spell' ? q.options.filter((c) => !taught.has(c)) : [];
-      const written = ['fill', 'translate', 'choice'].includes(q.kind) && q.item.id === lesson.id ? [q.prompt!, ...q.options].join(' ') : '';
+      const written = (['fill', 'translate', 'choice'].includes(q.kind) && q.item.id === lesson.id) || ['reply', 'situation'].includes(q.kind) ? longer.reduce((text, w) => text.replaceAll(w, ' '), [q.prompt!, ...q.options].join(' ')) : '';
       return [...shown.filter((w) => later.has(w)), ...tiles, ...[...later].filter((w) => written.includes(w))].map((w) => `${q.kind} shows ${w}`);
     });
   });
@@ -294,7 +328,8 @@ describe('questions of a part', () => {
     if (!listen && quiz.some((q) => q.kind === 'listen' || q.kind === 'dictate' || (q.kind === 'hear' && !q.written))) out.push('plays sound');
     const key = name.replace(/(no )?voice/, '');
     if (listen) counts.set(key, quiz.length);
-    else if (quiz.length < counts.get(key)!) out.push(`${quiz.length} questions, ${counts.get(key)} with a voice`);
+    // A voice adds ways to ask, and so at most one more question about few words.
+    else if (quiz.length < counts.get(key)! - 1) out.push(`${quiz.length} questions, ${counts.get(key)} with a voice`);
     return out;
   });
 

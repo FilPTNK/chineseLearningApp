@@ -143,3 +143,35 @@ it('asks which radical a picture shows, and what a radical means', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'to lớn' }));
   expect(screen.getByRole('status')).toHaveTextContent('Correct');
 });
+
+it('asks for a word in a sentence, for an answer and for what to say in a moment', () => {
+  const item = { id: 'zh:谁', text: '谁', roman: 'shéi', meaning: 'who', sound: '', say: '谁' };
+  const questions: Question[] = [
+    { kind: 'use', item, prompt: '他是___？', hint: 'Who is he?', answer: '谁', options: ['哪', '谁', '吗'], full: { text: '他是谁？', roman: 'Tā shì shéi?', en: 'Who is he?' } },
+    { kind: 'reply', item, prompt: '那是谁？', hint: 'Nà shì shéi?', answer: '那是我妈妈。', options: ['不是。', '那是我妈妈。', '我是医生。'], full: { text: '那是谁？ 那是我妈妈。', en: 'Who is that? That’s my mom.' } },
+    { kind: 'situation', item, prompt: 'You bump into someone.', answer: '对不起！', options: ['对不起！', '谢谢！', '你好！'], full: { text: '对不起！', en: 'I’m sorry!' } },
+  ];
+  const onAnswer = vi.fn();
+  render(
+    <MemoryRouter>
+      <QuizRunner questions={questions} language="zh" label="Part 1" exitTo="/zh" onAnswer={onAnswer} onFinish={() => {}} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('heading', { name: 'Fill in the blank' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '谁' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Tā shì shéi?');
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+  expect(screen.getByRole('heading', { name: 'What do you answer?' })).toBeInTheDocument();
+  expect(screen.getByText('Nà shì shéi?')).toBeInTheDocument();
+  // What the line means is only told afterwards: understanding it is the question.
+  expect(screen.queryByText(/Who is that/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '那是我妈妈。' }));
+  expect(screen.getByRole('status')).toHaveTextContent('That’s my mom.');
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+  expect(screen.getByRole('heading', { name: 'What do you say?' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '谢谢！' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Not quite');
+  expect(onAnswer.mock.calls.map(([q, right]) => [q.kind, right])).toEqual([['use', true], ['reply', true], ['situation', false]]);
+});
