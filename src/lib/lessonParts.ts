@@ -8,7 +8,7 @@ import { addActivity } from './streak';
  * Lessons of these levels are studied in 2 to 5 short parts instead of one long sitting. Every part teaches a few
  * of the new words, never more than three, and brings the earlier ones back. Other levels keep the single flow.
  */
-export const SPLIT_LEVELS = new Set(['HSK 1', 'Hangul', 'Part 1']);
+export const SPLIT_LEVELS = new Set(['HSK 1', 'Hangul', 'TOPIK 1', 'TOPIK 2', 'TOPIK 3', 'TOPIK 4', 'TOPIK 5', 'TOPIK 6']);
 
 const WORDS_PER_PART = 3;
 /** Lessons with few words still get this many parts, as long as each has a word to teach. */

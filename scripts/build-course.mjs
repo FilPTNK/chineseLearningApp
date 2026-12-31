@@ -1,6 +1,6 @@
 // Turns the Chinese course in src/data/chinese/ into the files the app loads: one per unit in public/course/,
 // words.json (which unit teaches a word), meanings.json (Vietnamese, for the Dictionary), and in src/data/ the outline
-// and the Dictionary's radicals. Runs before `npm run dev` and `npm run build`.
+// of both courses and the Dictionary's radicals. Runs before `npm run dev` and `npm run build`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,8 @@ try {
   keep('src/data/chinese-outline.json', outline);
   writeFileSync(join(out, 'meanings.json'), JSON.stringify(meaningsFile()));
   keep('src/data/radicals.json', `[\n${radicalsFile().map((r) => JSON.stringify(r)).join(',\n')}\n]\n`);
+  const korean = await vite.ssrLoadModule('/src/lib/koreanCourse.ts');
+  keep('src/data/korean-outline.json', `[\n${korean.outlineFile().map((u) => JSON.stringify(u)).join(',\n')}\n]\n`);
   console.log(`Built the Chinese course: ${files.length} units, ${files.reduce((n, f) => n + f.unit.lessons.length, 0)} lessons, ${Object.keys(teaches).length} words`);
 } finally {
   await vite.close();

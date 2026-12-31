@@ -30,16 +30,20 @@ describe('radicals taught with a picture', () => {
     for (const id of Object.keys(ANCIENT)) expect(ids).toContain(id);
   });
 
-  it('explains 走 by its parts instead of one picture', () => {
+  it('explains 走 and 阝 by their parts instead of one picture', () => {
+    expect(radicalScenes({ id: 'yì' })).toEqual(['write', 'part0', 'part1', 'join', 'short', 'examples', 'twin']);
     expect(radicalScenes({ id: '走' })).toEqual(['write', 'part0', 'part1', 'join', 'examples']);
     const order = CHINESE_COURSE.lessons.flatMap((l) => (l.radicals ?? []).map((r) => r.radical.id));
-    for (const [id, { needs, parts }] of Object.entries(BUILT)) {
+    for (const [id, { needs, parts, from, examples = [], twin }] of Object.entries(BUILT)) {
       for (const need of needs) {
         expect(order).toContain(need);
         expect(order.indexOf(need)).toBeLessThan(order.indexOf(id));
       }
       for (const part of parts) expect(PICTURES[part.picture]).toBeTruthy();
-      expect(parts.flatMap((p) => p.strokes).sort((a, b) => a - b)).toEqual(Array.from({ length: strokes(id) }, (_, i) => i));
+      expect(parts.flatMap((p) => p.strokes).sort((a, b) => a - b)).toEqual(Array.from({ length: strokes(from ?? id) }, (_, i) => i));
+      // The marked strokes are the radical: the last two on the right, the first two on the left.
+      for (const e of examples) expect(e.strokes).toEqual([strokes(e.char) - 2, strokes(e.char) - 1]);
+      if (twin) expect(twin.pair.map((e) => [e.char, e.strokes])).toEqual([['都', [8, 9]], ['院', [0, 1]]]);
     }
   });
 

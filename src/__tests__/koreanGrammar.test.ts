@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attach, conjugate, hasBatchim, infinitive, join, particlePair, split, type Ending } from '../lib/koreanGrammar';
+import { attach, conjugate, hasBatchim, infinitive, join, particlePair, split, type Ending, isLongForm } from '../lib/koreanGrammar';
 
 describe('syllables', () => {
   it('splits and rebuilds a block', () => {
@@ -110,5 +110,23 @@ describe('conjugation', () => {
 
   it('rejects words that are not in dictionary form', () => {
     expect(() => conjugate('먹어요', 'past')).toThrow();
+  });
+});
+
+describe('endings of TOPIK 1 and 2', () => {
+  it.each([
+    ['아프다', 'because', '아파서'], ['춥다', 'since', '추우니까'], ['멀다', 'since', '머니까'], ['먹다', 'must', '먹어야 해요'],
+    ['놀다', 'after', '논 후에'], ['읽다', 'after', '읽은 후에'], ['살다', 'intend', '살려고 해요'], ['먹다', 'purpose', '먹으러'],
+    ['자다', 'honorific', '주무셨어요'], ['앉다', 'formalSuggest', '앉읍시다'], ['만들다', 'formalSuggest', '만듭시다'], ['앉다', 'formalRequest', '앉으십시오'],
+    ['알다', 'if', '알면'], ['외롭다', 'when', '외로울 때'], ['무섭다', 'describe', '무서운'], ['살다', 'that', '사는'], ['듣다', 'thatDid', '들은'],
+    ['길다', 'wow', '기네요'], ['돕다', 'promise', '도울게요'], ['걷다', 'while', '걸으면서'], ['살다', 'background', '사는데'],
+    ['만들다', 'noun', '만듦'], ['없다', 'noun', '없음'], ['가다', 'noun', '감'], ['고르다', 'favor', '골라 주세요'], ['듣다', 'or', '듣거나'],
+  ] as const)('%s, %s', (verb, ending, form) => expect(conjugate(verb, ending)).toBe(form));
+
+  it('knows a long form is right as well', () => {
+    expect(isLongForm('주다', '주었어요')).toBe(true);
+    expect(isLongForm('마시다', '마시어요')).toBe(true);
+    expect(isLongForm('마시다', '마시아요')).toBe(false);
+    expect(isLongForm('자다', '자어요')).toBe(false);
   });
 });

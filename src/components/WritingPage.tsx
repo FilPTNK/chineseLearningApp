@@ -71,7 +71,7 @@ interface SheetProps {
 }
 
 function WordSheet({ word, known, example, lang, language, follow, onDone }: SheetProps) {
-  const voice = useVoice(language);
+  const voice = useVoice(language, example ?? word.text);
   const [rows] = useState(() => practiceRows(word.text, known));
   /** The character being written. */
   const [at, setAt] = useState(0);

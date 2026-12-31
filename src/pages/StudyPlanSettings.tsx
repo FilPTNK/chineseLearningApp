@@ -4,6 +4,7 @@ import { ColumnChart } from '../components/Charts';
 import { minutesLabel, shortDay } from '../components/PlanTasks';
 import type { Language } from '../lib/language';
 import { dayKey } from '../lib/streak';
+import { changePlan } from '../lib/studyWeek';
 import { addDays, defaultPlan, extraMinutes, forecast, levelsOf, MAX_MINUTES, MIN_MINUTES, parseDay, PLAN_KEY, readPlan, WEEKDAYS, type StudyPlan } from '../lib/studyPlan';
 import { useProgress } from '../state/ProgressContext';
 import { PLAN_COURSE, plannedWriting } from '../state/useStudyPlan';
@@ -52,11 +53,11 @@ export default function StudyPlanSettingsPage({ language }: { language: Language
         className="plan-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!problem) save(draft);
+          if (!problem) save(changePlan(course, state, saved, draft, now, plannedWriting(state.srs, language)));
         }}
       >
         <h1>{saved ? 'Study plan settings' : 'Make your study plan'}</h1>
-        <p className="muted">Pick a goal and the time you have. Each day gets the words you are about to forget first, then new lessons.</p>
+        <p className="muted">Pick a goal and the time you have. You get one week at a time. Finish it early and the next one holds more.{saved && ' Changing your levels, time or checkpoints makes this week again from today.'}</p>
 
         <div className="plan-form__pair">
           <fieldset className="field">
@@ -149,7 +150,7 @@ export default function StudyPlanSettingsPage({ language }: { language: Language
                   type="button"
                   className="btn btn-danger"
                   onClick={() => {
-                    if (confirming === 'restart') save({ ...saved, startedAt: dayKey(now) });
+                    if (confirming === 'restart') save({ ...saved, startedAt: dayKey(now), week: undefined });
                     else {
                       updateSettings({ [key]: undefined });
                       navigate(`/${language}`);

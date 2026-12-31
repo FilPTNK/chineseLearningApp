@@ -47,14 +47,18 @@ export default function LessonsPage() {
         <p>Learn to speak and read: one grammar pattern per lesson, with new words, a quiz and a dialogue.</p>
       </header>
       <VoiceNote language="zh" />
-      {due > 0 && (
-        <p>
+      <p className="button-row lessons__actions">
+        {due > 0 && (
           <Link to={CHINESE_OUTLINE.reviewPath} className="btn btn-primary">
             Review {due} {due === 1 ? 'card' : 'cards'}
             <Icon name="arrow" />
           </Link>
-        </p>
-      )}
+        )}
+        <Link to="/zh/sounds" className="btn">
+          <Icon name="sound" />
+          Practise sounds
+        </Link>
+      </p>
       <RoadmapLevels levels={levels} label="Course level" lang="zh-Hans" later="HSK 6–9" scenery="wall" />
     </section>
   );

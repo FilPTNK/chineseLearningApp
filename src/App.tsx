@@ -15,7 +15,6 @@ import { DictionaryPage } from './pages/Dictionary';
 import { DeckEditorPage } from './pages/DeckEditor';
 import { FlashcardsPage } from './pages/Flashcards';
 import { HomePage } from './pages/Home';
-import { KoreanHomePage } from './pages/korean/KoreanHome';
 import { PrivacyPage, TermsPage } from './pages/Legal';
 import { PracticePage } from './pages/Practice';
 import { SettingsPage } from './pages/Settings';
@@ -25,10 +24,13 @@ import { useSync } from './sync/SyncProvider';
 
 const LessonsPage = lazy(() => import('./pages/Lessons'));
 const ChineseLessonPage = lazy(() => import('./pages/ChineseLesson'));
+const SoundsPage = lazy(() => import('./pages/Sounds'));
+const SoundRoundPage = lazy(() => import('./pages/Sounds').then((module) => ({ default: module.SoundRoundPage })));
 const LessonReviewPage = lazy(() => import('./pages/LessonReview'));
 const StudyPlanPage = lazy(() => import('./pages/StudyPlan'));
 const StudyPlanSettingsPage = lazy(() => import('./pages/StudyPlanSettings'));
 const LessonPage = lazy(() => import('./pages/Lesson').then((module) => ({ default: module.LessonPage })));
+const KoreanHomePage = lazy(() => import('./pages/korean/KoreanHome').then((module) => ({ default: module.KoreanHomePage })));
 const KoreanLessonsPage = lazy(() => import('./pages/korean/KoreanLessons'));
 const KoreanUnitPage = lazy(() => import('./pages/korean/KoreanUnit'));
 const KoreanReviewPage = lazy(() => import('./pages/korean/KoreanReview'));
@@ -54,7 +56,7 @@ const NAV: Record<Language, Destination[]> = {
   zh: [
     { path: '/zh', label: 'Home', icon: 'home', end: true },
     { path: '/zh/plan', label: 'Plan', icon: 'calendar', wide: true },
-    { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review'] },
+    { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review', '/zh/sounds'] },
     { path: '/zh/dictionary', label: 'Dictionary', icon: 'search', due: 'writing', also: ['/zh/practice'] },
     { path: '/zh/flashcards', label: 'Flashcards', icon: 'cards' },
   ],
@@ -144,7 +146,7 @@ export function App() {
   // They keep its navigation too. Only the language picker, before any language is chosen, has none.
   const showNav = (pathLanguage ?? last) !== null;
   // Course lessons and quizzes are full screen; the page has its own close button.
-  const immersive = /^\/(?:ko|zh)\/(lessons\/[^/]+|review)$/.test(pathname);
+  const immersive = /^\/(?:ko|zh)\/(lessons\/[^/]+|sounds\/[^/]+|review)$/.test(pathname);
 
   // Before children paint: the writing canvas reads its colors from the active skin.
   useLayoutEffect(() => {
@@ -228,6 +230,8 @@ export function App() {
             <Route path="/zh/plan" element={<Lazy label="your plan"><StudyPlanPage key="zh" language="zh" /></Lazy>} />
             <Route path="/zh/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage key="zh" language="zh" /></Lazy>} />
             <Route path="/zh/review" element={<Lazy label="review"><LessonReviewPage /></Lazy>} />
+            <Route path="/zh/sounds" element={<Lazy label="sounds"><SoundsPage /></Lazy>} />
+            <Route path="/zh/sounds/:set" element={<Lazy label="sounds"><SoundRoundPage /></Lazy>} />
             <Route path="/zh/dictionary/:lessonId" element={<Lazy label="lesson"><LessonPage /></Lazy>} />
             <Route path="/zh/dictionary" element={<DictionaryPage />} />
             {/* Vocabulary and Radicals became the Dictionary. */}
@@ -240,7 +244,7 @@ export function App() {
             <Route path="/zh/flashcards/decks/new" element={<DeckEditorPage />} />
             <Route path="/zh/flashcards/decks/:deckId" element={<DeckEditorPage />} />
 
-            <Route path="/ko" element={<KoreanHomePage />} />
+            <Route path="/ko" element={<Lazy label="home page"><KoreanHomePage /></Lazy>} />
             <Route path="/ko/lessons" element={<Lazy label="lessons"><KoreanLessonsPage /></Lazy>} />
             <Route path="/ko/lessons/:slug" element={<Lazy label="lesson"><KoreanUnitPage /></Lazy>} />
             <Route path="/ko/review" element={<Lazy label="review"><KoreanReviewPage /></Lazy>} />

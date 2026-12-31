@@ -1,13 +1,59 @@
 # Handoff — trạng thái dự án và việc cần làm
 
-Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
+Cập nhật: 2027-01-01. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
 
-## Mới nhất: câu hỏi áp dụng từ vựng, đợt 1 (2026-12-31, đã push lên `hgt`)
+## Mới nhất: đường thanh điệu (2027-01-01)
+
+- **Người dùng thích** đường cao độ trong trang nghe thử giọng và muốn đưa vào web cho đẹp hơn: `ToneLine.tsx`, có ở trang Sounds và câu nghe âm trong Unit 1, bấm nghe thì đường tự chạy. Chỉ là hình, không giảng lý thuyết.
+
+## Giọng dự phòng tiếng Trung và bộ yì (2027-01-01)
+
+- **Người dùng chốt:** giọng của trình duyệt là giọng chính, giọng E (Kokoro số 32) là giọng dự phòng cho máy không có giọng tiếng Trung, ví dụ khi mở link ngay trong app Facebook trên Android. Bản ghi âm của Đài Loan đã bỏ hẳn, cả phần ghi nguồn.
+- **Giọng dự phòng đọc** các âm của trang Sounds, mọi từ HSK 1, từng chữ, phần gợi âm và bộ thủ. Câu và hội thoại chưa có. Cách tạo thêm: `scripts/voice/README.md`.
+- **Đã đo, chưa ai nghe hết:** thanh điệu, phụ âm đầu và độ dài được máy đo; chưa có người bản ngữ nghe.
+- **Bộ yì (阝 bên phải)** dạy lại theo nội dung của người dùng: 邑 = 囗 tường thành + 卩 người quỳ, rút gọn thành 阝, rồi so với bộ fù (阝 bên trái). Nguyên văn nằm trong mục đóng "More about 阝", đừng viết lại.
+
+## Study plan theo từng tuần (2026-12-31)
+
+- **Người dùng yêu cầu** chỉ hiện một tuần; học xong hết tuần đó mới tạo tuần mới; học vượt thì tuần sau nhiều hơn; học chậm thì giữ nguyên, không đổi gì; bấm được nội dung của các ngày kế tiếp; không có nút "keep going".
+- **Cách tính tốc độ:** số ngày có bài mới trong tuần chia cho số ngày học đã trôi qua đến lúc xong, tối đa gấp 2 mỗi tuần, tổng tối đa gấp 4 và 3 giờ mỗi ngày. Không bao giờ giảm.
+- **Lưu ở** `week` trong cài đặt plan (`src/lib/studyWeek.ts`), nên đồng bộ được mà không cần sửa Supabase. Từ ôn vẫn theo lịch nhớ và chỉ hiện ở hôm nay.
+- **Đổi cài đặt** (cấp, số phút, checkpoint) thì tuần được làm lại từ hôm nay; chỉ đổi ngày đích thì tuần giữ nguyên.
+
+## Đủ TOPIK 1–6 và sửa nét Hangul (2026-12-31)
+
+- **Người dùng yêu cầu** viết nốt các cấp TOPIK còn lại, sửa nét chữ ㅅ và các khe hở giữa nét, bỏ thẻ từng chữ cái (silent, a, n) từ TOPIK 1, hoạt ảnh chậm lại ở cả hai ngôn ngữ.
+- **Nội dung mới:** TOPIK 3 (unit 17–23, 42 bài, 305 từ), TOPIK 4 (24–30, 42 bài, 301 từ), TOPIK 5 (31–36, 36 bài, 258 từ), TOPIK 6 (37–42, 36 bài, 258 từ). Toàn khoá có 252 bài, 1.927 từ. Bảng ngữ pháp theo unit ở `docs/research/korean-curriculum.md`.
+- **Chưa có người bản ngữ soát.** TOPIK 5 và 6 cần soát kỹ nhất vì có nhiều văn phong cổ và trang trọng.
+- **Số từ trong Lessons ít hơn nhiều so với kỳ thi** TOPIK 3–6; phần còn lại nằm trong Dictionary.
+- **Thẻ từng chữ cái** chỉ còn trong các unit Hangul. ㅇ câm đã được dạy ở unit nguyên âm và phụ âm.
+- **Tải trang:** bài tiếng Hàn chỉ tải khi mở phần tiếng Hàn. Sửa bài xong phải chạy `npm run course`.
+
+## Lessons tiếng Hàn chia theo TOPIK 1 và 2 (2026-12-31)
+
+- **Người dùng yêu cầu** chia Lessons tiếng Hàn theo cấp TOPIK, dựa trên giáo trình bài bản, làm TOPIK 1 và 2.
+- **TOPIK 1:** unit 1–9, 54 bài, 472 từ (6 unit cũ cộng 3 unit mới 7–9). **TOPIK 2:** unit 10–16, 42 bài, 333 từ. Hangul vẫn là tab đầu. Tiến độ cũ giữ nguyên, kế hoạch đã lưu với tên `Part 1` tự chuyển thành `TOPIK 1`.
+- **Căn cứ:** 45 điểm ngữ pháp cấp 1 và 45 điểm cấp 2 theo Chương trình chuẩn tiếng Hàn quốc tế, lấy từ hai trang tổng hợp (không mở được bản gốc của Viện Quốc ngữ). TOPIK không có danh sách chính thức. Chi tiết ở `docs/research/korean-curriculum.md`.
+- **Số từ còn ít hơn chuẩn** (khoảng 735 từ cấp 1 và 1.100 từ cấp 2); phần còn lại nằm trong Dictionary.
+- **Nét chữ Hangul:** hết đường cắt giữa các nét; góc vuông khít.
+- **Study plan** hiện phần trăm hoàn thành của hôm nay (tính theo thời gian), không hiện phần trăm đúng.
+- **Chưa có người bản ngữ soát** 60 bài mới.
+
+## Luyện nghe âm tiếng Trung, đợt 2 (2026-12-31)
+
+- **Người dùng muốn** đưa thanh điệu, phụ âm, nguyên âm trở lại dưới dạng thực hành: nghe rồi chọn. Không hỏi lý thuyết, không có trang giảng.
+- **Unit 1:** mỗi phần có 1–2 câu "Which one did you hear?" lấy từ các từ của bài (riêng phần cuối bài số có thể không có, vì đã đủ câu). Âm được phát là ngẫu nhiên trong nhóm. Trả lời xong thì nghe lại từng lựa chọn để so. Nút "Can't listen now" bỏ các câu nghe còn lại, không tính sai.
+- **Trang luyện âm** `/zh/sounds`: 8 nhóm âm, lượt 10 câu. Không lưu điểm. Vào từ Lessons và trang chủ.
+- **Một giọng xuyên suốt** (người dùng yêu cầu, đừng thêm giọng khác): giọng tiếng Trung của trình duyệt, cũng là giọng đọc từ trong bài. Mỗi âm được đọc qua một chữ Hán (`SPOKEN` trong `sounds.ts`). Người dùng chê bản ghi âm vì thanh 3 bị kéo dài (trung bình 1,27 giây, thanh 4 chỉ 0,66 giây).
+- **(Đã thay bằng giọng E, xem mục trên)** Bản ghi âm chỉ là dự phòng cho máy không có giọng tiếng Trung, chỉ còn giọng nữ: `public/sounds`, tải bằng `npm run sounds`. Nguồn: tập dữ liệu 5961 của Bộ Phát triển số Đài Loan, giấy phép dữ liệu mở v1.0, dùng thương mại được nhưng **bắt buộc ghi nguồn** (About và `SOURCE.txt`, đừng xoá).
+- **Không dùng** lu, lü, nu, nü, e, er: nguồn dùng chung một file cho hai âm nên không biết là âm nào.
+- **Chưa có người bản ngữ nghe thử** cả hai nguồn âm.
+
+## Câu hỏi áp dụng từ vựng, đợt 1 (2026-12-31, đã push lên `hgt`)
 
 - **Người dùng thấy** quiz dạy từ tốt nhưng chưa dạy cách dùng, và đã duyệt kế hoạch ba đợt.
 - **Đợt 1 đã làm (chỉ HSK 1):** câu dùng từ trong câu hoặc tình huống tăng từ 18% lên 42%, số câu mỗi phần giữ nguyên (khoảng 15). Bốn dạng: điền từ mới vào câu, chọn câu đáp lại, tình huống thì nói gì, xếp câu có mảnh thừa.
 - **Dữ liệu:** `src/data/chinese/hsk1-uses.txt`, viết tay, chưa có người bản ngữ soát.
-- **Đợt 2, chưa làm:** câu nghe chọn thanh, phụ âm, nguyên âm bằng giọng người thật ở Unit 1 và một trang luyện âm; không hỏi lý thuyết. Ứng viên âm thanh: repo carr-engineering/shenzhen-mandarin-audio (hai giọng, phần âm tiết tương thích CC BY 4.0), phải kiểm tra giấy phép gốc và nghe thử. Bộ hugolpz/audio-cmn ghi giấy phép không rõ, đừng dùng khi chưa hỏi tác giả.
 - **Đợt 3, chưa làm:** thu giọng, nghe lại, vẽ đường thanh điệu trong trình duyệt, không tính điểm.
 
 ## Sửa bài 3 và thêm bài tập bộ thủ (2026-12-31, đã push lên `hgt`)
@@ -54,6 +100,7 @@ Cập nhật: 2026-12-24. File này giữ lại context của các phiên làm v
 - **Trang:** `/zh/plan` (lịch theo tuần, việc hôm nay, số ngày còn lại) và `/zh/plan/settings` (cấp, ngày đích, phút mỗi thứ, checkpoint, làm lại kế hoạch; dự đoán ngày xong cập nhật khi chỉnh). Trang chủ có thẻ "Today's plan". Trên điện thoại vào từ trang chủ vì thanh dưới chỉ chứa 5 mục.
 - **Cách tính:** `src/lib/studyPlan.ts` chạy trước lịch ôn Leitner, mỗi ngày xếp từ đến hạn trước rồi mới tới bài mới. Không lưu lịch, chỉ lưu cài đặt và nhật ký việc đã xong, nên không cần sửa Supabase.
 - **Người dùng đã yêu cầu bỏ** phần Focus (tỉ lệ bài mới/ôn, chọn loại ôn) và mục "How words come back", đừng thêm lại. Tỉ lệ cố định: ôn tối đa 40% thời gian mỗi ngày khi còn bài mới.
+- **Gộp dòng (2026-12-31):** người dùng chê trang quá dài vì mỗi phần học là một thẻ. Giờ mỗi ngày có một dòng cho mọi việc đã xong (không kèm phần trăm) và một dòng cho các bài mới, trang chủ cũng vậy. Đừng liệt kê từng phần lại.
 - **Chưa đo:** số phút mỗi việc là ước lượng (ôn 12 giây một thẻ, viết 24 giây một từ, mỗi phần bài 5 phút cộng 1 phút mỗi từ mới).
 
 ## Dictionary: gộp Vocabulary và Radicals (2026-12-30, đã push lên `hgt`)

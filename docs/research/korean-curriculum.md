@@ -193,3 +193,58 @@ Các dạng chọn tiểu từ và chia động từ cần một bộ quy tắc 
 1. **Phạm vi lần này:** chỉ làm Phần 1 (36 bài A1) trước, hay cả Phần 2?
 2. **Ngôn ngữ giải thích ngữ pháp:** tiếng Anh như toàn bộ giao diện hiện tại, hay tiếng Việt?
 3. **Cách gom bài:** theo chủ đề như đề xuất ở mục 4, hay giữ đúng thứ tự ngữ pháp của Mirinae Lv.1?
+
+## 9. Chia theo TOPIK (2026-12-31)
+
+**Nguồn:** danh sách ngữ pháp theo cấp của [Shadowing Korean](https://shadowingkorean.com/korean-grammar-list/) và Korean Path ([cấp 1](https://koreanpath.com/grammar/topik-1/), [cấp 2](https://koreanpath.com/grammar/topik-2/)). Shadowing Korean ghi rõ là theo Chương trình chuẩn tiếng Hàn quốc tế (Viện Quốc ngữ, 2017); hai danh sách giống nhau ở 45 + 45 điểm. Không đọc được bản gốc của Viện, và TOPIK không công bố danh sách chính thức.
+
+| Cấp | Unit | Ngữ pháp mới |
+| --- | --- | --- |
+| TOPIK 1 | 1–6 | Đã có: 이에요, 은/는, 이/가, 을/를, 에/에서, -아요, -았어요, -고, -지만, -고 싶다, -(으)ㄹ까요, -(으)ㄹ 수 있다… |
+| TOPIK 1 | 7 Around town | (으)로, -(으)러, 에게/한테, -(으)려고, 보다 |
+| TOPIK 1 | 8 Feeling well | -아서, -아야 하다, -(으)니까, -고 있다, -기 전에, -(으)ㄴ 후에 |
+| TOPIK 1 | 9 Polite and formal | -(으)시-, 께서, -겠-, -지 못하다, -(으)ㅂ시다, -(으)십시오, -고요 |
+| TOPIK 2 | 10 Describing things | -(으)ㄴ/-는/-(으)ㄹ + danh từ, -는 것, -기, 처럼, -게 |
+| TOPIK 2 | 11 Experiences | -아 보다, -(으)ㄴ 적이 있다, -(으)ㄹ 때, -(으)면서, -는 동안, -(으)ㄴ 지 |
+| TOPIK 2 | 12 Favors and rules | -아 주다, -(으)ㄹ게요, -아도 되다, -지 말다, -(으)ㄹ래요 |
+| TOPIK 2 | 13 Real conversation | -네요, -는군요, -지요, -는데, -는데요, nói thân mật |
+| TOPIK 2 | 14 Conditions and choices | -(으)면, -기 때문에, -거나, (이)나, -다가, 밖에, -(으)ㄹ 수밖에 없다 |
+| TOPIK 2 | 15 Changes and guesses | -기로 하다, -게 되다, -는 것 같다, -아 있다, -(으)ㄹ까 보다 |
+| TOPIK 2 | 16 Letters and notices | 께, 에게서/한테서, 마다, 에서부터, 에다가, 에게로, -(으)ㅁ, -(으)ㄹ 것, (이)나 |
+
+Câu ví dụ và hội thoại tự viết, chưa có người bản ngữ soát. Số từ dạy trong Lessons: 472 (TOPIK 1) và 333 (TOPIK 2), ít hơn mức chuẩn khoảng 735 và 1.100.
+
+### TOPIK 3–6
+
+**Nguồn:** cùng danh sách của Shadowing Korean (67, 66, 56, 56 điểm), dựa trên "국제 통용 한국어 표준 교육과정 적용 연구(4단계)" (2017), Viện Quốc ngữ Hàn Quốc, giấy phép KOGL loại 1 (được dùng, phải ghi nguồn; đã ghi ở trang About). Vài đuôi câu hiếm chỉ được nhắc trong phần giải thích của bài gần nghĩa nhất, không có bài riêng.
+
+| Cấp | Unit | Ngữ pháp mới |
+| --- | --- | --- |
+| TOPIK 3 | 17 Getting things done | -자마자 · -고 나서; -기 위해서 · -(으)ㄴ 다음에; -(으)려면 · -아야/어야; -도록 · -(으)면 안 되다; -는 중이다 · -(으)려다가 |
+| TOPIK 3 | 18 Wishes and feelings | -(으)면 좋겠다 · -고 싶어 하다; -아지다/어지다 · -아/어 보이다; -아야겠다/어야겠다 · -아야지/어야지; -거든요 · -잖아요; -기는요 · N요 |
+| TOPIK 3 | 19 Passing on news | -는다고 하다 · -다고 하다; -(으)라고 하다 · -자고 하다 · 보고; -냐고 하다 · (이)라고; 에 대해서 · (으)로부터; 대로 · -다고 (reason) |
+| TOPIK 3 | 20 Reasons and results | -느라고 · -아/어 가지고; -(으)ㄹ 텐데 · -(으)ㄹ 테니까; -았더니/었더니 · -(으)니; -(으)ㄴ 결과 · -고 말다; -아도/어도 · 만 아니면 |
+| TOPIK 3 | 21 Comparing and weighing | 만큼 · 같이; -는 대신에 · -는 만큼; -는 반면에 · -(으)나; -는 편이다 · 뿐; -는다거나 · (이)고 (이)고 |
+| TOPIK 3 | 22 Clues and memories | -나 보다 · -는가 보다; -는 모양이다 · -거든; -던 · -았었/었었-; -던데요 · -다가; -아/어 오다 · -아/어 가다 |
+| TOPIK 3 | 23 Friends and helping out | -아/어 놓다 · -아/어 두다; -아/어 드리다 · -아/어다가; -게 하다; -자 · -니? · 아/야 · -는구나; -는다/ㄴ다 · -다 |
+| TOPIK 4 | 24 Working life | -는 대로 · -는 사이에; -는 김에 · -고 해서; (으)로서 · (으)로써; -고자 · -(으)며; -(으)므로 · -기에 |
+| TOPIK 4 | 25 Causes and close calls | -는 바람에 · -는 통에; -는 탓에 · (으)로 인해서; -아서인지/어서인지 · -더니; -(으)ㄹ 뻔하다 · -아/어 버리다; -는 줄 알았다 · -는 줄 몰랐다 |
+| TOPIK 4 | 26 Facts and figures | 에 따르면 · 에 의하면 · 에 따라; 에 비해서 · 치고; -(으)면 -(으)ㄹ수록 · N(이)면 N; -는지 · -든지; -다시피 · -듯이 |
+| TOPIK 4 | 27 Making your point | 은/는커녕 · 마저 · 까지; (이)라도 · (이)나마; (이)야 · -거니와; -고도 · -고서; -(으)ㄹ 따름이다 · 만 같아도 |
+| TOPIK 4 | 28 Retelling and reacting | -대요 · -래요 · -냬요 · -재요; -는다면서요? · -는다니?; -더라 · -더군요; -다니요 · -던데; -나요? · -게요? · -고요? |
+| TOPIK 4 | 29 If, even if and regrets | -는다면 · -는 한; -더라도 · -(으)ㄹ래야; -고 보니 · -고 보면; -아/어 대다 · -고 들다; -(으)ㄹ걸 (그랬다) |
+| TOPIK 4 | 30 Impressions and advice | -는 듯 · -(으)ㄹ 모양이다; -나 싶다 · -는가 싶다; (이)며 · -는다거나 하다; -(으)ㄹ걸요; -아라/어라 · -아야지요/어야지요 |
+| TOPIK 5 | 31 Noticing things | -곤 하다 · -더라고요; -길래 · -는다기에 · -자기에; 따라 · -데요; -는걸요 · -(으)려고요?; -다니요? · -(으)라니요? |
+| TOPIK 5 | 32 How the world works | -게 마련이다 · -는 법이다; -기 나름이다 · -기에 따라; -기(가) 쉽다 · -다가는; -는 이상 · -게 생겼다; -느니 (차라리) · -지 |
+| TOPIK 5 | 33 Building an argument | -(으)ㄹ뿐더러 · -는 데다가; 조차 · 은/는 말할 것도 없고; (이)라든가 · -기만 하다; -(으)ㄹ 만하다 · 을/를 가지고; -는 동시에 · -는 가운데 |
+| TOPIK 5 | 34 In spite of everything | -는데도 · -는데도 불구하고; 에도 불구하고 · -(으)ㄹ지라도; -(으)ㄹ 테지만 · -(으)면 몰라도; -(으)ㄹ 테면 · -고말고요; -(으)ㄴ 채로 |
+| TOPIK 5 | 35 Outcomes and appearances | -(으)ㄴ 나머지 · -아/어 내다; -기(가) 바쁘게 · -았던/었던; -(으)ㄹ 법하다 · -(으)려나 보다; -는 척하다 · -는 체하다; -는 듯하다 |
+| TOPIK 5 | 36 Speaking and writing styles | -다 · -는가; 에 관해 · -기에 앞서; -(으)ㄹ 테다 · -는다는 것이; -거라 · -네; -(으)ㄹ 전망이다 · -는 것으로 알려졌다 |
+| TOPIK 6 | 37 Linking ideas with care | -건대 · -건만; -되 · -디; -느니만큼 · (이)라야; -자니 · -자면; -거들랑 · -걸랑 · -는다고 |
+| TOPIK 6 | 38 Resolve and concession | -(으)ㄴ들 · -(으)ㄹ망정; -기로서니 · -는 한이 있어도; -(으)ㄹ 바에야 · -(으)려도; -(으)련만 · 마는; -노라면 · -(으)ㄹ라치면 |
+| TOPIK 6 | 39 Sharp words | -기 일쑤이다 · -기 짝이 없다; -는 마당에 · -(으)래서야; 을/를 막론하고 · -는다는; (이)라고는 · 깨나; -아/어 치우다 · -는다던가 |
+| TOPIK 6 | 40 Voices of drama and history | -게 · -나 · -(으)세; -오 · -소; -구려 · -는구려; -는구먼 · -구만 · 그려; -게? · -던? · -던가? |
+| TOPIK 6 | 41 The language of literature | -(으)리라 · -(으)리오; -(이)라 · -아라/어라 · 을랑; -(으)니 … -(으)랴 · -는가; -(으)리라는 · -(으)리라고; (이)라면 · (이)란 |
+| TOPIK 6 | 42 Words of a scholar | (이)라고 할 수 있다 · 이른바; -던가; 을/를 비롯하여 · 에 걸쳐; (으)로 하여금 -게 하다; -는 셈이다 · -(으)ㅁ에 따라 |
+
+Thêm ngoài danh sách ở TOPIK 5–6 vì cần cho phần viết và đọc báo: -(으)ㄹ 전망이다, -는 것으로 알려졌다, 을/를 비롯하여, 에 걸쳐, (으)로 하여금, -는 셈이다, -(으)ㅁ에 따라.

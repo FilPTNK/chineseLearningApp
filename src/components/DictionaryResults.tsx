@@ -14,13 +14,13 @@ const RADICALS_SHOWN = 6;
 interface RowProps {
   word: DictionaryWord;
   language: Language;
-  voice: boolean;
   level?: string;
   /** The lesson that teaches writing it. */
   to?: string;
 }
 
-export function WordRow({ word, language, voice, level, to }: RowProps) {
+export function WordRow({ word, language, level, to }: RowProps) {
+  const voice = useVoice(language, word.hanzi);
   return (
     <li className="word-row">
       <span className="word-row__hanzi" lang={LANGUAGE_INFO[language].lang}>{word.hanzi}</span>
@@ -50,7 +50,6 @@ export function WordRow({ word, language, voice, level, to }: RowProps) {
 
 /** Words and radicals that match a search. */
 export function DictionaryResults({ query }: { query: string }) {
-  const voice = useVoice('zh');
   const [words, setWords] = useState<DictionaryWord[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -103,7 +102,6 @@ export function DictionaryResults({ query }: { query: string }) {
                   key={w.id}
                   word={w}
                   language="zh"
-                  voice={voice}
                   level={lesson && levelName(lesson.hsk)}
                   to={lesson && `/zh/dictionary/${lesson.id}?word=${encodeURIComponent(w.id)}`}
                 />

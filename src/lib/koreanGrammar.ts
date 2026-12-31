@@ -1,6 +1,6 @@
 /**
- * A small Korean grammar engine for the beginner course: it attaches particles to nouns and
- * conjugates verbs and adjectives into the endings taught in Part 1. It covers the common
+ * A small Korean grammar engine for the course: it attaches particles to nouns and
+ * conjugates verbs and adjectives into the endings of TOPIK 1 and 2. It covers the common
  * irregular groups (ㅂ, ㄷ, 르, 으, ㅅ, ㅎ and ㄹ stems) so exercises and their wrong answers
  * can be generated instead of typed by hand.
  */
@@ -103,7 +103,7 @@ export function particlePair(noun: string, particle: Exclude<Particle, 'not'>): 
 // ── Verbs and adjectives ──
 
 /** ㅂ stems that turn ㅂ into 우 (덥다 → 더워요). 입다, 잡다 and 좁다 are regular. */
-const B_IRREGULAR = new Set(['덥', '춥', '맵', '쉽', '어렵', '가깝', '무겁', '가볍', '귀엽', '반갑', '고맙', '즐겁', '더럽', '아름답', '눕', '굽', '돕', '곱', '싱겁', '부럽', '시끄럽', '뜨겁', '차갑', '두껍', '밉']);
+const B_IRREGULAR = new Set(['덥', '춥', '맵', '쉽', '어렵', '가깝', '무겁', '가볍', '귀엽', '반갑', '고맙', '즐겁', '더럽', '아름답', '눕', '굽', '돕', '곱', '싱겁', '부럽', '시끄럽', '무섭', '외롭', '그립', '새롭', '뜨겁', '차갑', '두껍', '밉']);
 /** ㄷ stems that turn ㄷ into ㄹ before a vowel (듣다 → 들어요). 받다 and 닫다 are regular. */
 const D_IRREGULAR = new Set(['듣', '걷', '묻', '싣', '깨닫']);
 /** ㅅ stems that drop ㅅ before a vowel (짓다 → 지어요). 웃다 and 씻다 are regular. */
@@ -167,6 +167,13 @@ export function infinitive(verb: string): string {
   }
 }
 
+/** Whether a form only leaves out a contraction: 주었어요 for 줬어요, 마시어요 for 마셔요. Those are right too. */
+export function isLongForm(verb: string, form: string): boolean {
+  const stem = stemOf(verb);
+  const { medial, final } = lastSyllable(stem)!;
+  return final === '' && 'ㅗㅜㅣㅚ'.includes(medial) && /^[아어었았]/.test(form.slice(stem.length)) && form.startsWith(stem) && BRIGHT.has(medial) === /^[아았]/.test(form.slice(stem.length));
+}
+
 type EuStem = { base: string; kind: 'vowel' | 'consonant' | 'l' };
 
 /** The stem before an ending that starts with (으): ㄹ stems and irregulars change here. */
@@ -190,6 +197,25 @@ function withL(verb: string, rest: string): string {
   return base + rest;
 }
 
+/** Adds an ending that starts with -(으). ㄹ stems drop ㄹ (사니까), but keep it before 러, 려고 and 면. */
+function withEu(verb: string, rest: string, keepsL = false): string {
+  const { base, kind } = euStem(verb);
+  if (kind === 'consonant') return base + '으' + rest;
+  return (kind === 'l' && !keepsL ? withFinal(base, '') : base) + rest;
+}
+
+/** Adds an ending that starts with -(으) and closes the stem: 가 → 간, 먹 → 먹은, 만들 → 만든. */
+function closed(verb: string, final: string, open: string, rest: string): string {
+  const { base, kind } = euStem(verb);
+  return (kind === 'consonant' ? base + open : withFinal(base, final)) + rest;
+}
+const withN = (verb: string, rest: string) => closed(verb, 'ㄴ', '은', rest);
+const withB = (verb: string, rest: string) => closed(verb, 'ㅂ', '읍', rest);
+/** 만들다 keeps its ㄹ: 만듦. */
+const withM = (verb: string) => (euStem(verb).kind === 'l' ? withFinal(euStem(verb).base, 'ㄻ') : closed(verb, 'ㅁ', '음', ''));
+/** ㄹ also drops before an ending that starts with ㄴ: 만드는, 사네요. */
+const beforeN = (stem: string) => (lastSyllable(stem)!.final === 'ㄹ' ? withFinal(stem, '') : stem);
+
 export type Ending =
   | 'polite'
   | 'past'
@@ -203,7 +229,48 @@ export type Ending =
   | 'cannot'
   | 'not'
   | 'and'
-  | 'but';
+  | 'but'
+  | 'because'
+  | 'since'
+  | 'must'
+  | 'doing'
+  | 'before'
+  | 'after'
+  | 'intend'
+  | 'purpose'
+  | 'honorific'
+  | 'guess'
+  | 'formalSuggest'
+  | 'formalRequest'
+  | 'unable'
+  | 'if'
+  | 'wow'
+  | 'right'
+  | 'promise'
+  | 'wouldLike'
+  | 'describe'
+  | 'that'
+  | 'thatDid'
+  | 'thatWill'
+  | 'adverb'
+  | 'tryIt'
+  | 'haveDone'
+  | 'favor'
+  | 'may'
+  | 'dont'
+  | 'background'
+  | 'reason'
+  | 'when'
+  | 'while'
+  | 'or'
+  | 'decide'
+  | 'become'
+  | 'seem'
+  | 'during'
+  | 'interrupted'
+  | 'noChoice'
+  | 'noun'
+  | 'casual';
 
 /** Plain-English names for the endings, used in exercise prompts. */
 export const ENDING_NAMES: Record<Ending, string> = {
@@ -220,9 +287,50 @@ export const ENDING_NAMES: Record<Ending, string> = {
   not: 'does not (-지 않아요)',
   and: 'and (-고)',
   but: 'but (-지만)',
+  because: 'because, and then (-아/어서)',
+  since: 'because, since (-(으)니까)',
+  must: 'must (-아/어야 해요)',
+  doing: 'is doing (-고 있어요)',
+  before: 'before (-기 전에)',
+  after: 'after (-(으)ㄴ 후에)',
+  intend: 'is going to (-(으)려고 해요)',
+  purpose: 'in order to (-(으)러)',
+  honorific: 'honorific past (-(으)셨어요)',
+  guess: 'must be, will (-겠어요)',
+  formalSuggest: 'formal “let’s” (-(으)ㅂ시다)',
+  formalRequest: 'formal request (-(으)십시오)',
+  unable: 'cannot (-지 못해요)',
+  if: 'if, when (-(으)면)',
+  wow: 'surprise (-네요)',
+  right: 'right? (-지요?)',
+  promise: 'I’ll do it (-(으)ㄹ게요)',
+  wouldLike: 'would you like to? (-(으)ㄹ래요?)',
+  describe: 'describing word before a noun (-(으)ㄴ)',
+  that: 'before a noun, present (-는)',
+  thatDid: 'before a noun, past (-(으)ㄴ)',
+  thatWill: 'before a noun, future (-(으)ㄹ)',
+  adverb: 'in a … way (-게)',
+  tryIt: 'try (-아/어 보세요)',
+  haveDone: 'have ever (-(으)ㄴ 적이 있어요)',
+  favor: 'do it for me (-아/어 주세요)',
+  may: 'may (-아/어도 돼요)',
+  dont: 'don’t (-지 마세요)',
+  background: 'but, and so (-는데)',
+  reason: 'because (-기 때문에)',
+  when: 'when (-(으)ㄹ 때)',
+  while: 'while (-(으)면서)',
+  or: 'or (-거나)',
+  decide: 'decide to (-기로 했어요)',
+  become: 'come to (-게 됐어요)',
+  seem: 'seems to (-는 것 같아요)',
+  during: 'while (-는 동안)',
+  interrupted: 'while, then (-다가)',
+  noChoice: 'have no choice but to (-(으)ㄹ 수밖에 없어요)',
+  noun: 'written noun (-(으)ㅁ)',
+  casual: 'casual (-아/어)',
 };
 
-/** Conjugates a dictionary form (먹다) into one of the endings taught in Part 1. */
+/** Conjugates a dictionary form (먹다) into one of the endings taught in the course. */
 export function conjugate(verb: string, ending: Ending): string {
   const stem = stemOf(verb);
   switch (ending) {
@@ -261,5 +369,87 @@ export function conjugate(verb: string, ending: Ending): string {
       return stem + '고';
     case 'but':
       return stem + '지만';
+    case 'because':
+      return infinitive(verb) + '서';
+    case 'since':
+      return withEu(verb, '니까');
+    case 'must':
+      return infinitive(verb) + '야 해요';
+    case 'doing':
+      return stem + '고 있어요';
+    case 'before':
+      return stem + '기 전에';
+    case 'after':
+      return withN(verb, ' 후에');
+    case 'intend':
+      return withEu(verb, '려고 해요', true);
+    case 'purpose':
+      return withEu(verb, '러', true);
+    case 'honorific':
+      return HONORIFIC[stem] ? HONORIFIC[stem] + '셨어요' : withEu(verb, '셨어요');
+    case 'guess':
+      return stem + '겠어요';
+    case 'formalSuggest':
+      return withB(verb, '시다');
+    case 'formalRequest':
+      return HONORIFIC[stem] ? HONORIFIC[stem] + '십시오' : withEu(verb, '십시오');
+    case 'unable':
+      return stem + '지 못해요';
+    case 'if':
+      return withEu(verb, '면', true);
+    case 'wow':
+      return beforeN(stem) + '네요';
+    case 'right':
+      return stem + '지요?';
+    case 'promise':
+      return withL(verb, '게요');
+    case 'wouldLike':
+      return withL(verb, '래요?');
+    case 'describe':
+      return withN(verb, '');
+    case 'that':
+      return beforeN(stem) + '는';
+    case 'thatDid':
+      return withN(verb, '');
+    case 'thatWill':
+      return withL(verb, '');
+    case 'adverb':
+      return stem + '게';
+    case 'tryIt':
+      return infinitive(verb) + ' 보세요';
+    case 'haveDone':
+      return withN(verb, ' 적이 있어요');
+    case 'favor':
+      return infinitive(verb) + ' 주세요';
+    case 'may':
+      return infinitive(verb) + '도 돼요';
+    case 'dont':
+      return stem + '지 마세요';
+    case 'background':
+      return beforeN(stem) + '는데';
+    case 'reason':
+      return stem + '기 때문에';
+    case 'when':
+      return withL(verb, ' 때');
+    case 'while':
+      return withEu(verb, '면서', true);
+    case 'or':
+      return stem + '거나';
+    case 'decide':
+      return stem + '기로 했어요';
+    case 'become':
+      return stem + '게 됐어요';
+    case 'seem':
+      return beforeN(stem) + '는 것 같아요';
+    case 'during':
+      return beforeN(stem) + '는 동안';
+    case 'interrupted':
+      return stem + '다가';
+    case 'noChoice':
+      return withL(verb, ' 수밖에 없어요');
+    case 'noun':
+      return withM(verb);
+    case 'casual':
+      return infinitive(verb);
   }
 }

@@ -7,6 +7,9 @@ import { getCourseLesson, KOREAN_COURSE } from '../lib/koreanCourse';
 import { fill } from '../lib/koreanLesson';
 import { exerciseQuestion, orderQuestion } from '../lib/courseQuiz';
 
+const { playSyllable } = vi.hoisted(() => ({ playSyllable: vi.fn() }));
+vi.mock('../lib/recordings', () => ({ playSyllable, stopRecording: () => {} }));
+
 const question = (id: string, options: string[]): Question => {
   const item = getHangulItem(id)!;
   return { kind: 'read', item, answer: item.roman, options };
@@ -174,4 +177,40 @@ it('asks for a word in a sentence, for an answer and for what to say in a moment
   fireEvent.click(screen.getByRole('button', { name: '谢谢！' }));
   expect(screen.getByRole('status')).toHaveTextContent('Not quite');
   expect(onAnswer.mock.calls.map(([q, right]) => [q.kind, right])).toEqual([['use', true], ['reply', true], ['situation', false]]);
+});
+
+describe('sound questions', () => {
+  const item = (id: string) => ({ id, text: '', roman: '', sound: '', say: '' });
+  const sound = (id: string): Question => ({ kind: 'sound', item: item(id), answer: 'hǎo', options: ['hāo', 'hǎo'], sounds: ['hao1', 'hao3'] });
+  const word: Question = { kind: 'read', item: { ...item('zh:好'), text: '好', roman: 'hǎo' }, answer: 'hǎo', options: ['hǎo', 'nǐ'] };
+  const run = (questions: Question[]) => {
+    const onAnswer = vi.fn();
+    const onFinish = vi.fn();
+    render(
+      <MemoryRouter>
+        <QuizRunner questions={questions} language="zh" label="Part 1" exitTo="/zh" onAnswer={onAnswer} onFinish={onFinish} />
+      </MemoryRouter>,
+    );
+    return { onAnswer, onFinish };
+  };
+  beforeEach(() => playSyllable.mockClear());
+
+  it('play the answer, and let every option be compared afterwards', () => {
+    run([sound('a')]);
+    expect(playSyllable.mock.calls).toEqual([['hao3']]);
+    fireEvent.click(screen.getByRole('button', { name: 'Play the sound again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'hāo' }));
+    expect(screen.getByRole('status')).toHaveTextContent('You heard hǎo. It will come back at the end.');
+    fireEvent.click(screen.getByRole('button', { name: 'Play hāo' }));
+    expect(playSyllable.mock.calls.map(([url]) => url)).toEqual(['hao3', 'hao3', 'hao1']);
+  });
+
+  it('can all be left out by someone who can’t listen, without counting as mistakes', () => {
+    const { onAnswer, onFinish } = run([word, sound('a'), sound('b')]);
+    fireEvent.click(screen.getByRole('button', { name: 'hǎo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Can’t listen now' }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onFinish).toHaveBeenCalledWith({ correct: 1, total: 1 });
+  });
 });

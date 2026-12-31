@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { loadKoreanDictionary, searchKorean, searchLetters, topikLessonOf, unitOfLetter } from '../../lib/koreanDictionary';
 import { KOREAN_VOCAB } from '../../lib/koreanVocab';
 import { textOfId } from '../../lib/language';
-import { useKoreanVoice } from '../../lib/speech';
 import type { Word } from '../../lib/types';
 import { WordRow } from '../DictionaryResults';
 
@@ -12,7 +11,6 @@ const count = (n: number, one: string) => `${n.toLocaleString('en')} ${one}${n =
 
 /** Words and letters that match a search. */
 export function KoreanResults({ query }: { query: string }) {
-  const voice = useKoreanVoice();
   const [words, setWords] = useState<Word[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -78,7 +76,6 @@ export function KoreanResults({ query }: { query: string }) {
                   key={w.id}
                   word={w}
                   language="ko"
-                  voice={voice}
                   level={lesson && KOREAN_VOCAB.levelName(lesson.hsk)}
                   to={lesson && `/ko/dictionary/${textOfId(lesson.id)}?word=${encodeURIComponent(w.id)}`}
                 />

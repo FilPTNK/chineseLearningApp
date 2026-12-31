@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HANGUL_UNITS } from '../lib/hangul';
 import { buildReviewQuiz } from '../lib/hangulQuiz';
 import { BLANK, lessonDone, nextLesson } from '../lib/course';
-import { COURSE_LESSONS, COURSE_UNITS, getCourseLesson, KOREAN_COURSE } from '../lib/koreanCourse';
+import { COURSE_LESSONS, COURSE_UNITS, getCourseLesson, KOREAN_COURSE, TOPIK_COURSE_LEVELS } from '../lib/koreanCourse';
 import { conjugate } from '../lib/koreanGrammar';
 import { lessonId } from '../lib/koreanLesson';
 import { buildLessonQuiz, buildPatternQuestion, orderQuestion, wordsOf, wrongForms } from '../lib/courseQuiz';
@@ -17,13 +17,14 @@ function seeded(seed: number) {
 }
 
 describe('course data', () => {
-  it('has six units of six lessons, each ending in a review', () => {
-    expect(COURSE_UNITS).toHaveLength(6);
+  it('has units for every TOPIK level, each of six lessons ending in a review', () => {
+    const units = Object.fromEntries(TOPIK_COURSE_LEVELS.map((level) => [level, COURSE_UNITS.filter((u) => u.level === level).length]));
+    expect(units).toEqual({ 'TOPIK 1': 9, 'TOPIK 2': 7, 'TOPIK 3': 7, 'TOPIK 4': 7, 'TOPIK 5': 6, 'TOPIK 6': 6 });
     for (const unit of COURSE_UNITS) {
       expect(unit.lessons).toHaveLength(6);
       expect(unit.lessons.map((l) => l.review)).toEqual([false, false, false, false, false, true]);
     }
-    expect(COURSE_LESSONS).toHaveLength(36);
+    expect(COURSE_LESSONS).toHaveLength(COURSE_UNITS.length * 6);
   });
 
   it('uses unique slugs that never clash with a Hangul unit', () => {

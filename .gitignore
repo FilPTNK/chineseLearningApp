@@ -15,3 +15,10 @@ CLAUDE.local.md
 video/
 # Business plans and customer notes: this repo is public
 company/
+
+# Input of scripts/voice/make.py, made by list.mjs
+scripts/voice/list.json
+__pycache__
+
+.vercel
+.env*

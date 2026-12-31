@@ -1,7 +1,7 @@
+import course from '../data/korean-outline.json';
 import type { OutlineLesson } from './chineseCourse';
 import type { Outline } from './course';
 import { HANGUL_UNITS } from './hangul';
-import { KOREAN_COURSE } from './koreanCourse';
 
 /** The Hangul units on three stages: how many units each one holds, and the letter on its screen. */
 const STAGES = [
@@ -9,8 +9,6 @@ const STAGES = [
   { title: 'More sounds', summary: 'Letters that grow out of the ones you know', screen: 'ㅋ', units: 4 },
   { title: 'Reading words', summary: 'Blocks, final consonants and real words', screen: '한', units: 5 },
 ];
-/** The word on the screen of each unit of Part 1. */
-const SCREENS: Record<string, string> = { hello: '안녕', things: '가방', 'my-day': '하루', time: '시간', food: '밥', plans: '여행' };
 
 let from = 0;
 const hangul = STAGES.map(({ units, ...stage }, i) => ({
@@ -31,13 +29,16 @@ const hangul = STAGES.map(({ units, ...stage }, i) => ({
 
 const units = [
   ...hangul,
-  ...KOREAN_COURSE.units.map((u) => ({
-    slug: u.slug,
-    level: u.level,
-    title: u.title,
-    summary: u.summary,
-    screen: SCREENS[u.slug],
-    lessons: u.lessons.map(({ id, slug, title, pattern, words }): OutlineLesson => ({ id, slug, title, pattern, words: words.length })),
+  // Written by `npm run course`, so that the pages every learner opens don't carry the lessons themselves.
+  ...course.map((u) => ({
+    ...u,
+    lessons: u.lessons.map(([slug, title, pattern, words]): OutlineLesson => ({
+      id: `ko:lesson:${slug}`,
+      slug: String(slug),
+      title: String(title),
+      pattern: String(pattern),
+      words: Number(words),
+    })),
   })),
 ];
 

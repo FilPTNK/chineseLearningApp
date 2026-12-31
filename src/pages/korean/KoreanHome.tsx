@@ -34,11 +34,11 @@ export function KoreanHomePage() {
     COURSE_LESSONS.filter((l) => lessonDone(state.srs, l)).length;
   const total = HANGUL_UNITS.length + COURSE_LESSONS.length;
   const lesson = unit ? undefined : lessonUpNext(KOREAN_COURSE.units, state);
-  const lessonParts = lesson && partProgress(state, 'Part 1', lesson);
+  const currentUnit = unitOfLesson(KOREAN_COURSE, lesson ?? COURSE_LESSONS[COURSE_LESSONS.length - 1]);
+  const lessonParts = lesson && partProgress(state, currentUnit.level, lesson);
   const sync = useSync();
   // Home shows only the unit being studied; the whole road is on the Lessons page.
-  const currentSlug = unitOfLesson(KOREAN_COURSE, lesson ?? COURSE_LESSONS[COURSE_LESSONS.length - 1]).slug;
-  const currentRoad = courseRoad(KOREAN_COURSE, 'Part 1', state).filter((u) => u.id === currentSlug);
+  const currentRoad = courseRoad(KOREAN_COURSE, currentUnit.level, state).filter((u) => u.id === currentUnit.slug);
   const isNew = cards.length === 0;
 
   return (
@@ -87,7 +87,7 @@ export function KoreanHomePage() {
           <article className="card continue">
             <Tiles chars={[...lesson.words.map((w) => w.text).filter((ko) => [...ko].length <= 2), '한', '국', '어'].slice(0, 3)} lang="ko" />
             <div className="continue__body">
-              <p className="eyebrow">Beginner Korean · {lessonLabel(KOREAN_COURSE, lesson)}</p>
+              <p className="eyebrow">{currentUnit.level} · {lessonLabel(KOREAN_COURSE, lesson)}</p>
               <h2>{lesson.title}</h2>
               <p className="muted small" lang="ko">
                 {lesson.pattern}
@@ -111,7 +111,7 @@ export function KoreanHomePage() {
         ) : (
           <article className="card continue">
             <div className="continue__body">
-              <h2>Part 1 is done</h2>
+              <h2>TOPIK 1 to 6 are done</h2>
               <p className="muted">You have finished every lesson. Keep the words and patterns fresh with short reviews.</p>
               <Link to="/ko/review" className="btn btn-primary btn-large">
                 Review now
@@ -145,7 +145,7 @@ export function KoreanHomePage() {
       </div>
 
       <div className="section-head">
-        <h2>{unit ? 'Hangul course' : 'Beginner Korean'}</h2>
+        <h2>{unit ? 'Hangul course' : `Korean · ${currentUnit.level}`}</h2>
         <Link to="/ko/lessons" className="text-link">
           See all lessons
         </Link>

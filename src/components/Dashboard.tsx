@@ -2,13 +2,12 @@ import { Link } from 'react-router-dom';
 import { heatmapWeeks, lastDays, levelProgress, STAGES, stageCounts } from '../lib/dashboard';
 import type { Language } from '../lib/language';
 import type { Card } from '../lib/srs';
-import { dayKey } from '../lib/streak';
 import type { VocabSource } from '../lib/vocabSource';
 import { useProgress } from '../state/ProgressContext';
 import { useStudyPlan } from '../state/useStudyPlan';
 import { ChartCard, ColumnChart, DonutChart, Heatmap, ProgressBars, useContainerWidth } from './Charts';
 import { Icon } from './Icon';
-import { doneOn, minutesLabel, PlanTasks, totalMinutes } from './PlanTasks';
+import { minutesLabel, PlanTasks, totalMinutes } from './PlanTasks';
 
 const STAGE_COLORS = STAGES.map((_, i) => `var(--chart-stage-${i + 1})`);
 const STAGE_NOTES = ['Just learned or missed', 'Next review in 1 day', 'In 3 days', 'In 7 days', 'In 14 days'];
@@ -33,20 +32,19 @@ export function TodayPlan({ language }: { language: Language }) {
       </article>
     );
   }
-  const [today] = view.days;
-  const done = doneOn(view.log, dayKey(view.now));
+  const { tasks, done, rest } = view.today;
   return (
     <article className="card plan-home">
       <div className="section-head">
         <h2>Today’s plan</h2>
         <Link to={`/${language}/plan`} className="text-link">
-          See the whole plan
+          See this week
         </Link>
       </div>
       <p className="muted small">
-        {today?.tasks.length ? `~${minutesLabel(totalMinutes(today.tasks))} left` : today?.rest && !done.length ? 'Rest day' : 'Done for today'}
+        {tasks.length ? `~${minutesLabel(totalMinutes(tasks))} left` : rest && !done.length ? 'Rest day' : 'Done for today'}
       </p>
-      <PlanTasks language={language} done={done} tasks={today?.tasks ?? []} open />
+      <PlanTasks language={language} done={done} tasks={tasks} />
     </article>
   );
 }

@@ -16,7 +16,7 @@ export function PlayerTrack({ at, total }: Pick<Playback, 'at' | 'total'>) {
 }
 
 export function PlayerControls({ playback, say, language = 'zh' }: { playback: Playback; say: string; language?: Language }) {
-  const voice = useVoice(language);
+  const voice = useVoice(language, say);
   const { at, last, playing, total, replay, stepTo, toggle } = playback;
   return (
     <div className="player__controls">

@@ -1,0 +1,697 @@
+// TOPIK 6, units 37 to 42. The format is described in src/lib/koreanSource.ts.
+
+## fine-links | TOPIK 6 | Linking ideas with care | Join clauses the way careful speakers and writers do | 연결
+
+# in-my-view | As I see it | Lead with your judgment, and say what should follow but doesn't. | -건대 · -건만
+* -건대 comes after verbs of thinking, seeing or wishing: 생각건대 ("in my view"), 바라건대 ("I hope that"), 보건대 ("judging from").
+* -건만 is a literary "although": 봄이 왔건만 날씨는 여전히 춥다. What follows is not what you would expect.
+| In my view | 생각하다 → 생각건대
+| I hope | 바라다 → 바라건대
+| Although | 부르다 → 불렀건만
+- 생각건대 이 정책은 다시 검토해야 합니다. | In my view, this policy must be reviewed.
+- 바라건대 모두 건강하게 돌아오십시오. | I hope that you all come back in good health.
+- 여러 번 불렀건만 대답이 없었다. | I called many times, but there was no answer.
++ 여전히 = still, as before; 타당하다 = to be valid, reasonable; 시행하다 = to put into effect; 폐지 = abolition; 논란 = controversy; 여론 = public opinion; 신중히 = with care; 재고하다 = to reconsider
+@ 기자: 새 제도에 대한 논란이 큽니다. 어떻게 보십니까? | There is great controversy over the new system. How do you see it?
+@ 전문가: 생각건대 취지는 타당하나 너무 급하게 시행했습니다. | In my view, the aim is valid, but it was put into effect too hastily.
+@ 기자: 여러 번 경고했건만 바뀌지 않았지요. | You warned them many times, yet nothing changed.
+@ 전문가: 네, 바라건대 이제라도 재고했으면 합니다. | Yes. I hope that they will reconsider, even now.
+? ___ 내년에는 더 좋은 일이 있기를 빕니다. | I hope that better things will come next year. | 바라건대 | 바라건만 | 바라느니
+? 약을 ___ 낫지 않았다. | I took medicine, but did not recover. | 먹었건만 | 먹건대 | 먹었거든
+? 제가 ___ 두 사람은 서로 좋아합니다. | Judging from what I see, the two like each other. | 보건대 | 보건만 | 보느니
+> Spring has come, but it is still cold. | 봄이 왔건만 여전히 춥다. | 봄이 오건대 춥지 않다. | 봄이 와서 춥지 않다.
+
+# on-condition | You may go, but come back by ten | Agree with a condition, and stress a quality. | -되 · -디
+* -되 allows something and then adds a condition: 놀되 늦지는 마라 ("Play, but don't be late").
+* -디 repeats an adjective to make it stronger: 넓디넓은 바다 ("the wide, wide sea"). It works with only some adjectives: 크디큰, 맑디맑은, 쓰디쓴.
+| Condition | 가다 → 가되
+| Condition | 먹다 → 먹되
+| Stronger | 차디찬 · 희디흰
+- 자유롭게 의견을 말하되 예의를 지키십시오. | Speak your mind freely, but keep your manners.
+- 약을 먹되 하루에 세 번을 넘기지 마세요. | Take the medicine, but no more than three times a day.
+- 쓰디쓴 실패를 맛보았다. | I tasted bitter, bitter failure.
++ 넘기다 = to exceed; to turn (a page); 엄수하다 = to observe strictly; 허용하다 = to permit; 자율 = autonomy, self-rule; 통제 = control; 눈부시다 = to be dazzling; 광활하다 = to be vast; 맛보다 = to taste
+@ 학생: 선생님, 토론은 어떤 식으로 하면 됩니까? | Teacher, how should we do the debate?
+@ 선생님: 자율적으로 하되 시간은 엄수하십시오. | Do it on your own terms, but keep strictly to the time.
+@ 학생: 상대방의 말을 끊어도 됩니까? | May we interrupt the other side?
+@ 선생님: 질문은 허용하되 말이 끝난 뒤에 하십시오. | Questions are allowed, but ask them after the other person has finished.
+? 사진을 ___ 불빛은 사용하지 마십시오. | You may take photos, but do not use the flash. | 찍되 | 찍디 | 찍건대
+? 맑디___ 하늘에 새가 날고 있다. | Birds are flying in the clear, clear sky. | 맑은 | 맑되 | 맑아
+? 비판을 ___ 근거를 밝혀야 한다. | You may criticize, but you must state your grounds. | 하되 | 하디 | 하느라
+> Eat, but don't overeat. | 먹되 과식하지 마라. | 먹디 과식해라. | 먹느니 과식하겠다.
+
+# precisely-because | Because it matters this much | Give a weighty reason, and name the only thing that will do. | -느니만큼 · (이)라야
+* -느니만큼 is a formal "since, given that", and what follows is what the situation calls for: 중요한 일이니만큼. Adjectives take -(으)니만큼, nouns 이니만큼.
+* (이)라야 means "only (this) will do": 전문가라야 할 수 있다. 아니다 becomes 아니라야.
+| Verb | 기다리다 → 기다리느니만큼
+| Noun | 첫 회의이니만큼
+| Only | 어른이라야
+- 중요한 시험이니만큼 철저히 준비해야 합니다. | Given that it is an important exam, you must prepare thoroughly.
+- 많은 사람이 기대하느니만큼 부담도 큽니다. | Since many people have hopes for it, the pressure is great.
+- 회원이라야 이용할 수 있습니다. | Only members may use it.
++ 철저히 = thoroughly; 자격 = qualification; 엄중하다 = to be grave, strict; 사안 = matter, issue; 선발하다 = to select; 심사 = screening, judging; 공정하다 = to be fair; 만전을 기하다 = to take every precaution
+@ 직원: 이번 심사는 누가 맡습니까? | Who is in charge of the screening this time?
+@ 팀장: 엄중한 사안이니만큼 외부 전문가에게 맡기겠습니다. | As it is a grave matter, we will leave it to outside experts.
+@ 직원: 자격 조건이 있습니까? | Are there any requirements?
+@ 팀장: 경력이 십 년 이상이라야 합니다. 공정하게 선발합시다. | Only those with ten years of experience or more. Let's select fairly.
+? 처음 하는 ___ 천천히 하십시오. | Since it is your first time, take it slowly. | 일이니만큼 | 일이라도 | 일이건만
+? 어른___ 들어갈 수 있습니다. | Only adults can go in. | 이라야 | 이나마 | 이건대
+? 모두 ___ 꼭 성공해야 합니다. | Since everyone is hoping for it, it must succeed. | 바라느니만큼 | 바라되 | 바라디
+> Only a doctor can do that. | 의사라야 그 일을 할 수 있다. | 의사라도 그 일을 못 한다. | 의사건대 그 일을 한다.
+
+# to-do-it-or-not | Too good to throw away | Weigh both sides of an action, and put it in a word. | -자니 · -자면
+* -자니 means "if I try to do it (there's a problem)". It often comes in pairs: 먹자니 배부르고 버리자니 아깝다.
+* -자면 means "if we are to": 말하자면 ("so to speak"), 솔직히 말하자면 ("to be frank"). At the end of a sentence, it insists on a suggestion: 그만 가자면! ("I said let's go!").
+| Either way | 가자니 멀고 안 가자니 섭섭하다
+| If we are to | 비유하다 → 비유하자면
+| Insisting | 빨리 가자면!
+- 버리자니 아깝고 쓰자니 불편해요. | It's too good to throw away, but inconvenient to use.
+- 솔직히 말하자면 저는 반대입니다. | To be frank, I am against it.
+- 이 도시를 비유하자면 잠들지 않는 거인과 같다. | To use a comparison, this city is like a giant that never sleeps.
++ 비유하다 = to compare (as a figure of speech); 아깝다 = to be too good to waste; 처분하다 = to dispose of; 애물단지 = a nuisance one can't get rid of; 요컨대 = in short; 난감하다 = to be in an awkward spot; 번거롭다 = to be troublesome; 진퇴양난 = dilemma
+@ 지수: 이 피아노는 안 쳐요? | Don't you play this piano?
+@ 민수: 네, 처분하자니 아깝고 두자니 자리만 차지해요. | No. It's too good to get rid of, but if I keep it, it just takes up space.
+@ 지수: 말하자면 애물단지네요. | It's a white elephant, so to speak.
+@ 민수: 맞아요. 정말 난감해요. | Right. I really don't know what to do.
+? 혼자 ___ 심심하고 같이 가자니 귀찮아요. | It's boring to go alone, but a bother to go together. | 가자니 | 가되 | 가건대
+? 쉽게 ___ 이런 뜻입니다. | To put it simply, it means this. | 말하자면 | 말하건만 | 말하디
+? 사___ 비싸고 안 사자니 필요해요. | It's expensive to buy, but I need it. | 자니 | 되 | 라야
+> To be frank, I'm disappointed. | 솔직히 말하자면 실망했습니다. | 솔직히 말하되 실망하지 마십시오. | 솔직히 말했건만 실망했습니다.
+
+# should-you-meet | Should you see him, tell him this | Set a condition for someone, and give away an aim. | -거들랑 · -걸랑 · -는다고
+* -거들랑 is an old-fashioned -거든, "if, when", and an order follows: 도착하거들랑 연락해라. In casual Seoul speech the ending -걸랑 gives a reason: 내가 좀 바쁘걸랑 ("I'm a bit busy, see").
+* -는다고 can state an aim: 살을 뺀다고 저녁을 굶어요 ("skips dinner to lose weight"). It often hints that the effort isn't working.
+| If, when | 만나다 → 만나거들랑
+| Reason, casual | 싫다 → 싫걸랑
+| Aim | 돕다 → 돕는다고
+- 고향에 가거들랑 부모님께 안부를 전해 주게. | When you go home, give my regards to your parents.
+- 동생이 요리를 한다고 부엌을 엉망으로 만들었어요. | My younger sibling made a mess of the kitchen trying to cook.
+- 나 먼저 갈게. 약속이 있걸랑. | I'm off first. I've got plans, see.
++ 부엌일 = kitchen work; 유난을 떨다 = to make a fuss; 극성 = overzealousness; 생색내다 = to take credit for a favor; 법석 = fuss, racket; 허둥지둥 = in a flurry; 수선하다 = to mend; 서투르다 = to be clumsy, unskilled
+@ 할머니: 민수를 만나거들랑 이 옷을 전해 다오. | When you see Minsu, give him these clothes for me.
+@ 지수: 네. 직접 수선하신 거예요? | Yes. Did you mend them yourself?
+@ 할머니: 그래. 서투른 솜씨로 고친다고 하루 종일 걸렸구나. | Yes. It took me all day, trying to fix them with my clumsy hands.
+@ 지수: 민수 씨가 정말 좋아할 거예요. | Minsu will really love them.
+? 비가 ___ 빨래를 걷어라. | If it rains, take in the laundry. | 오거들랑 | 오자니 | 오건만
+? 살을 ___ 매일 뛰고 있어요. | They run every day, trying to lose weight. | 뺀다고 | 빼디 | 빼건대
+? 지금은 못 가. 숙제가 ___. | I can't go now. I've got homework, see. (to a friend) | 많걸랑 | 많되 | 많자니
+> If you are tired, rest. (elder to child) | 피곤하거들랑 쉬어라. | 피곤하건만 쉬지 마라. | 피곤하자니 쉬어라.
+
+# unit-37-review | Review: a careful opinion | Give a balanced opinion on a hard question. | Unit 37 review
+* Notice the register. -건대, -되 and -느니만큼 suit speeches and essays; -거들랑 and -걸랑 belong to talk.
+| My view | 생각건대
+| With a condition | 허락하되
+| Given that | 어려운 문제이니만큼
+| Both sides | 막자니 … 두자니 …
+- 막자니 반발이 크고 두자니 위험합니다. | Banning it brings a backlash, but leaving it is dangerous.
+- 어려운 문제이니만큼 시간이 필요합니다. | Given that it is a hard problem, we need time.
+- 개발하되 자연을 해치지 말아야 합니다. | We may develop, but must not harm nature.
++ 반발 = backlash; 해치다 = to harm; 절충안 = compromise plan
+@ 진행자: 이 산에 도로를 만들어도 될까요? | Is it all right to build a road on this mountain?
+@ 전문가: 만들자니 자연이 걱정되고 안 만들자니 주민들이 불편합니다. | If we build it, I worry about nature; if we don't, the residents suffer.
+@ 진행자: 그럼 절충안이 있습니까? | Then is there a compromise?
+@ 전문가: 생각건대 도로를 만들되 터널로 하는 것이 좋겠습니다. | In my view, we should build the road, but as a tunnel.
+? 중요한 ___ 신중해야 합니다. | Given that it is an important decision, we must be careful. | 결정이니만큼 | 결정이나마 | 결정이라도
+? 자유를 ___ 책임도 물어야 한다. | We should give freedom, but also demand responsibility. | 주되 | 주디 | 주건만
+? 여러 번 ___ 듣지 않았다. | I told them many times, but they didn't listen. | 말했건만 | 말하건대 | 말하자니
+> In short, we need more time. | 요컨대 시간이 더 필요합니다. | 시간이 더 필요하건만 없습니다. | 시간을 더 쓰되 늦지 마십시오.
+
+## resolve | TOPIK 6 | Resolve and concession | Refuse, insist and grant a point with force | 결심
+
+# even-so-what-use | Even if I regret it, what use is it? | Say that something would be useless, or that you won't stoop. | -(으)ㄴ들 · -(으)ㄹ망정
+* -(으)ㄴ들 means "even if", and a rhetorical question follows: 이제 후회한들 무슨 소용이 있겠어요? ("What use is it to regret now?").
+* -(으)ㄹ망정 means "even though, even if (that bad)": 굶을망정 남의 것을 훔치지는 않겠다 ("I may starve, but I won't steal").
+| What use | 가다 → 간들
+| What use | 부자인들 행복할까
+| I may, but | 가난하다 → 가난할망정
+- 지금 뛰어간들 기차를 탈 수 있겠어요? | Even if we ran now, could we catch the train?
+- 아무리 말한들 듣지 않을 거예요. | No matter how much you talk, they won't listen.
+- 비록 몸은 약할망정 의지는 강하다. | My body may be weak, but my will is strong.
++ 부질없다 = to be futile; 비겁하다 = to be cowardly; 구걸하다 = to beg; 양심 = conscience; 체면 = face, dignity; 한탄하다 = to lament; 굽히다 = to bend, to yield; 청렴하다 = to be upright, incorruptible
+@ 민수: 그때 그 돈을 받았다면 편하게 살았을 텐데요. | If you had taken that money then, you would be living in comfort.
+@ 할아버지: 편하게 산들 양심을 잃으면 무슨 소용이 있겠나? | What use is living in comfort if you lose your conscience?
+@ 민수: 후회하신 적은 없으세요? | Have you never regretted it?
+@ 할아버지: 가난할망정 비겁하게 살고 싶지는 않았네. | I may be poor, but I did not want to live as a coward.
+? 이제 와서 ___ 무슨 소용이에요? | What use is crying now? | 운들 | 울망정 | 울되
+? 굶을___ 구걸하지는 않겠다. | I may starve, but I will not beg. | 망정 | 들 | 되
+? 아무리 비싼 ___ 건강보다 귀할까요? | However costly a jewel, can it be more precious than health? | 보석인들 | 보석이라야 | 보석이되
+> Even if I went, what could I do? | 간들 무엇을 하겠습니까? | 갈망정 꼭 하겠습니다. | 가거들랑 하겠습니다.
+
+# no-excuse | However angry you were | Refuse an excuse, and swear you will act. | -기로서니 · -는 한이 있어도
+* -기로서니 means "even granting that", and blames someone for going too far: 아무리 화가 났기로서니 때리면 어떡해요?
+* -는 한이 있어도 (or 있더라도) means "even if it comes to that": 쓰러지는 한이 있어도 끝까지 가겠다.
+| Granted | 바쁘다 → 바쁘기로서니
+| Granted, past | 잘못했기로서니
+| Even if it comes to | 죽는 한이 있어도
+- 아무리 바쁘기로서니 전화 한 통 못 해요? | However busy you are, can't you make a single call?
+- 농담이기로서니 말이 너무 심하네요. | Even granting it was a joke, that was too harsh.
+- 밤을 새우는 한이 있어도 오늘 끝내겠습니다. | I'll finish today even if I have to stay up all night.
++ 폭언 = abusive language; 모욕 = insult; 분노 = rage; 도를 넘다 = to go too far; 자제하다 = to restrain oneself; 관철하다 = to carry through; 사수하다 = to defend to the last; 상종하다 = to have dealings with
+@ 지수: 팀장님이 회의에서 폭언을 했다면서요? | I hear the team leader used abusive language in the meeting?
+@ 민수: 네, 아무리 실수했기로서니 그런 모욕은 처음이에요. | Yes. Even granting that I made a mistake, I've never been insulted like that.
+@ 지수: 도를 넘었네요. 어떻게 할 거예요? | That went too far. What will you do?
+@ 민수: 회사를 떠나는 한이 있어도 사과를 받을 거예요. | I'll get an apology even if it means leaving the company.
+? 아무리 배가 ___ 남의 음식을 먹으면 안 되지요. | However hungry you were, you mustn't eat other people's food. | 고팠기로서니 | 고프거들랑 | 고프되
+? 실패하는 ___ 있어도 해 보겠습니다. | I'll try even if it means failing. | 한이 | 법이 | 채가
+? 친구이___ 그런 부탁은 못 들어줘요. | Even granting we are friends, I can't do you such a favor. | 기로서니 | 느라고 | 길래
+> I'll tell the truth even if I get fired. | 해고되는 한이 있어도 진실을 말하겠습니다. | 해고되거들랑 진실을 말하십시오. | 해고될까 봐 진실을 숨기겠습니다.
+
+# if-it-comes-to-that | If I must do it, I'll do it well | Prefer one thing outright, and say you can't even if you mean to. | -(으)ㄹ 바에야 · -(으)려도
+* -(으)ㄹ 바에야 (or -(으)ㄹ 바에는) means "if it comes to that, rather": 싸울 바에야 헤어지는 게 낫다. With 이왕 it means "if I'm going to anyway".
+* -(으)려도 is short for -(으)려고 해도, "even if I try to": 자려도 잠이 안 온다.
+| Rather | 버리다 → 버릴 바에야
+| Going to anyway | 이왕 할 바에야
+| Try as I might | 잊으려도 잊을 수 없다
+- 대충 할 바에야 안 하는 게 나아요. | If you're going to do it carelessly, it's better not to.
+- 이왕 살 바에야 좋은 것을 삽시다. | If we're going to buy one anyway, let's get a good one.
+- 참으려도 웃음이 나와서 혼났어요. | Try as I might to hold it in, I couldn't help laughing.
++ 이왕 = since it's so anyway; 대충 = roughly, carelessly; 소신 = conviction, belief; 추진하다 = to push forward; 감수하다 = to put up with, to accept; 위험 = danger, risk; 단호하다 = to be resolute; 어영부영 = idly, half-heartedly
+@ 민수: 이 사업을 정말 시작할까요? 위험이 커요. | Shall we really start this business? The risk is great.
+@ 린: 이왕 할 바에야 제대로 추진합시다. | If we're going to do it anyway, let's push it forward properly.
+@ 민수: 그래요. 어영부영할 바에야 안 하는 게 낫지요. | Right. Rather than do it half-heartedly, it's better not to.
+@ 린: 손해는 감수해야지요. 이제 멈추려도 멈출 수 없어요. | We should accept some losses. Now we couldn't stop even if we tried.
+? 거짓말을 할 ___ 말을 안 하겠어요. | Rather than tell a lie, I'd say nothing. | 바에야 | 망정이라 | 채로
+? 잠을 ___ 잘 수가 없어요. | Try as I might, I can't sleep. | 자려도 | 잔들 | 자되
+? 이왕 ___ 바에야 일찍 갑시다. | If we're going anyway, let's go early. | 갈 | 간 | 가는데
+> Rather than fight, let's part. | 싸울 바에야 헤어집시다. | 싸우되 헤어지지 맙시다. | 싸웠기로서니 헤어져야 합니까?
+
+# would-that | If only I had wings | Express a vain wish, and trail off. | -(으)련만 · 마는
+* -(으)련만 means "would surely (if only), but": 날개가 있다면 날아가련만 ("If only I had wings, I would fly"). In speech, use -(으)ㄹ 텐데.
+* 마는 after a finished sentence means "but": 미안합니다마는, 고맙습니다마는. It is the full form of 만 in 실례합니다만.
+| Would, but | 가다 → 가련만
+| Would, but | 좋다 → 좋으련만
+| Finished + but | 있습니다마는
+- 비라도 오면 좋으련만 하늘은 맑기만 하다. | If only it would rain, but the sky stays clear.
+- 지금쯤 도착했으련만 소식이 없다. | They must have arrived by now, yet there is no news.
+- 죄송합니다마는 잠시 자리를 비워 주십시오. | I'm sorry, but please leave us for a moment.
++ 소식통 = informed source; 애타다 = to be anxious, to yearn; 가물다 = to be dry, without rain; 야속하다 = to feel heartless; 풍년 = year of good harvest; 흉년 = year of bad harvest; 농부 = farmer; 간절하다 = to be earnest, ardent
+@ 농부: 비가 오면 좋으련만 하늘이 야속합니다. | If only it would rain. The heavens are heartless.
+@ 기자: 올해 농사는 어떻습니까? | How is farming this year?
+@ 농부: 작년에는 풍년이었습니다마는 올해는 흉년이 될 듯합니다. | Last year was a good harvest, but this year looks like a bad one.
+@ 기자: 간절한 마음이 하늘에 닿으면 좋겠습니다. | I hope your earnest wish reaches the heavens.
+? 돈이 있다면 ___ 지금은 살 수가 없다. | If I had money I would buy it, but now I can't. | 사련만 | 사디 | 사길래
+? 고맙습니다___ 받을 수 없습니다. | Thank you, but I cannot accept it. | 마는 | 이라야 | 거들랑
+? 네가 옆에 있으면 ___. | If only you were beside me. | 좋으련만 | 좋되 | 좋건대
+> He must have heard by now, yet he says nothing. | 지금쯤 들었으련만 아무 말이 없다. | 들은들 아무 말이 없겠는가? | 듣거들랑 아무 말도 마라.
+
+# as-life-goes-on | If you keep on walking | Say what comes with time or happens every time. | -노라면 · -(으)ㄹ라치면
+* -노라면 means "if you keep on": 살아가노라면 좋은 날도 온다. It suits essays and songs.
+* -(으)ㄹ라치면 means "whenever I'm about to": 공부를 할라치면 전화가 온다. Something always gets in the way.
+| Keep on | 걷다 → 걷노라면
+| Keep on | 듣다 → 듣노라면
+| Every time | 쉬다 → 쉴라치면
+- 이 길을 걷노라면 마음이 편안해진다. | As I walk along this road, my heart grows calm.
+- 살아가노라면 힘든 날도 있게 마련이다. | As you go through life, there are bound to be hard days.
+- 좀 쉴라치면 꼭 일이 생겨요. | Whenever I'm about to rest, something always comes up.
++ 편안하다 = to be at ease; 수필 = essay (literary); 회상하다 = to look back on; 고즈넉하다 = to be quiet and still; 오솔길 = narrow path; 방해하다 = to disturb; 영감 = inspiration; 번뇌 = anguish, worldly cares
+@ 린: 선생님은 어디에서 영감을 얻으십니까? | Where do you get your inspiration?
+@ 작가: 고즈넉한 오솔길을 걷노라면 글이 떠오릅니다. | As I walk along a quiet path, the words come to me.
+@ 린: 집에서는 안 쓰십니까? | Don't you write at home?
+@ 작가: 집에서 쓸라치면 고양이가 방해합니다. | Whenever I'm about to write at home, the cat disturbs me.
+? 이 노래를 ___ 고향이 생각난다. | As I listen to this song, I think of home. | 듣노라면 | 듣되 | 듣기로서니
+? 밖에 ___ 꼭 비가 와요. | Whenever I'm about to go out, it always rains. | 나갈라치면 | 나간들 | 나가건대
+? 살아가___ 알게 될 거야. | You'll find out as you go through life. | 노라면 | 디 | 되
+> As you keep reading, you come to understand. | 읽노라면 이해하게 된다. | 읽을망정 이해하지 못한다. | 읽자니 이해가 안 된다.
+
+# unit-38-review | Review: an unbending spirit | Read about someone who wouldn't give in. | Unit 38 review
+* All of these concede something, with different force: -(으)ㄴ들 says it's useless, -(으)ㄹ망정 keeps one's pride, -는 한이 있어도 swears an oath.
+| Useless | 후회한들
+| Pride | 가난할망정
+| Oath | 죽는 한이 있어도
+| Rather | 굴복할 바에야
+- 죽는 한이 있어도 친구를 배신하지 않겠다. | I will not betray a friend even if I die.
+- 남의 종으로 살 바에야 싸우다 죽겠다. | Rather than live as another's slave, I'll die fighting.
+- 세월이 흐른들 그 이름을 잊겠는가? | Even as time flows by, could we forget that name?
++ 독립 = independence; 저항 = resistance; 숭고하다 = to be noble, sublime
+@ 선생님: 이 글의 주인공은 왜 떠나지 않았을까요? | Why didn't the hero of this text leave?
+@ 린: "가난할망정 고향을 지키겠다"고 했습니다. | They said, "I may be poor, but I will guard my hometown."
+@ 선생님: 가족들이 말리지 않았습니까? | Didn't the family try to stop them?
+@ 린: 말렸지만 "혼자 남는 한이 있어도 저항하겠다"고 했습니다. | They did, but the hero said, "I will resist even if I am left alone."
+? 도움을 ___ 바에야 혼자 하겠어요. | Rather than beg for help, I'd do it alone. | 구걸할 | 구걸한 | 구걸하던
+? 지금 ___ 무슨 소용이 있겠어요? | What use is it to apologize now? | 사과한들 | 사과할라치면 | 사과하되
+? 몸은 ___ 마음은 젊다. | My body may be old, but my heart is young. | 늙었을망정 | 늙거들랑 | 늙노라면
+> However late it is, you can't just hang up! | 아무리 늦었기로서니 그냥 끊으면 어떡해요! | 늦노라면 그냥 끊으세요! | 늦을 바에야 전화하세요!
+
+## sharp-words | TOPIK 6 | Sharp words | Criticize, dismiss and doubt | 비평
+
+# all-too-often | Extremely disappointing | Criticize a habit and a quality. | -기 일쑤이다 · -기 짝이 없다
+* -기 일쑤이다 means "do all too often": 늦기 일쑤예요. It is always about a bad habit or mishap.
+* -기 짝이 없다 means "extremely", mostly for bad things: 부끄럽기 짝이 없다 ("I couldn't be more ashamed").
+| Too often | 잊어버리다 → 잊어버리기 일쑤이다
+| Too often | 넘어지기 일쑤였다
+| Extremely | 불쾌하다 → 불쾌하기 짝이 없다
+- 아침을 거르기 일쑤라서 건강이 나빠졌어요. | I skip breakfast all too often, so my health got worse.
+- 어렸을 때는 길을 잃기 일쑤였다. | As a child I got lost all too often.
+- 직원의 태도가 불쾌하기 짝이 없었습니다. | The staff member's attitude was extremely unpleasant.
++ 불쾌하다 = to be unpleasant; 무례하다 = to be rude; 한심하다 = to be pathetic; 핑계 = pretext; 변명 = excuse, justification; 태만 = negligence; 지적하다 = to point out; 시정하다 = to correct (a fault)
+@ 손님: 여기 직원은 무례하기 짝이 없네요. | The staff here are extremely rude.
+@ 사장: 정말 죄송합니다. 무슨 일이 있으셨습니까? | I'm so sorry. What happened?
+@ 손님: 주문을 잊어버리기 일쑤이고 핑계만 대더군요. | They kept forgetting orders and only made excuses.
+@ 사장: 지적해 주셔서 감사합니다. 바로 시정하겠습니다. | Thank you for pointing it out. I will correct it at once.
+? 동생은 약속에 ___ 일쑤예요. | My younger sibling is late for appointments all too often. | 늦기 | 늦게 | 늦되
+? 제 실수가 부끄럽___ 짝이 없습니다. | I am extremely ashamed of my mistake. | 기 | 디 | 고
+? 숙제를 미루기 ___. | They put off their homework all too often. | 일쑤이다 | 나름이다 | 짝이다
+> It is extremely regrettable. | 유감스럽기 짝이 없습니다. | 유감스럽기 일쑤입니다. | 유감스러운 척합니다.
+
+# at-a-time-like-this | At a time like this | Say an action doesn't suit the moment. | -는 마당에 · -(으)래서야
+* -는 마당에 means "at a time when": 회사가 망하는 마당에 휴가라니요! The situation is serious, so what follows is out of place or no longer matters.
+* -아서야/어서야 or -(으)래서야 with a rhetorical question means "how can … if …": 이렇게 놀아서야 합격하겠어요? After an order: 무조건 참으래서야 되겠어요? ("Is it right to just tell people to bear it?").
+| At a time when | 헤어지다 → 헤어지는 마당에
+| Already | 다 끝난 마당에
+| How can | 믿으래서야 믿겠어요?
+- 다 끝난 마당에 싸워서 뭐 해요? | Now that it's all over, what's the point of fighting?
+- 쓸 돈도 없는 마당에 새 차라니요. | A new car, at a time when we have no money to spend?
+- 무조건 믿으래서야 누가 믿겠어요? | Who would believe it if you just tell them to?
++ 무조건 = unconditionally; 망하다 = to go under, to fail; 위기 = crisis; 태평하다 = to be carefree; 분수 = one's means, one's place; 사치 = luxury; 강요하다 = to force; 납득하다 = to be convinced
+@ 민수: 사장님이 해외여행을 가신대요. | They say the boss is going on a trip abroad.
+@ 지수: 회사가 위기인 마당에 여행이라니 너무 태평하네요. | A trip, when the company is in crisis? That's far too carefree.
+@ 민수: 우리한테는 월급을 줄이겠대요. | And they say they'll cut our pay.
+@ 지수: 무조건 참으래서야 누가 납득하겠어요? | Who would accept being told to just put up with it?
+? 집에 불이 난 ___ 옷이 중요해요? | With the house on fire, do clothes matter? | 마당에 | 바에야 | 망정
+? 이유도 없이 ___ 되겠어요? | Is it right to tell someone to leave for no reason? | 나가래서야 | 나가되 | 나가노라면
+? 먹을 것도 ___ 마당에 무슨 여행이에요? | What trip, when we don't even have food? | 없는 | 없게 | 없고
+> What use is regret, now that it's over? | 다 끝난 마당에 후회하면 뭐 해요? | 다 끝나거들랑 후회하세요. | 다 끝낼 바에야 후회하세요.
+
+# without-exception | Regardless of age | Include everyone, and pass on what is only said. | 을/를 막론하고 · -는다는
+* 을/를 막론하고 means "regardless of": 나이를 막론하고, 동서고금을 막론하고 ("in all times and places").
+* -는다는 before a noun reports its content: 온다는 소식 ("the news that they are coming"), 귀신이 나온다는 집 ("a house said to be haunted"). Nouns take (이)라는.
+| Regardless of | 지위를 막론하고
+| Verb | 떠난다는 말
+| Adjective, noun | 싸다는 가게 · 천재라는 아이
+- 이유를 막론하고 폭력은 안 됩니다. | Whatever the reason, violence is not acceptable.
+- 그 노래는 남녀노소를 막론하고 좋아해요. | Everyone likes that song, young or old, man or woman.
+- 곧 결혼한다는 소문이 있어요. | There's a rumor that they're getting married soon.
++ 폭력 = violence; 남녀노소 = people of all ages and sexes; 지위 = social position; 고하 = high and low (rank); 천재 = genius; 귀신 = ghost; 처벌하다 = to punish; 예외 = exception
+@ 기자: 이번 사건에 유명 정치인도 관련됐다는 말이 있습니다. | There is talk that a famous politician is involved in this case too.
+@ 경찰: 지위 고하를 막론하고 조사하겠습니다. | We will investigate regardless of rank.
+@ 기자: 처벌도 똑같이 합니까? | Will the punishment be the same too?
+@ 경찰: 네, 예외는 없다는 것이 저희 원칙입니다. | Yes. That there are no exceptions is our principle.
+? 국적을 ___ 누구나 지원할 수 있습니다. | Anyone may apply, regardless of nationality. | 막론하고 | 가지고 | 비롯하고
+? 내일 눈이 ___ 소식을 들었어요. | I heard the news that it will snow tomorrow. | 온다는 | 오라는 | 오자는
+? 여기가 그 ___ 식당이에요. | This is the restaurant that is said to be good. | 맛있다는 | 맛있자는 | 맛있으라는
+> Everyone, regardless of age, must obey the law. | 나이를 막론하고 법을 지켜야 한다. | 나이가 많거들랑 법을 지켜야 한다. | 나이가 많다는 사람만 법을 지킨다.
+
+# not-a-single | Not a single friend | Say there is none at all, or tease about plenty. | (이)라고는 · 깨나
+* (이)라고는 with a negative means "none at all of": 친구라고는 한 명도 없다. With 뿐 or 밖에 it means "the only".
+* 깨나 means "a fair amount of", with a sneer: 돈깨나 있는 사람 ("someone with a fair bit of money"). It goes with 돈, 힘, 나이, 고집.
+| None at all | 인정이라고는 없다
+| The only | 가족이라고는 형뿐이다
+| Plenty, teasing | 힘깨나 쓰다
+- 아는 사람이라고는 한 명도 없었다. | There wasn't a single person I knew.
+- 그 사람은 겸손이라고는 전혀 없어요. | That person has no modesty at all.
+- 젊었을 때 말썽깨나 부렸지요. | I caused a fair bit of trouble when I was young.
++ 인정 = compassion; 전혀 = (not) at all; 말썽을 부리다 = to cause trouble; 거만하다 = to be arrogant; 졸부 = newly rich person; 으스대다 = to swagger; 인색하다 = to be stingy; 융통성 = flexibility
+@ 지수: 새로 온 이웃은 어떤 사람이에요? | What's the new neighbor like?
+@ 민수: 돈깨나 있다고 으스대는데 인정이라고는 없어요. | They swagger about having a fair bit of money, but have no compassion at all.
+@ 지수: 인색하기까지 해요? | Are they stingy too?
+@ 민수: 네, 모금할 때도 한 푼도 안 냈어요. | Yes, they didn't give a single coin at the fundraiser either.
+? 냉장고에 먹을 것___ 하나도 없어요. | There isn't a single thing to eat in the fridge. | 이라고는 | 이라야 | 이거들랑
+? 나이___ 먹은 사람이 왜 그래요? | Why does someone of a certain age act like that? | 깨나 | 커녕 | 마는
+? 융통성___ 전혀 없는 사람이에요. | They are a person with no flexibility at all. | 이라고는 | 이나마 | 이되
+> The only family I have is my sister. | 가족이라고는 언니뿐이에요. | 가족이라야 언니를 만나요. | 가족은커녕 언니도 많아요.
+
+# polished-off | He polished off the whole cake | Tell of quick, rough action, and recall talk vaguely. | -아/어 치우다 · -는다던가
+* -아/어 치우다 means "finish off fast": 세 그릇을 먹어 치웠다, 일을 해치웠다. It sounds rough and brisk.
+* -는다던가 means "did they say …?": you half remember what you heard. 이름이 민수라던가? 내일 온다던가?
+| Finish off | 팔다 → 팔아 치우다
+| Finish off | 갈다 → 갈아 치우다
+| Did they say | 떠난다던가 · 의사라던가
+- 동생이 피자 한 판을 혼자 먹어 치웠어요. | My younger sibling polished off a whole pizza alone.
+- 급한 마음에 집을 싸게 팔아 치웠다. | In haste, I sold the house off cheaply.
+- 다음 달에 이민을 간다던가, 그런 말을 들었어요. | They're emigrating next month or something, so I heard.
++ 허겁지겁 = in frantic haste; 해치우다 = to get (a job) over with; 단숨에 = in one go; 헐값 = giveaway price; 재고 = stock, inventory; 가물가물하다 = to be hazy (of memory); 얼핏 = at a glance, vaguely; 건성으로 = half-heartedly
+@ 지수: 옆 가게가 재고를 헐값에 팔아 치우던데요. | I saw the shop next door selling off its stock at giveaway prices.
+@ 민수: 문을 닫는다던가, 얼핏 들었어요. | Closing down or something, I vaguely heard.
+@ 지수: 언제요? | When?
+@ 민수: 이달 말이라던가? 기억이 가물가물하네요. | The end of this month, did they say? My memory's hazy.
+? 배가 고파서 단숨에 먹어 ___. | I was hungry, so I polished it off in one go. | 치웠어요 | 뒀어요 | 봤어요
+? 고향이 ___, 잘 기억이 안 나요. | Their hometown is Busan, or so they said; I can't quite remember. | 부산이라던가 | 부산이라야 | 부산이거들랑
+? 밀린 일을 하루 만에 해___. | I got the backlog of work over with in a day. | 치웠다 | 봤다 | 보였다
+> They're getting married or something, I heard. | 결혼한다던가, 그런 말을 들었어요. | 결혼하라는 말을 했어요. | 결혼해 치웠어요.
+
+# unit-39-review | Review: a harsh critic | Read a harsh review and separate fact from feeling. | Unit 39 review
+* Critics lean on set phrases. Spot them, and you know the writer's feeling before you know the reason.
+| Bad habit | 졸기 일쑤
+| Extreme | 지루하기 짝이 없다
+| None at all | 재미라고는 없다
+| Hearsay | 걸작이라는 영화
+- 걸작이라는 평가와 달리 지루하기 짝이 없었다. | Unlike its reputation as a masterpiece, it was extremely boring.
+- 새로운 점이라고는 하나도 없는 영화이다. | It is a film with nothing new at all.
+- 관객들은 중간에 나가기 일쑤였다. | The audience all too often left in the middle.
++ 걸작 = masterpiece; 평가 = evaluation; 혹평 = harsh review
+@ 린: 이 영화는 혹평을 받았네요. | This film got harsh reviews.
+@ 지수: "감동이라고는 없는 작품"이라고 쓰여 있어요. | It says "a work with no emotion at all."
+@ 린: 직접 보지도 않고 믿으래서야 되겠어요? | Is it right to be told to believe that without seeing it?
+@ 지수: 맞아요. 평가는 보기 나름이니까 한번 봅시다. | Right. Opinions depend on the viewer, so let's see it.
+? 그 배우의 연기는 어색하기 ___ 없었다. | That actor's performance was extremely awkward. | 짝이 | 일쑤가 | 법이
+? 이 책은 나이를 ___ 누구나 읽을 만하다. | This book is worth reading for anyone, regardless of age. | 막론하고 | 치우고 | 마당에
+? 천재___ 감독의 새 영화이다. | It is the new film by a director said to be a genius. | 라는 | 라야 | 깨나
+> There is no charm in it at all. | 매력이라고는 전혀 없다. | 매력깨나 있다. | 매력이 있다는 말이다.
+
+## voices | TOPIK 6 | Voices of drama and history | Recognize the older styles you hear on screen | 사극
+
+# old-friends | Sit down, my friend | Understand the 하게 style of older speakers. | -게 · -나 · -(으)세
+* Older men use this style to younger adults, sons-in-law and old friends. An order is -게 (앉게), a question -나 or -는가 (뭐 하나? 어디 가는가?), a statement -네 and a suggestion -(으)세 (가세).
+* You don't need to speak it. Recognize it in dramas, novels and from elderly teachers. The listener is called 자네.
+| Order | 앉다 → 앉게
+| Question | 있다 → 있나? · 바쁜가?
+| Let's | 마시다 → 마시세
+- 어서 들어와서 앉게. | Come in and sit down.
+- 자네 요즘 어떻게 지내나? | How are you getting on these days?
+- 오랜만인데 차나 한잔 마시세. | It's been a while, so let's have a cup of tea.
++ 여보게 = say, my friend (older style); 벗 = friend (literary); 제자 = pupil, disciple; 스승 = teacher, master; 장인 = father-in-law (wife's father); craftsman; 안사람 = my wife (older style); 문안 = paying respects; 막역하다 = to be very close (of friends)
+@ 스승: 여보게, 이게 얼마 만인가? | Say, how long has it been?
+@ 제자: 스승님, 문안 인사가 늦어 죄송합니다. | Master, I'm sorry to be so late in paying my respects.
+@ 스승: 괜찮네. 어서 앉게. 요즘도 글을 쓰나? | It's all right. Do sit down. Are you still writing?
+@ 제자: 네, 스승님 덕분에 계속 쓰고 있습니다. | Yes, thanks to you, I'm still writing.
+? 날이 추우니 안으로 ___. | It's cold, so come inside. (older man to a younger adult) | 들어오게 | 들어오나 | 들어왔네요
+? 자네, 지금 어디 ___? | Where are you going now? (older man to a younger adult) | 가나 | 가게 | 가세
+? 우리 같이 산책이나 ___. | Let's take a walk together. (between old friends) | 하세 | 하랴 | 하는가
+> What is your name? (older man to a younger adult) | 자네 이름이 뭔가? | 자네 이름을 말하세. | 자네 이름이네.
+
+# lords-and-husbands | Who are you, sir? | Understand the 하오 style. | -오 · -소
+* This style keeps a polite distance between equals. You hear it in historical dramas and see it on signs: 미시오 ("Push"), 당기시오 ("Pull").
+* Use -오 after a vowel and -소 after a consonant: 가오, 먹소, 좋소. The same form states, asks and, with 하오, commands. A noun takes 이오.
+| After a vowel | 모르다 → 모르오
+| After a consonant | 고맙다 → 고맙소
+| Noun, signs | 양반이오 · 미시오
+- 그대는 누구시오? | Who are you?
+- 나는 아무것도 모르오. | I know nothing.
+- 도와주어서 정말 고맙소. | I truly thank you for your help.
++ 그대 = you (literary); 양반 = nobleman (of old Korea); 임금 = king; 신하 = subject, retainer; 궁궐 = royal palace; 포졸 = constable (of old Korea); 나그네 = traveler, wanderer; 주막 = tavern (of old Korea)
+@ 나그네: 하룻밤 묵을 방이 있소? | Have you a room for the night?
+@ 주인: 있소. 어디서 오는 길이오? | I have. Where do you come from?
+@ 나그네: 궁궐이 있는 한양에서 오는 길이오. | I come from Hanyang, where the royal palace is.
+@ 주인: 먼 길에 고생했소. 어서 들어오시오. | You've had a hard, long road. Do come in.
+? 그 말이 정말___? | Is that true? (historical drama) | 이오 | 이소 | 이게
+? 나는 그런 말을 한 적이 ___. | I have never said such a thing. (historical drama) | 없소 | 없오니 | 없게
+? 문을 ___. | Pull the door. (sign) | 당기시오 | 당기네 | 당기나
+> I am grateful. (historical drama) | 고맙소. | 고맙게. | 고맙니?
+
+# my-you-look-well | My, how you've grown! | Understand warm, older exclamations. | -구려 · -는구려
+* -구려 or -는구려 is an exclamation in the 하오 style, often between an old couple: 꽃이 곱구려 ("How lovely the flowers are"). Verbs take -는구려.
+* After a verb, -구려 alone can also gently tell someone to do as they like: 당신 좋을 대로 하구려.
+| Adjective | 좋다 → 좋구려
+| Verb | 자라다 → 자라는구려
+| Do as you like | 가다 → 가구려
+- 당신 머리도 이제 하얗구려. | Your hair is white now too, my dear.
+- 눈이 많이도 오는구려. | How heavily it is snowing.
+- 피곤하면 먼저 자구려. | If you're tired, go to sleep first.
++ 영감님 = old gentleman; 곱다 = to be lovely, fine; 백발 = white hair; 금실 = harmony between husband and wife; 해로하다 = to grow old together; 회갑 = sixtieth birthday; 동반자 = companion; 세월이 덧없다 = time is fleeting
+@ 할아버지: 당신은 백발이 돼도 곱구려. | You're lovely even with white hair.
+@ 할머니: 별말씀을 다 하시는구려. | My, the things you say.
+@ 할아버지: 벌써 우리가 함께 산 지 오십 년이구려. | It's fifty years already that we've lived together.
+@ 할머니: 좋은 동반자를 만나 행복했소. | I've been happy, having met a good companion.
+? 오늘 달이 참 ___. | How bright the moon is tonight. (between an old couple) | 밝구려 | 밝게 | 밝으세
+? 벌써 봄이 ___. | My, spring is coming already. (between an old couple) | 오는구려 | 오시오 | 오게
+? 당신 좋을 대로 ___. | Do as you like, my dear. (older style) | 하구려 | 하나 | 하던가
+> How fast time flies. (between an old couple) | 세월이 참 빠르구려. | 세월이 빠르게. | 세월이 빠르세.
+
+# well-i-never | Well, so that's how it is | Understand casual realizations from older speakers. | -는구먼 · -구만 · 그려
+* -는구먼 or -구먼 shows a new realization, like -는구나, but from older speakers: 비가 오는구먼. In everyday speech it is often said -구만.
+* 그려 after a finished sentence stresses it: 좋네그려 ("How nice, indeed"). It follows styles like -네, -군 and -(으)세.
+| Verb | 가다 → 가는구먼
+| Adjective, past | 춥구먼 · 다 컸구먼
+| Stressed | 갑시다그려 · 반갑네그려
+- 자네가 그 집 아들이구먼. | So you're that family's son.
+- 벌써 다 먹었구먼. | You've eaten it all already, I see.
+- 이거 참 반갑네그려. | Well, this is a real pleasure.
++ 웬일 = what matter, what brings you; 기특하다 = to be admirable (of the young); 정정하다 = to be hale and hearty; 동네 어귀 = entrance to a village; 이장 = village head; 품앗이 = exchange of labor among neighbors; 인심 = generosity of a community; 구수하다 = to be savory, homely
+@ 이장: 어이구, 민수 아닌가? 다 컸구먼! | My goodness, isn't that Minsu? You're all grown up!
+@ 민수: 안녕하세요, 이장님. 여전히 정정하시네요. | Hello, sir. You're as hale and hearty as ever.
+@ 이장: 허허, 기특하구먼. 웬일로 왔나? | Ho ho, what a fine fellow. What brings you here?
+@ 민수: 할머니를 뵈러 왔어요. 동네 인심이 여전하네요. | I've come to see my grandmother. The village is as generous as ever.
+? 밖이 꽤 ___. 옷을 더 입게. | It's quite cold outside, I see. Put on more clothes. (older speaker) | 춥구먼 | 춥시오 | 추우세
+? 벌써 해가 ___. | The sun is setting already, I see. (older speaker) | 지는구먼 | 지게 | 지시오
+? 참 좋은 생각이네___. | That is a fine idea, indeed. (older speaker) | 그려 | 마는가 | 깨나
+> So this is your house. (older speaker) | 여기가 자네 집이구먼. | 여기가 자네 집인가? | 여기를 자네 집으로 하세.
+
+# guess-who | Guess who I met today? | Quiz a friend, and ask what they saw. | -게? · -던? · -던가?
+* -게? at the end asks a friend to guess: 내가 누구를 만났게? You already know the answer.
+* -던? asks a younger person or friend what they saw or heard: 밖이 춥던? -던가? does the same in the older 하게 style: 그 사람이 뭐라고 하던가?
+| Guess | 이게 뭐게?
+| Did you see | 맛있던? · 자던?
+| Older style | 잘 있던가?
+- 오늘 내가 어디에 갔게? | Guess where I went today?
+- 민수는 잘 지내던? | Was Minsu doing well when you saw him?
+- 그 사람이 무슨 말을 하던가? | What did that person say, did you hear? (older speaker)
++ 수수께끼 = riddle; 알아맞히다 = to guess right; 정답 = correct answer; 힌트 = hint; 수다 = chatter; 뜬금없이 = out of the blue; 약을 올리다 = to tease, to wind up; 궁금증 = curiosity
+@ 지수: 민준아, 내가 오늘 누구를 만났게? 알아맞혀 봐. | Minjun, guess who I met today? Go on, guess.
+@ 민준: 힌트를 줘. 우리 동창이야? | Give me a hint. Is it one of our old schoolmates?
+@ 지수: 정답! 린이야. | Correct! It's Linh.
+@ 민준: 정말? 린은 잘 지내던? | Really? Was Linh doing well?
+? 이 선물, 얼마를 주고 ___? | Guess how much I paid for this present? (to a friend) | 샀게 | 샀소 | 샀구려
+? 밖에 비가 많이 ___? | Was it raining hard outside when you saw it? (to a friend) | 오던 | 오게나 | 오세
+? 자네 아버님은 건강하시___? | Was your father in good health? (older speaker) | 던가 | 게 | 구려
+> Guess how old I am? (to a friend) | 내가 몇 살이게? | 내가 몇 살이던? | 내가 몇 살이오.
+
+# unit-40-review | Review: a scene from a drama | Follow a scene with speakers of different ages and ranks. | Unit 40 review
+* Listen to the last syllable. -게, -나, -네, -세 belong to an elder; -오, -소, -구려 keep a respectful distance; -니, -자, -아라 are for close friends and children.
+| Elder to younger | 앉게 · 어디 가나?
+| Distant equals | 고맙소 · 누구시오?
+| Old couple | 곱구려
+| Friends | 뭐게?
+- 이보시오, 말 좀 물읍시다. | Excuse me there, let me ask you something.
+- 자네가 이 일을 맡아 주게. | I'd like you to take on this work.
+- 그대의 은혜를 잊지 않겠소. | I shall not forget your kindness.
++ 사극 = historical drama; 말투 = way of speaking; 신분 = social status
+@ 린: 사극은 말투가 어려워서 자막이 필요해요. | The way they speak in historical dramas is hard, so I need subtitles.
+@ 지수: 말끝을 들으면 신분을 알 수 있어요. "앉게"는 윗사람 말이에요. | You can tell the status from the ending. "앉게" is said by someone above.
+@ 린: 그럼 "고맙소"는요? | Then what about "고맙소"?
+@ 지수: 서로 예의를 지키는 사이에 써요. | It's used between people who keep a polite distance.
+? 여보게, 여기 와서 좀 ___. | Say, come over here and help me. (older man to a younger adult) | 돕게 | 도우랴 | 도우니
+? 나는 이 마을 사람이 ___. | I am not from this village. (historical drama) | 아니오 | 아니소 | 아니게
+? 당신은 아직도 ___. | You are still lovely. (between an old couple) | 곱구려 | 곱게 | 곱던
+> Where do you live? (older man to a younger adult) | 자네는 어디 사나? | 자네는 어디 살게. | 자네는 어디 사세.
+
+## literature | TOPIK 6 | The language of literature | Read poems, stories and old sayings | 문학
+
+# i-shall | I shall return | Read vows and rhetorical questions. | -(으)리라 · -(으)리오
+* -(으)리라 is a literary "shall": for "I" it is a vow (돌아오리라, "I shall return"), for others a guess (봄은 오리라, "spring will surely come").
+* -(으)리오 asks a question with no need of an answer: 누가 알리오? ("Who can know?").
+| Vow | 가다 → 가리라
+| Surely will | 있다 → 있으리라
+| Rhetorical | 막다 → 막으리오
+- 나는 반드시 고향에 돌아가리라. | I shall surely return home.
+- 언젠가 좋은 날이 오리라. | One day, good days will come.
+- 흐르는 세월을 누가 막으리오? | Who can stop the flow of time?
++ 반드시 = surely, without fail; 시인 = poet; 시집 = book of poems; 구절 = passage, verse; 낭송하다 = to recite; 여운 = lingering feeling; 덧없다 = to be fleeting; 암송하다 = to recite from memory
+@ 선생님: 이 시에서 가장 마음에 드는 구절을 낭송해 보세요. | Recite the verse you like best in this poem.
+@ 린: "어둠이 가면 아침이 오리라." 여운이 남습니다. | "When darkness goes, morning shall come." It lingers.
+@ 선생님: 마지막 줄은 어떤 뜻일까요? | What might the last line mean?
+@ 린: "누가 이 마음을 알리오?" 아무도 모른다는 뜻입니다. | "Who can know this heart?" It means no one does.
+? 나는 다시 일어서___. | I shall rise again. (poem) | 리라 | 던가 | 게나
+? 그 깊은 뜻을 누가 ___? | Who can know that deep meaning? (literary) | 알리오 | 알리라 | 알구려
+? 내일은 해가 ___. | Tomorrow the sun shall rise. (poem) | 뜨리라 | 뜨리오 | 뜨던
+> I shall never forget. (poem) | 결코 잊지 않으리라. | 누가 잊으리오? | 잊은 척했더라.
+
+# old-sayings | A lion was king of the forest | Read old tales and commands to the world. | -(이)라 · -아라/어라 · 을랑
+* Old tales close a statement with -(이)라 or -더라: 이것이 사람의 도리라 ("This is the duty of man").
+* 을랑 is an old, warm 은/는 before advice: 걱정일랑 하지 마라 ("As for worries, have none"). After a vowel it is ㄹ랑. In print, commands to all readers use -(으)라: 보라, 꿈을 가지라.
+| Old statement | 사람의 도리라
+| To everyone | 보라 · 들으라
+| As for | 슬픔을랑 · 걱정일랑
+- 정직한 것이 사람의 도리라. | To be honest is the duty of man.
+- 걱정일랑 하지 말고 푹 쉬어라. | As for worries, have none, and rest well.
+- 젊은이여, 큰 꿈을 가지라. | Young people, have great dreams.
++ 도리 = duty, what is right; 전설 = legend; 설화 = folk tale; 옥황상제 = the Jade Emperor (of legend); 선녀 = heavenly maiden; 나무꾼 = woodcutter; 계시 = revelation; 신령 = spirit, deity
+@ 린: 할머니, 옛날이야기 하나 해 주세요. | Grandmother, please tell me an old story.
+@ 할머니: 옛날에 착한 나무꾼이 살았더라. 어느 날 산에서 선녀를 만났지. | Long ago there lived a kind woodcutter. One day he met a heavenly maiden on the mountain.
+@ 린: 그래서요? 나무꾼은 부자가 됐어요? | And then? Did the woodcutter become rich?
+@ 할머니: 돈 걱정일랑 말고 끝까지 들어 보렴. | Never mind about money, and listen to the end.
+? 울지 말고 슬픔___ 잊어라. | Don't cry, and as for sorrow, forget it. (old style) | 일랑 | 이라던가 | 깨나
+? 이것이 자식의 도리___. | This is the duty of a child. (old tale) | 라 | 게 | 오니까
+? 모두 이 소리를 ___! | Let all hear this sound! (literary) | 들으라 | 들으리오 | 듣구려
+> As for worries, leave them here. (old style) | 걱정일랑 여기 두고 가거라. | 걱정이라고는 여기 많다. | 걱정이라야 여기 둔다.
+
+# how-could-one | How could one not weep? | Give a ground, and raise a question that answers itself. | -(으)니 … -(으)랴 · -는가
+* In literature -(으)니 gives the ground, and a question that needs no answer follows: 사정이 이러하니 어찌 웃으랴? -(으)랴 is like -(으)리오.
+* -는가 raises an issue for the reader: 과연 그것이 옳은 일인가? 어찌 ("how") and 과연 ("really") are its usual partners.
+| Ground | 그러하니 · 떠나니
+| How could | 잊다 → 잊으랴
+| Raising an issue | 과연 옳은가
+- 임이 떠나니 어찌 슬프지 않으랴? | My love is leaving, so how could I not be sad?
+- 부모의 사랑을 어찌 잊으랴? | How could one forget a parent's love?
+- 우리는 과연 행복한가? | Are we really happy?
++ 어찌 = how (literary); 과연 = really, indeed; 임 = beloved (literary); 옳다 = to be right; 애절하다 = to be sorrowful; 비통하다 = to be grief-stricken; 원망 = resentment; 사무치다 = to pierce the heart
+@ 린: "임이 가시니 어찌 울지 않으랴." 이 시는 애절하네요. | "My love departs, so how could I not weep." This poem is sorrowful.
+@ 선생님: 화자는 임을 원망하고 있을까요? | Does the speaker resent the beloved?
+@ 린: 아니요, 그리움이 사무친다는 뜻 같습니다. | No, I think it means that longing pierces the heart.
+@ 선생님: 좋습니다. 우리는 과연 그런 사랑을 해 보았는가? 생각해 봅시다. | Good. Have we really ever loved like that? Let us think about it.
+? 어머니의 은혜를 어찌 다 ___? | How could one repay all of a mother's kindness? (literary) | 갚으랴 | 갚으세 | 갚게나
+? 돈이 많으면 ___ 행복한가? | Does having much money really make one happy? | 과연 | 대충 | 어영부영
+? 친구가 ___ 어찌 기쁘지 않으랴? | My friend comes, so how could I not be glad? (literary) | 오니 | 오게 | 오되
+> How could I not love you? (literary) | 어찌 그대를 사랑하지 않으랴? | 그대를 사랑하지 않으리라. | 그대를 사랑하던가?
+
+# believing-that | The belief that spring will come | Describe hopes and expectations. | -(으)리라는 · -(으)리라고
+* -(으)리라는 before a noun gives its content, "that … will": 성공하리라는 믿음 ("the belief that we will succeed").
+* -(으)리라고 goes with verbs of thinking: 이렇게 되리라고는 생각도 못 했다. In speech it is -(으)ㄹ 거라는, -(으)ㄹ 거라고.
+| Before a noun | 이기리라는 희망
+| With a verb | 오리라고 믿다
+| Never thought | 되리라고는 상상도 못 하다
+- 언젠가 만나리라는 희망을 버리지 않았다. | I did not give up the hope that we would meet someday.
+- 나는 그가 돌아오리라고 믿었다. | I believed that he would come back.
+- 일이 이렇게 되리라고는 상상도 못 했다. | I never imagined that things would turn out like this.
++ 믿음 = belief, faith; 확고하다 = to be firm; 기약 = promise, pledge; 염원 = heartfelt wish; 통일 = unification; 분단 = division (of a country); 이산가족 = separated families; 상봉 = reunion (of the long parted)
+@ 기자: 분단 뒤에 가족을 다시 만나리라고 생각하셨습니까? | After the division, did you think you would meet your family again?
+@ 할머니: 네, 살아 있으리라는 믿음을 버린 적이 없어요. | Yes, I never gave up the belief that they were alive.
+@ 기자: 상봉하셨을 때 어떠셨습니까? | How was it when you were reunited?
+@ 할머니: 그날이 정말 오리라고는… 말로 다 못 해요. | That the day would really come… I can't put it into words.
+? 꼭 ___ 희망을 가지고 있다. | I have hope that they will surely pass. | 합격하리라는 | 합격하랴는 | 합격하던
+? 그가 거짓말을 ___ 생각도 못 했다. | I never thought that he would lie. | 하리라고는 | 하라고는 | 하자고는
+? 우리는 그날이 ___ 믿는다. | We believe that the day will come. | 오리라고 | 오라고 | 오냐고
+> I never thought I would win. | 이기리라고는 생각도 못 했다. | 이기라고 생각했다. | 이기리라고 약속했다.
+
+# as-for-that | When it comes to kimchi | Bring up a topic you know well. | (이)라면 · (이)란
+* (이)라면 after a noun means "when it comes to": 김치라면 우리 할머니가 최고예요. It also means "if it is": 나라면 ("if it were me").
+* (이)란 brings up a word to define it: 문학이란 무엇인가? 사랑이란 주는 것이다. It is short for (이)라고 하는 것은.
+| When it comes to | 요리 → 요리라면
+| If it is | 당신이라면
+| Defining | 인생이란
+- 축구라면 자다가도 일어나요. | When it comes to soccer, they'd even wake up from sleep.
+- 문학이란 삶을 비추는 거울이다. | Literature is a mirror that reflects life.
+- 그 일이라면 저한테 맡기세요. | If it's that work, leave it to me.
++ 문학 = literature; 삶 = life, living; 비추다 = to reflect, to shine on; 정의하다 = to define; 본질 = essence; 은유 = metaphor; 통찰 = insight; 일가견 = a view worth hearing, expertise
+@ 학생: 선생님, 문학이란 무엇입니까? | Teacher, what is literature?
+@ 선생님: 은유로 정의하자면 삶의 거울입니다. | To define it with a metaphor, it is a mirror of life.
+@ 학생: 어떤 작품부터 읽으면 좋을까요? | Which work would be good to read first?
+@ 선생님: 소설이라면 이 책을 권합니다. 통찰이 깊어요. | When it comes to novels, I recommend this book. Its insight is deep.
+? 노래___ 자신 있어요. | When it comes to singing, I'm confident. | 라면 | 라고는 | 커녕
+? 친구___ 어려울 때 돕는 사람이다. | A friend is someone who helps in hard times. | 란 | 깨나 | 마는
+? 저___ 그렇게 하지 않겠어요. | If it were me, I wouldn't do that. | 라면 | 라던가 | 이란
+> What is freedom? | 자유란 무엇인가? | 자유라고는 없는가? | 자유라면 좋아하는가?
+
+# unit-41-review | Review: a poem | Read a short poem and say what it means. | Unit 41 review
+* When you read a poem, find the endings first. -(으)리라 looks ahead, -(으)랴 answers itself, 이란 defines, 일랑 consoles.
+| Looks ahead | 피리라
+| Answers itself | 막으랴
+| Defines | 봄이란
+| Consoles | 눈물일랑
+- 겨울이 깊으니 봄이 멀지 않으리라. | Winter is deep, so spring shall not be far.
+- 봄이란 기다리는 사람에게 오는 것이다. | Spring is what comes to those who wait.
+- 눈물일랑 거두고 다시 걸으리라. | I shall put away my tears and walk again.
++ 거두다 = to gather in, to put away; 상징 = symbol; 화자 = speaker (in a text)
+@ 선생님: 이 시에서 "봄"은 무엇의 상징일까요? | What is "spring" a symbol of in this poem?
+@ 린: 희망의 상징입니다. 꼭 오리라는 믿음이 보입니다. | It is a symbol of hope. You can see the belief that it will surely come.
+@ 선생님: 화자의 태도는 어떻습니까? | What is the speaker's attitude?
+@ 린: 힘들망정 포기하지 않겠다는 태도입니다. | It is the attitude of not giving up, hard as it may be.
+? 꽃은 다시 ___. | The flowers shall bloom again. (poem) | 피리라 | 피랴 | 피구먼
+? 흐르는 강물을 누가 ___? | Who can stop the flowing river? (poem) | 막으랴 | 막으리라 | 막게
+? 사랑___ 기다리는 것이다. | Love is waiting. (poem) | 이란 | 일랑 | 이라고는
+> The day shall come. (poem) | 그날이 오리라. | 그날이 오랴? | 그날이 오던가?
+
+## scholar | TOPIK 6 | Words of a scholar | Define, trace and conclude in academic Korean | 학문
+
+# so-to-call | What we call culture | Give a name, and judge by it. | (이)라고 할 수 있다 · 이른바
+* (이)라고 can mean "what is called", and may belittle: 이것도 음식이라고 먹으래요? ("They call this food and tell me to eat it?").
+* (이)라고 할 수 있다 judges in a careful, academic way: 언어는 문화의 거울이라고 할 수 있다. 이른바 means "so-called".
+| Careful judgment | 성공이라고 할 수 있다
+| So-called | 이른바 전문가
+| Belittling | 친구라고 있는 게
+- 언어는 문화의 뿌리라고 할 수 있다. | Language may be called the root of culture.
+- 이른바 한류가 세계로 퍼지고 있다. | The so-called Korean Wave is spreading across the world.
+- 이것도 숙제라고 했니? | You call this homework? (to a child)
++ 이른바 = so-called; 한류 = Korean Wave; 뿌리 = root; 퍼지다 = to spread; 언어 = language; 인류 = humankind; 보편적 = universal; 고유하다 = to be native, inherent
+@ 교수: 한류의 특징을 무엇이라고 할 수 있습니까? | What may be called the features of the Korean Wave?
+@ 린: 고유한 문화와 보편적인 감정이 만난 것이라고 할 수 있습니다. | It may be called a meeting of native culture and universal feelings.
+@ 교수: 이른바 "세계화"와도 관련이 있습니까? | Is it related to so-called "globalization" too?
+@ 린: 네, 인터넷으로 빠르게 퍼졌다고 할 수 있습니다. | Yes, we may say it spread quickly through the Internet.
+? 이 작품은 걸작이라고 ___ 수 있다. | This work may be called a masterpiece. | 할 | 한 | 하기
+? ___ "천재"도 노력이 필요하다. | Even a so-called "genius" needs effort. | 이른바 | 어찌 | 이왕
+? 이것도 ___ 만들었어요? | You call this a chair? | 의자라고 | 의자라야 | 의자깨나
+> Water may be called the source of life. | 물은 생명의 근원이라고 할 수 있다. | 물이라고는 하나도 없다. | 물이라도 마시라고 한다.
+
+# was-it-then | When was it, I wonder | Wonder about the past, to yourself or your reader. | -던가
+* -던가 at the end wonders about something past: 그게 언제였던가 ("When was that, I wonder"). It suits diaries and essays.
+* With 얼마나 -았던가 it exclaims: 얼마나 기다렸던가! ("How long I had waited!").
+| Wondering | 누구였던가 · 어디였던가
+| Exclaiming | 얼마나 울었던가
+| Hazy memory | 봄이었던가, 가을이었던가
+- 우리가 처음 만난 것이 언제였던가. | When was it that we first met, I wonder.
+- 이날을 얼마나 기다렸던가! | How I had waited for this day!
+- 봄이었던가, 가을이었던가, 기억이 흐릿하다. | Was it spring, was it autumn? The memory is dim.
++ 흐릿하다 = to be dim, blurry; 어렴풋이 = faintly; 자서전 = autobiography; 청춘 = youth; 황혼 = twilight; 발자취 = footsteps, trace; 여정 = journey; 아련하다 = to be faint and dear (of memory)
+@ 린: 이 자서전의 첫 문장이 인상적이에요. | The first sentence of this autobiography is impressive.
+@ 지수: 뭐라고 시작해요? | How does it begin?
+@ 린: "내 청춘은 언제 끝났던가." 황혼에 쓴 글이래요. | "When did my youth end, I wonder." They say it was written in the author's twilight years.
+@ 지수: 아련하네요. 긴 여정이 느껴져요. | How wistful. You can feel the long journey.
+? 그 사람 이름이 ___. | What was that person's name, I wonder. | 무엇이었던가 | 무엇이리라 | 무엇이라야
+? 우리는 얼마나 ___! | How hard we had worked! | 노력했던가 | 노력하던데 | 노력하거라
+? 그때가 ___, 기억이 어렴풋하다. | Was it summer then? The memory is faint. | 여름이었던가 | 여름이라야 | 여름일망정
+> Where was it that I saw him, I wonder. | 그를 어디에서 보았던가. | 그를 어디에서 보리라. | 그를 어디에서 보거라.
+
+# ranging-from | Starting with Seoul | Name examples, spans and sources in formal writing. | 을/를 비롯하여 · 에 걸쳐
+* 을/를 비롯하여 (or 비롯한 before a noun) means "including, starting with": 서울을 비롯한 대도시.
+* 에 걸쳐 means "over, across" a span: 삼 년에 걸쳐, 전국에 걸쳐. 에서 비롯되다 means "originate from".
+| Including | 교수를 비롯하여
+| Before a noun | 한국을 비롯한 여러 나라
+| Span | 백 년에 걸쳐
+- 한국을 비롯한 여러 나라가 회의에 참가했다. | Many countries, including Korea, took part in the meeting.
+- 이 성은 십 년에 걸쳐 지어졌다. | This castle was built over ten years.
+- 갈등은 작은 오해에서 비롯되었다. | The conflict originated from a small misunderstanding.
++ 대도시 = big city; 성 = castle; surname; 유래 = origin; 왕조 = dynasty; 번영 = prosperity; 쇠퇴하다 = to decline; 유산 = heritage; 발굴하다 = to excavate
+@ 기자: 이번에 무엇을 발굴하셨습니까? | What did you excavate this time?
+@ 전문가: 그릇을 비롯하여 왕조의 유산이 많이 나왔습니다. | Much of the dynasty's heritage came out, including vessels.
+@ 기자: 발굴에 얼마나 걸렸습니까? | How long did the excavation take?
+@ 전문가: 오 년에 걸쳐 진행했습니다. 번영의 유래를 알 수 있습니다. | We carried it out over five years. It shows us the origin of their prosperity.
+? 부모님을 ___ 많은 분께 감사드립니다. | I thank many people, starting with my parents. | 비롯하여 | 걸쳐 | 막론하여
+? 연구는 삼 년에 ___ 진행되었다. | The research was carried out over three years. | 걸쳐 | 비롯해 | 불구하고
+? 이 문제는 오해에서 ___. | This problem originated from a misunderstanding. | 비롯되었다 | 걸쳤다 | 막론했다
+> It rained across the whole country. | 전국에 걸쳐 비가 내렸다. | 전국을 막론하여 비가 비롯됐다. | 전국이라고는 비가 내렸다.
+
+# makes-us-think | It makes the reader think | Say what causes someone to act, in formal style. | (으)로 하여금 -게 하다
+* (으)로 하여금 marks the person made to act, and -게 하다 or -도록 하다 follows: 독자로 하여금 생각하게 한다 ("makes the reader think").
+* It is formal and written. In speech, 를 -게 하다 is enough: 독자를 생각하게 해요.
+| Person | 학생들로 하여금
+| Make | 깨닫다 → 깨닫게 하다
+| Make, let | 참여하도록 하다
+- 이 소설은 독자로 하여금 삶을 돌아보게 한다. | This novel makes the reader look back on life.
+- 선생님은 학생들로 하여금 스스로 답을 찾게 했다. | The teacher made the students find the answer by themselves.
+- 그 사건은 시민들로 하여금 분노하게 했다. | The incident made the citizens angry.
++ 스스로 = by oneself; 돌아보다 = to look back; 자극하다 = to stimulate; 창의력 = creativity; 주입식 = by rote (of teaching); 사고력 = ability to think; 유도하다 = to lead, to induce; 잠재력 = potential
+@ 기자: 좋은 교육이란 무엇이라고 생각하십니까? | What do you think good education is?
+@ 교수: 학생들로 하여금 스스로 생각하게 하는 것입니다. | It is making students think for themselves.
+@ 기자: 주입식 교육의 문제는 무엇입니까? | What is the problem with teaching by rote?
+@ 교수: 창의력을 자극하지 못합니다. 잠재력을 유도해야 합니다. | It fails to stimulate creativity. We must draw out their potential.
+? 이 영화는 관객으로 ___ 눈물을 흘리게 한다. | This film makes the audience shed tears. | 하여금 | 비롯해 | 막론하고
+? 그의 말은 나로 하여금 다시 ___ 했다. | His words made me think again. | 생각하게 | 생각하되 | 생각하랴
+? 정부는 회사들___ 하여금 규칙을 지키도록 했다. | The government made companies keep the rules. | 로 | 를 | 에
+> The song made people dance. (formal) | 그 노래는 사람들로 하여금 춤추게 했다. | 그 노래는 사람들에 걸쳐 춤췄다. | 사람들은 노래를 막론하고 춤췄다.
+
+# amounts-to | It amounts to a failure | Conclude and measure. | -는 셈이다 · -(으)ㅁ에 따라
+* -는 셈이다 means "it amounts to": 거의 다 했으니 끝난 셈이다 ("It's as good as finished"). The past is -(으)ㄴ 셈이다.
+* -(으)ㅁ turns a verb into a noun for writing: 증가함, 없음. -(으)ㅁ에 따라 means "as, in step with": 사회가 변함에 따라.
+| Amounts to | 이기다 → 이긴 셈이다
+| Noun form | 변하다 → 변함 · 많음
+| In step with | 발전함에 따라
+- 열 명 중 아홉 명이 왔으니 다 온 셈이다. | Nine out of ten came, so it's as good as everyone.
+- 기술이 발전함에 따라 생활이 편리해졌다. | As technology advanced, life became more convenient.
+- 사회가 변함에 따라 언어도 변한다. | As society changes, language changes too.
++ 발전하다 = to develop, to advance; 고령화 = population aging; 저출산 = low birth rate; 복지 = welfare; 급격하다 = to be rapid, drastic; 노동력 = workforce; 대책 = countermeasure; 시급하다 = to be urgent
+@ 교수: 이 통계를 어떻게 해석할 수 있습니까? | How can we interpret these statistics?
+@ 린: 다섯 명 중 한 명이 노인이니 이미 고령 사회인 셈입니다. | One in five is elderly, so it already amounts to an aged society.
+@ 교수: 그 결과는 무엇입니까? | What is the result of that?
+@ 린: 고령화가 진행됨에 따라 노동력이 줄고 있습니다. 대책이 시급합니다. | As the population ages, the workforce is shrinking. Countermeasures are urgent.
+? 거의 공짜로 산 ___. | It amounts to having bought it for almost nothing. | 셈이다 | 채이다 | 일쑤이다
+? 나이가 ___ 따라 생각도 달라진다. | As one grows older, one's thinking changes too. | 듦에 | 들기 | 들어
+? 인구가 ___ 따라 문제가 생겼다. | As the population decreased, problems arose. | 감소함에 | 감소하되 | 감소하던가
+> It's as good as finished. | 다 끝난 셈이다. | 다 끝나기 일쑤이다. | 다 끝날라치면 온다.
+
+# unit-42-review | Review: your own thesis | Bring the whole course together in a short talk. | Unit 42 review
+* This is the last lesson of the course. An academic talk defines (이란), cites (에 따르면), concedes (에도 불구하고), measures (-는 셈이다) and concludes (-아야/어야 할 것이다).
+| Define | 소통이란
+| Trace | 오해에서 비롯되다
+| Measure | 실패한 셈이다
+| Conclude | 노력해야 할 것이다
+- 소통이란 서로의 마음을 여는 일이다. | Communication is opening each other's hearts.
+- 많은 갈등은 오해에서 비롯된다고 할 수 있다. | It may be said that many conflicts originate from misunderstanding.
+- 우리 모두 함께 노력해야 할 것이다. | We should all make the effort together.
++ 논문 = thesis, academic paper; 고찰하다 = to examine, to consider; 밑거름 = groundwork, foundation
+@ 교수: 논문의 주제를 간단히 말씀해 주십시오. | Please tell us briefly the topic of your thesis.
+@ 린: 외국어 학습이 삶을 어떻게 바꾸는가를 고찰했습니다. | I examined how learning a foreign language changes a life.
+@ 교수: 결론은 무엇입니까? | What is your conclusion?
+@ 린: 언어를 배운다는 것은 새로운 세계를 얻는 셈입니다. | To learn a language amounts to gaining a new world.
+? 이 경험은 성공의 ___ 할 수 있다. | This experience may be called the groundwork of success. | 밑거름이라고 | 밑거름이라야 | 밑거름일랑
+? 이 책은 우리로 하여금 ___ 한다. | This book makes us think. | 생각하게 | 생각하랴 | 생각하소
+? 교육___ 무엇인가? | What is education? | 이란 | 일랑 | 이나마
+> Learning a language takes many years. (formal) | 언어 학습은 여러 해에 걸쳐 이루어진다. | 언어 학습은 여러 해를 막론하고 끝난다. | 언어 학습은 여러 해에서 비롯된다.

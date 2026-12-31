@@ -8,6 +8,7 @@ import { isKorean, showsWord } from './koreanWords';
 import { RADICAL_LIST, radicalsAlike } from './radicalScenes';
 import { shuffle, type Random } from './random';
 import { isDue, type Card } from './srs';
+import { LESSON_SOUNDS, soundQuestion } from './sounds';
 import { charNote } from './wordScenes';
 import { missingPart, practisesWriting, wholeWord } from './writing';
 
@@ -17,6 +18,7 @@ import { missingPart, practisesWriting, wholeWord } from './writing';
  * of the part before come back once each, older ones at growing distances, and the last part asks all of them.
  * Where the lessons have questions that use a word (`uses`, HSK 1), the third one is such a question, and so are many
  * about words that come back: about four in ten questions are then about a sentence or a moment, not a lone word.
+ * With recordings, Unit 1 also asks a few syllables of its words by ear (`sound`), never graded as words.
  * New radicals are asked too: what each means, then which one a picture shows. Later parts bring one back.
  */
 
@@ -44,6 +46,8 @@ const REVIEW_WORDS = 12;
 const WRITTEN_AGAIN = 2;
 /** Questions about the new radicals of a part: every one is asked, some twice while there is room. */
 const RADICAL_QUESTIONS = 4;
+/** Syllables told apart by ear in one part of the lessons that have them. */
+const SOUND_QUESTIONS = 2;
 
 const WORD_KINDS = new Set<QuestionKind>(['meaning', 'read', 'listen', 'pick', 'spell', 'write', 'finish', 'dictate', 'use', 'reply', 'situation']);
 /** The word a question is about, or null for sentences and matching. */
@@ -146,11 +150,13 @@ interface Options {
   cards: Cards;
   /** Whether the device can read the language aloud. */
   listen: boolean;
+  /** Whether to ask syllables by ear, with recordings (Unit 1 of Chinese). */
+  sounds?: boolean;
   now?: number;
   random?: Random;
 }
 
-export function buildPartQuiz(course: Course, lesson: CourseLesson, part: LessonPart, { cards, listen, now = Date.now(), random = Math.random }: Options): Question[] {
+export function buildPartQuiz(course: Course, lesson: CourseLesson, part: LessonPart, { cards, listen, sounds = false, now = Date.now(), random = Math.random }: Options): Question[] {
   const mix = <T,>(list: readonly T[]) => shuffle(list, random);
   const itemsOf = (l: CourseLesson) => l.words.map((w) => wordItem(course.wordId, w));
   const unit = unitOfLesson(course, lesson);
@@ -550,6 +556,12 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const { ordered, read } = sentenceQuestions(sentences, { order, hear: goal - order, translate: 0 }, listen && hasPattern);
     room -= ordered.length + read.length;
 
+    // The syllables of the new words first, then those of the words before.
+    const heard = (course.language === 'zh' && sounds && LESSON_SOUNDS[lesson.slug]) || [];
+    const groupsOf = (words: HangulItem[]) => mix(heard.filter((h) => words.some((w) => w.text === h.word)).flatMap((h) => h.groups));
+    const byEar = [...groupsOf(fresh), ...groupsOf(met)].slice(0, Math.min(SOUND_QUESTIONS, room)).map((group) => soundQuestion(group, random));
+    room -= byEar.length;
+
     let count = MAX_QUESTIONS - room;
     if (!matches.length && count < USUAL_QUESTIONS && fresh.length + learned.length >= MIN_OPTIONS) {
       // New words were asked three times by now, so a match is their fourth.
@@ -564,7 +576,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const { extra, late } = topUp(enough - count);
 
     // Easy ones first, whole sentences towards the end, the new words spread through all of it.
-    const between = [...mix([...namedRadicals, ...again, ...due, ...extra]), ...mix([...picturedRadicals, ...matches, ...late, ...written, ...read]), ...ordered];
+    const between = [...mix([...namedRadicals, ...again, ...due, ...extra, ...byEar.slice(0, 1)]), ...mix([...byEar.slice(1), ...picturedRadicals, ...matches, ...late, ...written, ...read]), ...ordered];
     return spaced(interleave(core, between), 2);
   }
 
@@ -607,7 +619,7 @@ export function gradePart(answers: { question: Question; correct: boolean }[], l
   const grades = new Map<string, boolean>();
   const sentences = { right: 0, total: 0 };
   for (const { question, correct } of answers) {
-    if (question.kind === 'match' || question.kind === 'radical') continue;
+    if (question.kind === 'match' || question.kind === 'radical' || question.kind === 'sound') continue;
     const id = question.item.id;
     const isWord = askedWord(question) !== null;
     if (!isWord && (id === lesson.id || lesson.review)) {

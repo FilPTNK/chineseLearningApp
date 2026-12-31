@@ -11,11 +11,11 @@ import { dayKey } from './streak';
  *
  * It is built around spaced repetition. Each day first gets the cards that are due, up to a share of its time, then
  * new lessons. Days ahead are worked out by playing the review schedule forward: a word taught today is due tomorrow,
- * then after 3, 7 and 14 days. Nothing of this is stored. Only the settings are, and a log of what was done, so the
- * plan always starts from where the learner really is and a missed day needs no catching up by hand.
+ * then after 3, 7 and 14 days. That is the outlook: when the goal will be reached. What the learner sees is one week
+ * at a time (studyWeek.ts), which is stored with the settings; a log of what was done is stored too.
  */
 export interface StudyPlan {
-  /** Levels to study, first and last, such as `HSK 1` or `Part 1`. */
+  /** Levels to study, first and last, such as `HSK 1` or `TOPIK 1`. */
   from: string;
   goal: string;
   /** Local day to be done by (YYYY-MM-DD). */
@@ -28,6 +28,19 @@ export interface StudyPlan {
   checkpointDay: number;
   /** Local day the plan began. */
   startedAt: string;
+  week?: PlanWeek;
+}
+
+export interface PlanWeek {
+  number: number;
+  /** Local day it begins; it can be finished sooner or later than seven days on. */
+  start: string;
+  /** When it was made (ms). */
+  at: number;
+  /** How much each day holds compared with the minutes in the settings. Grows when a week is finished early. */
+  pace: number;
+  /** Seven days: parts of lessons as `slug:part`, or `slug` for a lesson that isn't split. */
+  days: { steps: string[]; checkpoint?: boolean }[];
 }
 
 export type TaskKind = 'lesson' | 'review' | 'writing' | 'checkpoint';
@@ -87,6 +100,9 @@ const REVIEW_MINUTES = 0.2;
 const WRITING_MINUTES = 0.4;
 const CHECKPOINT_MINUTES = 5;
 const lessonMinutes = (words: number) => 5 + words;
+/** However fast someone is, a day holds no more than this. */
+export const MAX_PACE = 4;
+const MAX_LOAD = 180;
 /** Fewer words than this are not worth a checkpoint. */
 const CHECKPOINT_WORDS = 8;
 
@@ -127,13 +143,19 @@ export function defaultPlan(course: Course, progress: Progress, now: Date): Stud
   return finish ? { ...plan, date: dayKey(addDays(parseDay(finish), 7)) } : plan;
 }
 
+/** Levels that were called something else in an earlier version. */
+const RENAMED: Record<string, string> = { 'Part 1': 'TOPIK 1' };
+
 /** A saved plan, checked: it may come from another version of the app. */
 export function readPlan(saved: unknown, course: Course): StudyPlan | null {
-  const p = saved as Partial<StudyPlan> | null | undefined;
+  const old = saved as Partial<StudyPlan> | null | undefined;
+  const p = old && { ...old, from: RENAMED[old.from!] ?? old.from, goal: RENAMED[old.goal!] ?? old.goal };
   const levels = levelsOf(course);
   const isDay = (d: unknown) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   if (!p || !levels.includes(p.from!) || !levels.includes(p.goal!) || !isDay(p.date) || !isDay(p.startedAt)) return null;
   if (!Array.isArray(p.minutes) || p.minutes.length !== 7 || !p.minutes.every((m) => Number.isFinite(m)) || !p.minutes.some((m) => m > 0)) return null;
+  const w = p.week;
+  const week = w && isDay(w.start) && w.number > 0 && w.at > 0 && w.pace >= 1 && w.pace <= MAX_PACE && Array.isArray(w.days) && w.days.length === 7 && w.days.every((d) => Array.isArray(d?.steps)) ? w : undefined;
   return {
     from: p.from!,
     goal: p.goal!,
@@ -142,6 +164,7 @@ export function readPlan(saved: unknown, course: Course): StudyPlan | null {
     minutes: p.minutes.map((m) => (m > 0 ? Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, m)) : 0)),
     checkpointWeeks: p.checkpointWeeks ?? 1,
     checkpointDay: p.checkpointDay ?? 5,
+    week,
   };
 }
 
@@ -164,13 +187,39 @@ export function readLog(lessons: AppState['lessons'], language?: Language): LogE
     .sort((a, b) => a.at - b.at);
 }
 
+/** How much of a day is done, by time: 100 once nothing is left. */
+export function percentDone(done: LogEntry[], left: PlanTask[]): number {
+  const did = done.reduce((n, e) => n + minutesOf(e), 0);
+  const all = did + left.reduce((n, t) => n + t.minutes, 0);
+  return all ? Math.round((did / all) * 100) : 0;
+}
+
+/** Everything finished on a day in one line: the lessons worked on, questions answered and words written. */
+export function sumUp(log: LogEntry[]) {
+  const count = (kinds: TaskKind[]) => log.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + e.words, 0);
+  return {
+    lessons: [...new Set(log.filter((e) => e.kind === 'lesson').map((e) => e.slug))],
+    questions: count(['review', 'checkpoint']),
+    written: count(['writing']),
+  };
+}
+
+/** The tasks of a day with its lessons as one: the first of them, and how many follow it. */
+export function groupLessons(tasks: PlanTask[]): (PlanTask & { more?: number; part?: number })[] {
+  const lessons = tasks.filter((t) => t.kind === 'lesson');
+  if (lessons.length < 2) return tasks;
+  const sum = (of: 'words' | 'minutes') => lessons.reduce((n, t) => n + t[of], 0);
+  const all = { ...lessons[0], parts: undefined, part: lessons[0].parts?.first, words: sum('words'), minutes: sum('minutes'), more: lessons.length - 1 };
+  return tasks.filter((t) => t.kind !== 'lesson' || t === lessons[0]).map((t) => (t === lessons[0] ? all : t));
+}
+
 const minutesOf = (e: Pick<LogEntry, 'kind' | 'words'>) =>
   e.kind === 'lesson' ? lessonMinutes(e.words) : e.kind === 'checkpoint' ? CHECKPOINT_MINUTES : e.words * (e.kind === 'review' ? REVIEW_MINUTES : WRITING_MINUTES);
 
 // ---- Forecast
 
 /** One sitting of new material: a part of a lesson, or a whole lesson where they aren't split. */
-interface Step {
+export interface Step {
   lesson: OutlineLesson;
   part?: number;
   total?: number;
@@ -237,8 +286,10 @@ class Deck {
   }
 }
 
+export const checkpointTask = (): PlanTask => ({ kind: 'checkpoint', words: CHECKPOINT_SIZE, minutes: CHECKPOINT_MINUTES });
+
 /** Parts of the same lesson on one day are shown as one task. */
-function addLesson(tasks: PlanTask[], step: Step) {
+export function addLesson(tasks: PlanTask[], step: Step) {
   const before = tasks[tasks.length - 1];
   const minutes = lessonMinutes(step.words);
   if (before?.lesson === step.lesson && before.parts && step.part === before.parts.last + 1) {
@@ -272,7 +323,7 @@ export function forecast(course: Course, progress: Progress, plan: StudyPlan, no
     const weekday = weekdayOf(date);
     const done = d === 0 ? log : [];
     const spent = (kinds: TaskKind[]) => done.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + minutesOf(e), 0);
-    let budget = plan.minutes[weekday];
+    let budget = Math.min(MAX_LOAD, plan.minutes[weekday] * (plan.week?.pace ?? 1));
     const rest = budget === 0;
     const tasks: PlanTask[] = [];
 
@@ -304,7 +355,7 @@ export function forecast(course: Course, progress: Progress, plan: StudyPlan, no
         decks[0].deck.add(d + 1, step.box, step.words + (step.last ? 1 : 0));
         if (at === left.length) finish = dayKey(date);
       }
-      if (checkpoint && !done.some((e) => e.kind === 'checkpoint')) tasks.push({ kind: 'checkpoint', words: CHECKPOINT_SIZE, minutes: CHECKPOINT_MINUTES });
+      if (checkpoint && !done.some((e) => e.kind === 'checkpoint')) tasks.push(checkpointTask());
     } else for (const x of decks) x.deck.review(d, 0);
 
     days.push({ day: dayKey(date), tasks, rest, learned });

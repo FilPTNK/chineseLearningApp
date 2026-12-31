@@ -4,8 +4,8 @@ import { splitRoman } from './koreanRoman';
 import { KO_PREFIX } from './language';
 
 /**
- * Authoring helpers for the beginner Korean course (Part 1, A1). The data lives in
- * src/data/korean/; see docs/research/korean-curriculum.md for the plan behind it.
+ * Authoring helpers for the Korean course. Units 1 to 6 are TypeScript, the others text files read by
+ * koreanSource.ts. The data lives in src/data/korean/; see docs/research/korean-curriculum.md for the plan behind it.
  */
 
 /** Lesson ids are `ko:lesson:<slug>`, which can't clash with word ids (`ko:` + Hangul). */
@@ -22,5 +22,5 @@ export const conj = (verb: string, ending: Ending, en: string): Exercise => ({ k
 type LessonDef = Omit<CourseLesson, 'id' | 'slug' | 'review'> & { review?: boolean };
 
 export const lesson = (slug: string, def: LessonDef): CourseLesson => ({ id: lessonId(slug), slug, review: false, ...def });
-export const unit = (slug: string, title: string, summary: string, lessons: CourseLesson[]): CourseUnit => ({ slug, level: 'Part 1', title, summary, lessons });
+export const unit = (slug: string, title: string, summary: string, lessons: CourseLesson[]): CourseUnit => ({ slug, level: 'TOPIK 1', title, summary, lessons });
 

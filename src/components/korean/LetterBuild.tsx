@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { JAMO } from '../../lib/jamo';
 import { Icon } from '../Icon';
 
-const DRAW_SECONDS = 0.45;
+const DRAW_SECONDS = 0.55;
 
 /** One letter on a practice grid. `accent` strokes are the new part; `animate` strokes draw in, one after another. */
 function Glyph({ text, accent = [], animate = [], size = 'large' }: { text: string; accent?: number[]; animate?: number[]; size?: 'large' | 'small' }) {

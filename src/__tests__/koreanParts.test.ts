@@ -1,7 +1,8 @@
+import outline from '../data/korean-outline.json';
 import { HANGUL_UNITS } from '../lib/hangul';
 import { buildHangulQuiz } from '../lib/hangulPartQuiz';
 import { hangulData, hangulParts } from '../lib/hangulStrokes';
-import { KOREAN_COURSE } from '../lib/koreanCourse';
+import { KOREAN_COURSE, outlineFile, TOPIK_COURSE_LEVELS } from '../lib/koreanCourse';
 import { searchKorean, searchLetters } from '../lib/koreanDictionary';
 import { KOREAN_OUTLINE } from '../lib/koreanOutline';
 import { showsWord } from '../lib/koreanWords';
@@ -49,8 +50,8 @@ describe('Korean words in sentences', () => {
 });
 
 describe('Korean lessons in parts', () => {
-  it('teaches at most three new words in a part and asks 10 to 18 questions', () => {
-    for (const lesson of KOREAN_COURSE.lessons) {
+  it.each(TOPIK_COURSE_LEVELS)('teaches at most three new words in a part and asks 10 to 18 questions: %s', { timeout: 20_000 }, (level) => {
+    for (const lesson of KOREAN_COURSE.units.filter((u) => u.level === level).flatMap((u) => u.lessons)) {
       const parts = lessonParts(lesson.words.length);
       for (const part of parts) {
         expect(part.to - part.from, lesson.slug).toBeLessThanOrEqual(3);
@@ -89,12 +90,20 @@ describe('Korean lessons in parts', () => {
   });
 });
 
+describe('Korean outline', () => {
+  it('matches the lessons (run `npm run course` after editing them)', () => {
+    expect(outline).toEqual(JSON.parse(JSON.stringify(outlineFile())));
+  });
+});
+
 describe('Korean study plan', () => {
-  it('goes through Hangul, then Part 1, apart from the Chinese plan', () => {
-    const plan = { ...defaultPlan(KOREAN_OUTLINE, empty, NOW), goal: 'Part 1', date: '2027-06-30' };
+  it('goes through Hangul, then TOPIK 1 and 2, apart from the Chinese plan', () => {
+    const plan = { ...defaultPlan(KOREAN_OUTLINE, empty, NOW), goal: 'TOPIK 2', date: '2027-12-31' };
     expect(readPlan(plan, KOREAN_OUTLINE)).toEqual(plan);
+    // Plans saved while TOPIK 1 was called Part 1 keep their goal.
+    expect(readPlan({ ...plan, goal: 'Part 1' }, KOREAN_OUTLINE)?.goal).toBe('TOPIK 1');
     const view = forecast(KOREAN_OUTLINE, empty, plan, NOW);
-    expect(view.words.total).toBe(KOREAN_OUTLINE.lessons.reduce((n, l) => n + l.words, 0));
+    expect(view.words.total).toBe(KOREAN_OUTLINE.units.filter((u) => ['Hangul', 'TOPIK 1', 'TOPIK 2'].includes(u.level)).flatMap((u) => u.lessons).reduce((n, l) => n + l.words, 0));
     expect(view.finish).toBeTruthy();
     expect(view.days[0].tasks[0]).toMatchObject({ kind: 'lesson', lesson: { slug: HANGUL_UNITS[0].slug } });
 

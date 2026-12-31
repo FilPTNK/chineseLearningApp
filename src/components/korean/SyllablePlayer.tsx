@@ -10,23 +10,23 @@ import { WrittenStrokes } from '../WrittenStrokes';
 
 const FLIP = 'translate(0 900) scale(1 -1)';
 /** Each letter of a block is lit for this long. */
-const LETTER_MS = 1000;
+const LETTER_MS = 1250;
 
 type Scene = { kind: 'write' | 'letters'; char: string } | { kind: 'word' };
 
-/** A new syllable is written, then its letters light up one by one. One met before is only written. A longer word ends whole. */
-export function syllableScenes(word: string, known: ReadonlySet<string>): Scene[] {
+/** Each syllable is written, and in the Hangul units (`letters`) its letters then light up one by one. A longer word ends whole. */
+export function syllableScenes(word: string, letters: boolean): Scene[] {
   const blocks = [...new Set(word)].filter(isHangul);
-  const scenes = blocks.flatMap((char): Scene[] => (known.has(char) ? [{ kind: 'write', char }] : [{ kind: 'write', char }, { kind: 'letters', char }]));
+  const scenes = blocks.flatMap((char): Scene[] => (letters ? [{ kind: 'write', char }, { kind: 'letters', char }] : [{ kind: 'write', char }]));
   return [...word].length > 1 ? [...scenes, { kind: 'word' }] : scenes;
 }
 
 const ROLE = { initial: 'first sound', vowel: 'vowel', final: 'at the end' };
 
 function duration(scene: Scene): number {
-  if (scene.kind === 'word') return 2500;
+  if (scene.kind === 'word') return 3200;
   const { strokes } = hangulData(scene.char);
-  return scene.kind === 'write' ? Math.max(strokes.length * STROKE_MS + 900, 1800) : hangulParts(scene.char).length * LETTER_MS + 900;
+  return scene.kind === 'write' ? Math.max(strokes.length * STROKE_MS + 1200, 2400) : hangulParts(scene.char).length * LETTER_MS + 1200;
 }
 
 const turn = (i: number) => ({ animationDelay: `${i * LETTER_MS}ms`, animationDuration: `${LETTER_MS}ms` }) as CSSProperties;
@@ -35,9 +35,9 @@ const turn = (i: number) => ({ animationDelay: `${i * LETTER_MS}ms`, animationDu
  * One Korean word taught like a short video, the way WordPlayer does it for Chinese. Only whole words are read aloud, as
  * voices read a lone syllable unclearly: a block that is no word comes with an `example` to hear it in.
  */
-export function SyllablePlayer({ word, known, example }: { word: CourseWord; known: ReadonlySet<string>; example?: HangulItem['example'] }) {
+export function SyllablePlayer({ word, letters = false, example }: { word: CourseWord; letters?: boolean; example?: HangulItem['example'] }) {
   const voice = useVoice('ko');
-  const scenes = useMemo(() => syllableScenes(word.text, known), [word.text, known]);
+  const scenes = useMemo(() => syllableScenes(word.text, letters), [word.text, letters]);
   const playback = usePlayback(scenes.length, (i) => duration(scenes[i]));
   const { at, run, frozen } = playback;
   const scene = scenes[at];

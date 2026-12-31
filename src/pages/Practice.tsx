@@ -6,7 +6,7 @@ import { PromptCard } from '../components/PromptCard';
 import { ResultBanner } from '../components/ResultBanner';
 import { WordWriter, type WordWriterHandle } from '../components/WordWriter';
 import { forLanguage, LANGUAGE_INFO, writingCards } from '../lib/language';
-import { vocabItem } from '../lib/koreanVocab';
+import { vocabItem } from '../lib/vocabItem';
 import { buildQueue, isPass, type Card } from '../lib/srs';
 import type { LessonProgress } from '../lib/storage';
 import { CHINESE_VOCAB } from '../lib/vocab';

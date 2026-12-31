@@ -6,6 +6,7 @@ import type { HangulItem } from '../lib/hangul';
 import type { Question } from '../lib/hangulQuiz';
 import { cardsOf, doneParts, grammarPart, lessonParts, type LessonPart, type PartResult } from '../lib/lessonParts';
 import { askedWord, buildPartQuiz, dueElsewhere, gradePart } from '../lib/partQuiz';
+import { withRecordings } from '../lib/recordings';
 import { useVoice } from '../lib/speech';
 import type { Card } from '../lib/srs';
 import { knownCharacters } from '../lib/wordScenes';
@@ -117,7 +118,9 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     let active = true;
     answers.current = [];
     setQuestions(null);
-    void withOldWords(course, lesson, state.srs).then((full) => active && setQuestions(buildPartQuiz(full, lesson, part, { cards: state.srs, listen: voice })));
+    void withOldWords(course, lesson, state.srs)
+      .then((full) => withRecordings(buildPartQuiz(full, lesson, part, { cards: state.srs, listen: voice, sounds: true })))
+      .then((list) => active && setQuestions(list));
     return () => {
       active = false;
     };
@@ -248,7 +251,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         ) : card.radical ? (
           <RadicalPlayer key={card.radical.id} radical={card.radical} />
         ) : language === 'ko' ? (
-          <SyllablePlayer key={lesson.words[card.word].text} word={lesson.words[card.word]} known={known} />
+          <SyllablePlayer key={lesson.words[card.word].text} word={lesson.words[card.word]} />
         ) : (
           <WordPlayer key={lesson.words[card.word].text} word={lesson.words[card.word]} known={known} />
         )}

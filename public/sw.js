@@ -1,6 +1,6 @@
 // Service worker: makes the app work offline after the first visit.
 // - Page navigations: network first, falling back to the cached app shell.
-// - Hashed build assets and stroke data never change: cache first.
+// - Hashed build assets, stroke data and recordings never change: cache first.
 // - Vocabulary and course files may change between deploys: serve cached, refresh in the background.
 // Bump VERSION to drop old caches after changing this strategy.
 const VERSION = 'v1';
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname.slice(scope.pathname.length);
 
   if (request.mode === 'navigate') event.respondWith(networkFirstPage(request));
-  else if (path.startsWith('assets/') || path.startsWith('char-data/')) event.respondWith(cacheFirst(request));
+  else if (path.startsWith('assets/') || path.startsWith('char-data/') || path.startsWith('sounds/')) event.respondWith(cacheFirst(request));
   else if (path.startsWith('vocab/') || path.startsWith('course/') || /^(icon|apple-touch-icon)/.test(path)) {
     event.respondWith(staleWhileRevalidate(request, event));
   }

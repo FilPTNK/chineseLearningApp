@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon';
 import { VoiceNote } from '../../components/korean/SoundButton';
 import { RoadmapLevels } from '../../components/Roadmap';
 import { HANGUL_UNITS } from '../../lib/hangul';
-import { COURSE_LESSONS, COURSE_UNITS, KOREAN_COURSE } from '../../lib/koreanCourse';
+import { COURSE_UNITS, KOREAN_COURSE, TOPIK_COURSE_LEVELS } from '../../lib/koreanCourse';
 import { HANGUL_LEVEL, KOREAN_OUTLINE } from '../../lib/koreanOutline';
 import { forLanguage } from '../../lib/language';
 import { courseRoad, type RoadmapUnit } from '../../lib/roadmap';
@@ -17,10 +17,19 @@ const GLYPHS = new Map(HANGUL_UNITS.map((unit) => [unit.id, unit.glyph]));
 const road = (level: string, progress: AppState): RoadmapUnit[] =>
   courseRoad(KOREAN_OUTLINE, level, progress).map((unit, i) => ({
     ...unit,
-    label: level === HANGUL_LEVEL ? `Hangul ${i + 1}` : `Unit ${i + 1}`,
+    label: level === HANGUL_LEVEL ? `Hangul ${i + 1}` : `Unit ${COURSE_UNITS.find((u) => u.slug === unit.id)?.number}`,
     screen: KOREAN_OUTLINE.units.find((u) => u.slug === unit.id)?.screen,
     stops: unit.stops.map((stop) => ({ ...stop, mark: GLYPHS.get(stop.id) ?? stop.mark })),
   }));
+
+const ABOUT: Record<string, string> = {
+  'TOPIK 1': 'from saying hello to a visit to a friend’s family',
+  'TOPIK 2': 'from describing things to writing a letter home',
+  'TOPIK 3': 'from a busy week at work to a surprise party',
+  'TOPIK 4': 'from an email to a client to advice for a friend',
+  'TOPIK 5': 'from telling a strange story to writing an essay',
+  'TOPIK 6': 'from careful opinions to dramas, poems and a thesis',
+};
 
 export default function KoreanLessonsPage() {
   const { state } = useProgress();
@@ -46,7 +55,6 @@ export default function KoreanLessonsPage() {
       <RoadmapLevels
         label="Course level"
         lang="ko"
-        later="Part 2"
         scenery="concert"
         levels={[
           {
@@ -56,13 +64,16 @@ export default function KoreanLessonsPage() {
             intro: `${HANGUL_UNITS.length} short units. Each one is split into short parts: a few letters at a time, how to write them, then questions.`,
             units: road(HANGUL_LEVEL, state),
           },
-          {
-            key: '1',
-            tab: 'Part 1',
-            heading: 'Beginner Korean · Part 1',
-            intro: `${COURSE_LESSONS.length} lessons in ${COURSE_UNITS.length} units, from saying hello to making weekend plans. Every lesson is open, so start wherever you like.`,
-            units: road('Part 1', state),
-          },
+          ...TOPIK_COURSE_LEVELS.map((level, i) => {
+            const units = COURSE_UNITS.filter((u) => u.level === level);
+            return {
+              key: String(i + 1),
+              tab: level,
+              heading: `Korean · ${level}`,
+              intro: `${units.flatMap((u) => u.lessons).length} lessons in ${units.length} units, ${ABOUT[level]}. Every lesson is open, so start wherever you like.`,
+              units: road(level, state),
+            };
+          }),
         ]}
       />
     </section>

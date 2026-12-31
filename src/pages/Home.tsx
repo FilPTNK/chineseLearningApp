@@ -144,6 +144,17 @@ export function HomePage() {
             </Link>
           </li>
         )}
+        <li>
+          <Link to="/zh/sounds" className="card unit">
+            <span className="unit__glyph" aria-hidden="true">
+              <Icon name="sound" />
+            </span>
+            <div className="unit__body">
+              <h3>Practise sounds</h3>
+              <p>Tell tones and similar sounds apart by ear</p>
+            </div>
+          </Link>
+        </li>
       </ul>
 
       {sync.enabled && sync.status === 'signed-out' && Object.keys(state.srs).length > 0 && (

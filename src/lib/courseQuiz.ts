@@ -1,7 +1,7 @@
 import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence } from './course';
 import type { HangulItem } from './hangul';
 import type { Question } from './hangulQuiz';
-import { conjugate, ENDING_NAMES, infinitive, stemOf, type Ending } from './koreanGrammar';
+import { conjugate, ENDING_NAMES, infinitive, isLongForm, stemOf, type Ending } from './koreanGrammar';
 import { clashes, soundsAlike } from './clashes';
 import { shuffle, type Random } from './random';
 
@@ -41,10 +41,30 @@ export const wordsOf = (sentence: Pick<Sentence, 'text' | 'words'>) =>
 const unique = (list: string[]) => [...new Set(list)];
 
 /** Believable wrong forms: the ending glued on without its sound rules, or the right rules with another ending. */
+/** Endings that look or sound alike, or do a similar job. */
+const NEAR_ENDINGS: Ending[][] = [
+  ['because', 'since', 'reason', 'but', 'background'],
+  ['must', 'may', 'dont', 'noChoice', 'favor', 'tryIt'],
+  ['before', 'after', 'when', 'during', 'while', 'interrupted'],
+  ['intend', 'purpose', 'decide', 'become'],
+  ['honorific', 'guess', 'formalSuggest', 'formalRequest', 'unable'],
+  ['if', 'or', 'adverb'],
+  ['wow', 'right', 'promise', 'wouldLike', 'casual'],
+  ['describe', 'that', 'thatWill', 'noun'],
+  ['thatDid', 'that', 'thatWill', 'noun'],
+  ['haveDone', 'doing', 'seem', 'can'],
+];
+
+/** The ending put straight on the stem: right for some verbs, the usual mistake for the others (춥으면, 살는). */
+const BARE: Partial<Record<Ending, string>> = {
+  because: '어서', since: '으니까', must: '어야 해요', if: '으면', while: '으면서', when: '을 때', describe: '은', that: '는', thatDid: '은', thatWill: '을',
+  promise: '을게요', wouldLike: '을래요?', wow: '네요', background: '는데', favor: '어 주세요', tryIt: '어 보세요', may: '어도 돼요', formalSuggest: '읍시다', formalRequest: '으십시오',
+};
+
 export function wrongForms(verb: string, ending: Ending): string[] {
   const stem = stemOf(verb);
   const other = (e: Ending) => conjugate(verb, e);
-  const guesses: Record<Ending, string[]> = {
+  const guesses: Partial<Record<Ending, string[]>> = {
     polite: [stem + '어요', stem + '아요', stem + '요', other('past')],
     past: [stem + '었어요', stem + '았어요', other('polite'), other('future')],
     formal: [stem + '습니다', stem + '니다', other('polite'), other('past')],
@@ -60,7 +80,10 @@ export function wrongForms(verb: string, ending: Ending): string[] {
     but: [infinitive(verb) + '지만', stem + '고', other('polite'), stem + '지마'],
   };
   const answer = conjugate(verb, ending);
-  return unique(guesses[ending]).filter((form) => form !== answer && form.length > 0);
+  // Endings of the later units: the ending on a stem that should have changed, then other endings, the ones easily mixed up first.
+  const near = NEAR_ENDINGS.find((set) => set.includes(ending)) ?? [];
+  const mixed = () => [...(BARE[ending] ? [stem + BARE[ending]] : []), ...near.filter((e) => e !== ending).map(other), other('polite'), other('and'), other('past')];
+  return unique(guesses[ending] ?? mixed()).filter((form) => form !== answer && form.length > 0 && !isLongForm(verb, form));
 }
 
 export function exerciseQuestion(lesson: CourseLesson, exercise: Exercise, random: Random = Math.random): Question {

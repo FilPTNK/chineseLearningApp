@@ -22,8 +22,8 @@ export function VoiceNote({ language = 'ko' }: { language?: Language }) {
   if (voice) return null;
   return (
     <p className="voice-note" role="note">
-      This device has no {name} voice, so sounds and listening questions are hidden. Adding a {name} voice in your
-      system’s speech settings turns them on.
+      This device has no {name} voice, so {language === 'zh' ? 'only the words of HSK 1' : 'words'} are {language === 'zh' ? '' : 'not '}read aloud and questions
+      that need the voice are left out. Adding a {name} voice in your system’s speech settings turns them on.
     </p>
   );
 }

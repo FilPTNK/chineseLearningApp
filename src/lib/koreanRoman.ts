@@ -49,3 +49,53 @@ export function splitRoman(ko: string, roman: string): string {
   if (words.length !== parts.length || !words.every((word) => word && [...word].every(isBlock))) return roman;
   return words.map((word, i) => splitWord(word, parts[i])).join(' ');
 }
+
+const ONSET = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+const ONSETS_OF = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const CODAS_OF = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+/** How a final consonant is said when nothing takes it over. */
+const SAID: Record<string, string> = { ㄲ: 'ㄱ', ㅋ: 'ㄱ', ㄱㅅ: 'ㄱ', ㄹㄱ: 'ㄱ', ㅅ: 'ㄷ', ㅆ: 'ㄷ', ㅈ: 'ㄷ', ㅊ: 'ㄷ', ㅌ: 'ㄷ', ㅎ: 'ㄷ', ㅍ: 'ㅂ', ㅂㅅ: 'ㅂ', ㄹㅍ: 'ㅂ', ㄴㅈ: 'ㄴ', ㄴㅎ: 'ㄴ', ㄹㅁ: 'ㅁ', ㄹㅂ: 'ㄹ', ㄹㅅ: 'ㄹ', ㄹㅌ: 'ㄹ', ㄹㅎ: 'ㄹ' };
+const CODA: Record<string, string> = { '': '', ㄱ: 'k', ㄴ: 'n', ㄷ: 't', ㄹ: 'l', ㅁ: 'm', ㅂ: 'p', ㅇ: 'ng' };
+const BREATHY: Record<string, string> = { ㄱ: 'ㅋ', ㄷ: 'ㅌ', ㅅ: 'ㅌ', ㅈ: 'ㅊ', ㅂ: 'ㅍ' };
+const NASAL: Record<string, string> = { ㄱ: 'ㅇ', ㄷ: 'ㄴ', ㅂ: 'ㅁ' };
+
+function romanizeWord(word: string): string {
+  const blocks = [...word].map((char) => {
+    const code = char.charCodeAt(0) - 0xac00;
+    return { onset: ONSETS_OF[Math.floor(code / 588)], vowel: VOWELS[Math.floor((code % 588) / 28)], coda: CODAS_OF[code % 28] };
+  });
+  blocks.forEach((block, i) => {
+    const next = blocks[i + 1];
+    if (next) {
+      const last = block.coda.slice(-1);
+      const rest = block.coda.slice(0, -1);
+      if (last === 'ㅎ' && next.onset in BREATHY && next.onset !== 'ㅅ') {
+        // 좋다 → jo ta, 많다 → man ta
+        next.onset = BREATHY[next.onset];
+        block.coda = rest;
+      } else if (last && last !== 'ㅇ' && next.onset === 'ㅇ') {
+        // Links over, and a final ㅎ is lost: 읽어 → il geo, 많아 → ma na.
+        const moving = last === 'ㅎ' ? rest : last;
+        block.coda = last === 'ㅎ' ? '' : rest;
+        if (moving) next.onset = next.vowel === 'i' && (moving === 'ㄷ' || moving === 'ㅌ') ? (moving === 'ㄷ' ? 'ㅈ' : 'ㅊ') : moving;
+      } else if (next.onset === 'ㅎ' && last in BREATHY) {
+        next.onset = last === 'ㄷ' && next.vowel === 'i' ? 'ㅊ' : BREATHY[last];
+        block.coda = rest;
+      } else if (last === 'ㅎ' && next.onset === 'ㄴ') block.coda = rest || 'ㄴ';
+    }
+    block.coda = SAID[block.coda] ?? block.coda;
+    if (!next) return;
+    if (next.onset === 'ㄹ' && block.coda && !'ㄴㄹ'.includes(block.coda)) next.onset = 'ㄴ';
+    if ('ㄴㅁ'.includes(next.onset)) block.coda = NASAL[block.coda] ?? block.coda;
+    if ((block.coda === 'ㄴ' && next.onset === 'ㄹ') || (block.coda === 'ㄹ' && next.onset === 'ㄴ')) {
+      block.coda = 'ㄹ';
+      next.onset = 'ㄹ';
+    }
+  });
+  return blocks
+    .map((b, i) => (b.onset === 'ㄹ' && blocks[i - 1]?.coda === 'ㄹ' ? 'l' : ONSET[ONSETS_OF.indexOf(b.onset)]) + b.vowel + CODA[b.coda])
+    .join(' ');
+}
+
+/** Revised Romanization, one group per Hangul block, with the usual sound changes. Tense sounds are not shown, as the system asks. */
+export const romanize = (ko: string) => ko.split(' ').map(romanizeWord).join(' ');

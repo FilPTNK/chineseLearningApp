@@ -49,7 +49,7 @@ const LIST = `
 父 父 fù|người cha|爸 爷|cha, ông
 ròu 月 ròu|thịt, cơ thể|脸 腿 肚|bộ phận cơ thể
 豕 豕 shǐ|con lợn|家|
-yì 阝 yì|vùng đất, thành phố|邻 郊 邮|
+yì 阝 yì|vùng đất, thành phố|都 郊|thành phố, vùng đất, địa danh
 田 田 tián|ruộng|男 里 界|
 力 力 lì|sức lực|动 办 助|việc dùng sức
 山 山 shān|núi|岁 密|
@@ -138,8 +138,8 @@ export function buildRadical(entry: Entry, notes: Record<string, CharNote>): Rad
     pinyin,
     meaning,
     side: side && { char: side.char, form: side.form, strokes: strokesIn(side.char), caption: `Khi đứng ${PLACE[side.at]} chữ khác, ${glyph} thu gọn lại thành ${side.form}. Vẫn là bộ ${pinyin}.` },
-    examples: entry.examples.map((char) => ({ char, pinyin: notes[char]?.pinyin, meaning: notes[char]?.meaning.split(/[;,]/)[0], strokes: strokesIn(char) })),
-    caption: about ? `Chữ có ${shape} thường nói về ${about}.` : '',
+    examples: BUILT[id]?.examples ?? entry.examples.map((char) => ({ char, pinyin: notes[char]?.pinyin, meaning: notes[char]?.meaning.split(/[;,]/)[0], strokes: strokesIn(char) })),
+    caption: about ? `Chữ có ${shape}${id === 'yì' ? ' bên phải' : ''} thường nói về ${about}.` : '',
   };
 }
 
@@ -155,7 +155,21 @@ export function radicalsOf(char: string, note?: CharNote): Entry[] {
  * part next to its own picture, then the pictures joined. The character is never written over a picture.
  * `needs`: radicals the captions mention, so lessons teach them first.
  */
-export const BUILT: Record<string, { needs: string[]; parts: { picture: string; label: string; strokes: number[]; caption: string }[]; caption: string }> = {
+interface Built {
+  needs: string[];
+  /** The full character it is short for, when the parts are only seen there. */
+  from?: string;
+  parts: { picture: string; label: string; strokes: number[]; caption: string }[];
+  caption: string;
+  /** How the full character became the radical. */
+  short?: string;
+  examples?: Radical['examples'];
+  /** Another radical that looks the same, side by side. */
+  twin?: { caption: string; pair: Radical['examples'] };
+  /** The whole story, closed until it is opened: the user's own words. */
+  more?: CharNote['more'];
+}
+export const BUILT: Record<string, Built> = {
   走: {
     needs: ['大', '止'],
     parts: [
@@ -164,13 +178,65 @@ export const BUILT: Record<string, { needs: string[]; parts: { picture: string; 
     ],
     caption: 'Tay vung hết cỡ, chân bước liên tục: một người đang chạy.',
   },
+  yì: {
+    needs: ['囗'],
+    from: '邑',
+    parts: [
+      { picture: 'wall', label: 'bức tường thành', strokes: [0, 1, 2], caption: 'Chữ gốc là 邑 (yì). Phần trên: 囗 (wéi), bức tường thành bao bọc xung quanh một vùng đất.' },
+      { picture: 'kneel', label: 'người đang quỳ gối', strokes: [3, 4, 5, 6], caption: 'Phần dưới: vốn là 卩 (jié), một người đang quỳ gối, đại diện cho dân cư sống bên trong. Nét chữ nay đã đổi khác.' },
+    ],
+    caption: 'Vùng đất có tường thành bao bọc và có người dân tụ họp sinh sống: làng mạc, thành phố.',
+    short: 'Khi ghép vào bên phải một chữ khác, 邑 được viết gọn lại thành 阝.',
+    examples: [
+      { char: '都', pinyin: 'dū', meaning: 'kinh đô, thành phố', strokes: [8, 9] },
+      { char: '郊', pinyin: 'jiāo', meaning: 'vùng ngoại ô', strokes: [6, 7] },
+      { char: '那', pinyin: 'nà', meaning: 'nơi đó', strokes: [4, 5] },
+      { char: '郑', pinyin: 'Zhèng', meaning: 'Trịnh Châu', strokes: [6, 7] },
+    ],
+    twin: {
+      caption: 'Hai bộ viết giống hệt nhau, vị trí quyết định ý nghĩa.',
+      pair: [
+        { char: '都', pinyin: 'Bên phải: bộ yì', meaning: 'thành phố, vùng đất, địa danh', strokes: [8, 9] },
+        { char: '院', pinyin: 'Bên trái: bộ fù', meaning: 'gò đất cao, sườn núi, bậc thang', strokes: [0, 1] },
+      ],
+    },
+    more: [
+      {
+        text: 'Bộ Ấp (阝 - nằm bên phải, biến thể của chữ 邑 yì), mang nghĩa gốc là vùng đất có dân cư sinh sống, kinh đô, thành thị, nên thường xuất hiện trong các chữ Hán chỉ tên thành phố, địa danh hoặc khu vực hành chính.',
+      },
+      {
+        title: 'Nguồn gốc hội ý từ chữ gốc 邑 (Ấp)',
+        text: 'Khi đứng làm bộ thủ ghép vào bên phải một chữ Hán khác, chữ 邑 được viết gọn lại thành hình dáng giống chữ B (阝 - thường gọi là bộ Ấp phải hoặc bộ Nhĩ phải). Để hiểu tại sao nó có nghĩa là "thành phố", cần nhìn lại chữ gốc 邑:',
+        points: [
+          'Phần trên – Bộ Vi (囗): Hình vuông khép kín, mô phỏng bức tường thành bao bọc xung quanh một khu vực lãnh thổ có ranh giới rõ ràng.',
+          'Phần dưới – Chữ Tiết (卩): Mô phỏng hình dáng một người đang quỳ gối, đại diện cho dân cư sinh sống bên trong hoặc quyền lực cai quản, trật tự xã hội.',
+        ],
+      },
+      {
+        text: 'Khi ghép lại, 邑 (và dạng rút gọn 阝 bên phải) mang ý nghĩa là một vùng đất có tường thành bao bọc và có người dân tụ họp sinh sống — đây chính là định nghĩa sơ khai của làng mạc, thị trấn, thành phố, kinh đô thời xưa.',
+      },
+      {
+        title: 'Lưu ý cực kỳ quan trọng: Tránh nhầm với bộ Phụ (阝 bên trái)',
+        text: 'Trong chữ Hán có hai bộ viết giống hệt nhau là 阝, nhưng vị trí đứng sẽ quyết định hoàn toàn ý nghĩa của nó:',
+        points: [
+          'Đứng bên PHẢI → Bộ Ấp (邑): Nghĩa là thành phố, vùng đất, địa danh. Ví dụ: 都 (dū – kinh đô, thành phố), 郊 (jiāo – vùng ngoại ô), 那 (nà – nơi đó), 郑 (Zhèng – Trịnh Châu).',
+          'Đứng bên TRÁI → Bộ Phụ (阜): Nghĩa là gò đất cao, sườn núi, bậc thang. Ví dụ: 院 (yuàn – sân, học viện), 阳 (yáng – sườn núi phía nam có nắng), 陆 (lù – đất liền).',
+        ],
+      },
+    ],
+  },
 };
 
+/** What to read aloud for the radicals that share a glyph with another one. */
+const SAID: Record<string, string> = { yì: '邑', fù: '阜', ròu: '肉' };
+export const saidAs = (radical: Pick<Radical, 'id' | 'glyph'>) => SAID[radical.id] ?? radical.glyph;
+
 /** `part0`, `part1`… are the parts of a radical in BUILT. */
-export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples' | 'join' | `part${number}`;
+export type RadicalScene = 'picture' | 'ancient' | 'write' | 'side' | 'examples' | 'join' | 'short' | 'twin' | `part${number}`;
 export const radicalScenes = (radical: Pick<Radical, 'id' | 'side'> & Partial<Radical>): RadicalScene[] => {
   if (radical.plain) return ['write', ...(radical.examples?.length ? (['examples'] as const) : [])];
-  if (BUILT[radical.id]) return ['write', ...BUILT[radical.id].parts.map((_, i) => `part${i}` as const), 'join', 'examples'];
+  const built = BUILT[radical.id];
+  if (built) return ['write', ...built.parts.map((_, i) => `part${i}` as const), 'join', ...(built.short ? (['short'] as const) : []), 'examples', ...(built.twin ? (['twin'] as const) : [])];
   return ['picture', ...(ANCIENT[radical.id] ? (['ancient'] as const) : []), 'write', ...(radical.side ? (['side'] as const) : []), 'examples'];
 };
 

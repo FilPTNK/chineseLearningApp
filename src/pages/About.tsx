@@ -33,7 +33,12 @@ export function AboutPage() {
           fonts, under the <a href={`${base}char-data/ARPHICPL.TXT`}>Arphic Public License</a>.
         </li>
         <li>
-          Korean sounds and the Chinese lessons are spoken by your device’s own text-to-speech voice. Romanization follows
+          Chinese syllables and the words of HSK 1, on devices without a Chinese voice: a computer voice made with{' '}
+          <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">Kokoro</a> (Apache License 2.0).{' '}
+          <a href={`${base}sounds/SOURCE.txt`}>Details</a>.
+        </li>
+        <li>
+          Korean sounds and the words of the Chinese lessons are spoken by your device’s own text-to-speech voice when it has one. Romanization follows
           the Revised Romanization of Korean, written syllable by syllable.
         </li>
         <li>
@@ -60,6 +65,11 @@ export function AboutPage() {
           English definitions: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, licensed{' '}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Definitions have been shortened
           and some were rewritten for use as prompts.
+        </li>
+        <li>
+          Korean grammar by level: based on the International Standard Curriculum for Korean (2017) by the National Institute of Korean
+          Language, as listed by <a href="https://shadowingkorean.com/korean-grammar-list/">Shadowing Korean</a> (KOGL Type 1). The
+          lessons and examples are our own.
         </li>
       </ul>
 

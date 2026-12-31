@@ -16,7 +16,9 @@ const words = readdirSync(vocabDir)
   .filter((f) => /^hsk\d+\.json$/.test(f))
   .flatMap((f) => JSON.parse(readFileSync(join(vocabDir, f), 'utf8')));
 // Radicals taught in Lessons are drawn too, and some are never a word: the id, then the glyph, on each line of the list.
-const radicals = [...readFileSync(join(root, 'src/lib/radicalScenes.ts'), 'utf8').matchAll(/^\S+ (\p{Script=Han}|阝) \S+\|/gmu)].map((m) => m[1]);
+// So is the full character a radical is short for (`from`).
+const scenes = readFileSync(join(root, 'src/lib/radicalScenes.ts'), 'utf8');
+const radicals = [...scenes.matchAll(/^\S+ (\p{Script=Han}|阝) \S+\|/gmu), ...scenes.matchAll(/from: '(\p{Script=Han})'/gu)].map((m) => m[1]);
 // The Dictionary draws all 214, written by build-course.mjs.
 const directory = JSON.parse(readFileSync(join(root, 'src/data/radicals.json'), 'utf8')).map((r) => r.radical.glyph);
 const chars = new Set([...words.flatMap((w) => [...w.hanzi]), ...radicals, ...directory]);

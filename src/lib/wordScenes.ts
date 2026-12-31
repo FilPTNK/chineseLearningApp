@@ -62,10 +62,10 @@ export function wordScenes(word: string, known: ReadonlySet<string> = new Set(),
 /** How long a scene stays up before the next one, in ms. Writing takes longer for more strokes. */
 export function sceneDuration(scene: Scene, strokes = 0): number {
   // The first scene of a character also shows its pinyin and meaning.
-  const reading = (scene.kind === 'write' ? 2600 : 1600) + scene.caption.length * 50;
-  return scene.kind === 'write' ? Math.max(strokes * STROKE_MS + 900, reading) : reading;
+  const reading = (scene.kind === 'write' ? 3300 : 2000) + scene.caption.length * 62;
+  return scene.kind === 'write' ? Math.max(strokes * STROKE_MS + 1200, reading) : reading;
 }
-export const STROKE_MS = 380;
+export const STROKE_MS = 480;
 
 /** Characters met in the words before this one: earlier lessons, and earlier in this lesson. */
 export function knownCharacters(lesson: CourseLesson, wordIndex: number): Set<string> {

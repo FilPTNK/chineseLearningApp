@@ -1,0 +1,8 @@
+Chinese syllables and the words of HSK 1, read by a computer voice. File names are pinyin: the number is the tone,
+5 means no tone, v stands for ü (ni3hao3.m4a is nǐ hǎo).
+
+Made for this app with Kokoro (kokoro-multi-lang-v1_1, speaker 32), Copyright hexgrad, Apache License 2.0:
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+https://www.apache.org/licenses/LICENSE-2.0
+
+How: scripts/voice/README.md

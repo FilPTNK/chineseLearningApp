@@ -9,7 +9,7 @@ import { ResultBanner } from '../components/ResultBanner';
 import { StrokeStepper } from '../components/StrokeStepper';
 import { WordContextNotes } from '../components/WordContextNotes';
 import { WordWriter, type WordWriterHandle } from '../components/WordWriter';
-import { vocabItem } from '../lib/koreanVocab';
+import { vocabItem } from '../lib/vocabItem';
 import { isPass } from '../lib/srs';
 import type { Lesson } from '../lib/types';
 import { CHINESE_VOCAB, getLesson } from '../lib/vocab';

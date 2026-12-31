@@ -120,13 +120,14 @@ export const JAMO: Record<string, JamoShape> = {
   ㅂ: {
     strokes: [L([24, 14], [24, 84]), L([76, 14], [76, 84]), L([24, 46], [76, 46]), L([24, 84], [76, 84])],
   },
-  ㅅ: { strokes: [L([50, 18], [20, 82]), L([48, 46], [80, 82])] },
+  // A second slanted stroke starts on the first one, so the two always join.
+  ㅅ: { strokes: [L([50, 18], [20, 82]), L([38.75, 42], [80, 82])] },
   ㅈ: {
-    strokes: [L([22, 22], [78, 22]), L([50, 22], [20, 84]), L([48, 50], [80, 84])],
+    strokes: [L([22, 22], [78, 22]), L([50, 22], [20, 84]), L([38.87, 45], [80, 84])],
   },
   ㅇ: { strokes: [circle(50, 52, 30)] },
   ㅎ: {
-    strokes: [L([50, 8], [50, 20]), L([24, 30], [76, 30]), circle(50, 62, 22)],
+    strokes: [L([50, 8], [50, 27]), L([24, 27], [76, 27]), circle(50, 63, 22)],
   },
   // ── Aspirated: one more stroke, a puff of air ──
   ㅋ: {
@@ -138,7 +139,7 @@ export const JAMO: Record<string, JamoShape> = {
     from: 'ㄷ', added: [1], how: 'stroke', note: 'ㄷ with one more stroke: d → t, with a puff of air.',
   },
   ㅊ: {
-    strokes: [L([50, 8], [50, 18]), L([22, 26], [78, 26]), L([50, 26], [20, 86]), L([48, 54], [80, 86])],
+    strokes: [L([50, 8], [50, 26]), L([22, 26], [78, 26]), L([50, 26], [20, 86]), L([39, 48], [80, 86])],
     from: 'ㅈ', added: [0], how: 'stroke', note: 'ㅈ with one more stroke: j → ch, with a puff of air.',
   },
   ㅍ: {
@@ -162,11 +163,11 @@ export const JAMO: Record<string, JamoShape> = {
     from: 'ㅂ', added: [4, 5, 6, 7], how: 'double', note: 'ㅂ written twice: a tight "pp".',
   },
   ㅆ: {
-    strokes: [L([28, 20], [10, 82]), L([27, 46], [44, 82]), L([72, 20], [54, 82]), L([71, 46], [90, 82])],
+    strokes: [L([28, 20], [10, 82]), L([21.03, 44], [46, 82]), L([72, 20], [54, 82]), L([65.03, 44], [90, 82])],
     from: 'ㅅ', added: [2, 3], how: 'double', note: 'ㅅ written twice: a sharp "ss".',
   },
   ㅉ: {
-    strokes: [L([8, 22], [44, 22]), L([26, 22], [8, 84]), L([25, 50], [46, 84]), L([54, 22], [90, 22]), L([72, 22], [54, 84]), L([71, 50], [92, 84])],
+    strokes: [L([8, 22], [44, 22]), L([26, 22], [8, 84]), L([18.74, 47], [46, 84]), L([54, 22], [90, 22]), L([72, 22], [54, 84]), L([64.74, 47], [92, 84])],
     from: 'ㅈ', added: [3, 4, 5], how: 'double', note: 'ㅈ written twice: a tight "jj".',
   },
 };

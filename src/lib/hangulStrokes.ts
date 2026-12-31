@@ -40,30 +40,76 @@ function pointsOf(path: string): Point[] {
 }
 
 const VERTICAL = new Set('ㅏㅑㅓㅕㅐㅒㅔㅖㅣ');
-const HORIZONTAL: Record<string, [top: number, bottom: number]> = { ㅗ: [54, 80], ㅛ: [54, 80], ㅜ: [62, 92], ㅠ: [62, 92], ㅡ: [74, 74] };
+const DOUBLE = new Set('ㄲㄸㅃㅆㅉ');
 
-/** Where each letter of a block goes. */
-function places(vowel: string, final: string): { initial: Box; vowel: Box; final: Box } {
-  const under: Box = [26, 66, 76, 93];
+/** Half the width of the pen, on the 1024 grid. A block with a consonant below, or a double one, is fuller and gets a finer pen. */
+const penFor = (initial: string, final: string) => (final ? 26 : DOUBLE.has(initial) ? 28 : 31);
+/** From the middle of one stroke to the middle of the next, on a 100 × 100 block, so that the gap between them is clear. */
+const apart = (half: number) => (2 * half) / 10.24 + 3.5;
+
+/** Where the consonants of a block go, and its vowel when that is a single shape. */
+function places(initial: string, vowel: string, final: string): { initial: Box; vowel: Box; final: Box } {
+  const under: Box = [26, 67, 76, 94];
   if (VERTICAL.has(vowel)) {
-    // ㅐ, ㅔ, ㅒ and ㅖ have two long lines, so the consonant makes room.
+    // ㅐ, ㅔ, ㅒ and ㅖ have two long lines, so the consonant makes room. The arms of ㅓ and ㅕ point at it.
     const wide = 'ㅐㅒㅔㅖ'.includes(vowel);
-    const right: [number, number] = vowel === 'ㅣ' ? [78, 78] : wide ? [54, 90] : 'ㅏㅑ'.includes(vowel) ? [68, 92] : [58, 80];
-    const left: [number, number] = [10, wide ? 44 : vowel === 'ㅣ' ? 58 : 50];
+    const arm = 'ㅓㅕ'.includes(vowel);
+    const right: [number, number] = vowel === 'ㅣ' ? [78, 78] : wide ? [56, 90] : arm ? [60, 82] : [68, 92];
+    const left: [number, number] = [DOUBLE.has(initial) ? 7 : 10, wide ? 44 : arm ? 47 : vowel === 'ㅣ' ? 58 : 52];
     return final
-      ? { initial: [left[0] + 2, 12, left[1], 48], vowel: [right[0], 6, right[1], 58], final: under }
+      ? { initial: [left[0], 11, left[1], 48], vowel: [right[0], 6, right[1], 55], final: under }
       : { initial: [left[0], 24, left[1], 76], vowel: [right[0], 8, right[1], 94], final: under };
   }
-  if (HORIZONTAL[vowel]) {
-    const [top, bottom] = HORIZONTAL[vowel];
-    // With something below it, the vowel moves up and gets flatter.
-    return final
-      ? { initial: [30, 6, 70, 30], vowel: [8, 38 + (top - 54) * 0.4, 92, 38 + (bottom - 54) * 0.55], final: [28, 68, 74, 94] }
-      : { initial: [26, 8, 74, 44], vowel: [8, top, 92, bottom], final: under };
+  if (!'ㅗㅛㅜㅠㅡ'.includes(vowel)) return { initial: under, vowel: under, final: under };
+  const up = 'ㅗㅛ'.includes(vowel);
+  const flat = vowel === 'ㅡ';
+  // With something below it, the vowel moves up and gets flatter. ㅎ and ㅊ are taller than the others.
+  if (final) {
+    const tall = 'ㅎㅊ'.includes(initial);
+    const top = tall ? 32 : 28;
+    const line = flat ? top + 14 : up ? top + 21 : top + 11;
+    return { initial: [30, tall ? 4 : 6, 70, top], vowel: [8, up ? top + 10 : line, 92, up || flat ? line : line + 13], final: [28, 69, 74, 95] };
   }
-  // The line of ㅜ in ㅝ, ㅞ and ㅟ runs higher than the one of ㅗ in ㅘ, ㅙ and ㅚ.
-  if ('ㅝㅞㅟ'.includes(vowel)) return final ? { initial: [16, 4, 46, 19], vowel: [8, 4, 92, 62], final: under } : { initial: [14, 8, 50, 32], vowel: [8, 8, 92, 94], final: under };
-  return final ? { initial: [16, 6, 48, 27], vowel: [8, 6, 92, 59], final: under } : { initial: [14, 10, 50, 42], vowel: [8, 8, 92, 94], final: under };
+  return { initial: [26, 8, 74, 44], vowel: [8, flat ? 74 : up ? 56 : 58, 92, flat ? 74 : up ? 80 : 90], final: under };
+}
+
+/** ㅘ, ㅝ, ㅢ and the like: a flat vowel under the consonant and a tall one beside both. */
+function fitCompound(initial: string, vowel: string, final: string): { initial: Box; vowel: Point[][] } {
+  const up = 'ㅘㅙㅚ'.includes(vowel);
+  const count = vowel === 'ㅢ' ? 1 : 2;
+  const [top, bottom] = final ? [5, 56] : [8, 94];
+  const tall = final && 'ㅎㅊ'.includes(initial);
+  const box: Box = [final ? 14 : 13, tall ? 4 : final ? 6 : 10, 50, tall ? 31 : final ? 26 : up || vowel === 'ㅢ' ? 44 : 38];
+  const under = box[3] + (final ? 10 : 12);
+  const flat: [number, number] = vowel === 'ㅢ' ? [under + (final ? 6 : 14), 0] : up ? [under, under + (final ? 11 : 18)] : [under, under + (final ? 15 : 28)];
+  const lines = fit(linesOf(vowel), [8, top, 92, bottom]);
+  const low = fit(lines.slice(0, count), [8, flat[0], 92, count === 1 ? flat[0] : flat[1]]);
+  return {
+    initial: box,
+    vowel: lines.map((line, i) =>
+      line.map(([x, y]): Point => {
+        if (i < count) return [x, low[i][line.findIndex((p) => p[0] === x && p[1] === y)][1]];
+        // The arm in ㅝ and ㅞ reaches in below the flat line.
+        return [x, 'ㅝㅞ'.includes(vowel) && i === count ? flat[0] + (final ? 10 : 16) : y];
+      }),
+    ),
+  };
+}
+
+/** A letter in its box. ㅎ and the double letters are laid out part by part, so their gaps stay clear in a small box. */
+function fitLetter(letter: string, box: Box, half: number): Point[][] {
+  const [left, top, right, bottom] = box;
+  const lines = linesOf(letter);
+  const middle = (left + right) / 2;
+  const space = apart(half);
+  if (DOUBLE.has(letter)) {
+    const one = lines.length / 2;
+    return [...fit(lines.slice(0, one), [left, top, middle - space / 2, bottom]), ...fit(lines.slice(one), [middle + space / 2, top, right, bottom])];
+  }
+  if (letter !== 'ㅎ') return fit(lines, box);
+  const bar = top + Math.max(5, (bottom - top) * 0.2);
+  const wide = Math.min(right - left, (bottom - bar - space) * 1.5) / 2;
+  return [[[middle, top], [middle, bar]], [[left, bar], [right, bar]], ...fit([lines[2]], [middle - wide, bar + space, middle + wide, bottom])];
 }
 
 /** Moves lines into a box, stretching them to fill it. A line without width stays one, in the middle. */
@@ -79,15 +125,35 @@ function fit(lines: Point[][], [left, top, right, bottom]: Box): Point[][] {
   return lines.map((line) => line.map(([a, b]): Point => [x(a), y(b)]));
 }
 
-const HALF = 31;
+
 const round = (n: number) => Math.round(n * 10) / 10;
 const toPath = (points: Point[]) => `M ${points.map(([x, y]) => `${round(x)} ${round(y)}`).join(' L ')} Z`;
 
-/** The outline of a line drawn with a broad pen: down one side and back up the other, corners squared. */
-function outline(line: Point[]): string {
+/** How far a point is from a stretch of line, and how far along it the nearest spot is, from 0 to 1. */
+function nearest([x, y]: Point, [ax, ay]: Point, [bx, by]: Point): { gap: number; along: number } {
+  const [dx, dy] = [bx - ax, by - ay];
+  const along = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return { gap: Math.hypot(x - ax - along * dx, y - ay - along * dy), along };
+}
+
+/** True when the end of a stroke lies on the side of another one, as the arm of ㅏ does, and not at a corner. */
+const joins = (end: Point, others: Point[][], half: number) =>
+  others.some((line) =>
+    line.slice(1).some((b, i) => {
+      const { gap } = nearest(end, line[i], b);
+      return gap < 5 && Math.min(Math.hypot(end[0] - line[0][0], end[1] - line[0][1]), Math.hypot(end[0] - line[line.length - 1][0], end[1] - line[line.length - 1][1])) > half;
+    }),
+  );
+
+/**
+ * The outline of a line drawn with a broad pen: down one side and back up the other, corners squared. An end that joins
+ * the side of another stroke stops at its middle, so nothing shows on the far side. At a corner both reach past it.
+ */
+function outline(line: Point[], all: Point[][], half: number): string {
   const closed = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1;
   const points = closed ? line.slice(0, -1) : line;
   const n = points.length;
+  const others = all.filter((other) => other !== line);
   const way = (a: Point, b: Point): Point => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
@@ -98,9 +164,10 @@ function outline(line: Point[]): string {
       const after = closed || i < n - 1 ? way(p, points[(i + 1) % n]) : before;
       const normal: Point = [-(before[1] + after[1]) / 2, (before[0] + after[0]) / 2];
       const square = normal[0] ** 2 + normal[1] ** 2 || 1;
-      // Ends reach a little past the last point, so strokes that meet leave no notch.
-      const end = closed ? 0 : i === 0 ? -HALF * 0.8 : i === n - 1 ? HALF * 0.8 : 0;
-      return [p[0] + (sign * HALF * normal[0]) / square + end * after[0], p[1] + (sign * HALF * normal[1]) / square + end * after[1]];
+      const straight = Math.max(Math.abs(after[0]), Math.abs(after[1])) > 0.99;
+      const reach = closed || (i > 0 && i < n - 1) || joins(p, others, half) ? 0 : straight ? half : half * 0.4;
+      const end = i === 0 ? -reach : reach;
+      return [p[0] + (sign * half * normal[0]) / square + end * after[0], p[1] + (sign * half * normal[1]) / square + end * after[1]];
     });
   const back = side(-1).reverse();
   return closed ? `${toPath(side(1))} ${toPath(back)}` : toPath([...side(1), ...back]);
@@ -124,6 +191,7 @@ const linesOf = (letter: string) => JAMO[letter].strokes.map(pointsOf);
 
 function build(char: string): { data: CharacterJson; parts: HangulPart[] } {
   const block = split(char);
+  const half = block ? penFor(block.initial, block.final) : 31;
   const lines: Point[][] = [];
   const parts: HangulPart[] = [];
   const add = (letter: string, role: HangulPart['role'], placed: Point[][]) => {
@@ -134,18 +202,18 @@ function build(char: string): { data: CharacterJson; parts: HangulPart[] } {
     // A lone letter keeps the shape it has on its card. A final pair has no card.
     if (JAMO[char]) add(char, 'initial', linesOf(char));
   } else {
-    const at = places(block.medial, block.final);
-    // ㅇ and ㅎ stay round, or nearly.
-    add(block.initial, 'initial', fit(linesOf(block.initial), at.initial));
-    add(block.medial, 'vowel', fit(linesOf(block.medial), at.vowel));
+    const at = places(block.initial, block.medial, block.final);
+    const compound = 'ㅘㅙㅚㅝㅞㅟㅢ'.includes(block.medial) ? fitCompound(block.initial, block.medial, block.final) : undefined;
+    add(block.initial, 'initial', fitLetter(block.initial, compound?.initial ?? at.initial, half));
+    add(block.medial, 'vowel', compound?.vowel ?? fit(linesOf(block.medial), at.vowel));
     if (PAIRS[block.final]) {
       const [left, top, right, bottom] = at.final;
       const [a, b] = PAIRS[block.final];
-      add(block.final, 'final', [...fit(linesOf(a), [left - 10, top, left + 18, bottom]), ...fit(linesOf(b), [right - 18, top, right + 10, bottom])]);
-    } else if (block.final) add(block.final, 'final', fit(linesOf(block.final), at.final));
+      add(block.final, 'final', [...fitLetter(a, [left - 10, top, left + 18, bottom], half), ...fitLetter(b, [right - 18, top, right + 10, bottom], half)]);
+    } else if (block.final) add(block.final, 'final', fitLetter(block.final, at.final, half));
   }
   const placed = lines.map((line) => line.map(toGrid));
-  return { data: { strokes: placed.map(outline), medians: placed.map(dense) }, parts };
+  return { data: { strokes: placed.map((line) => outline(line, placed, half)), medians: placed.map(dense) }, parts };
 }
 
 const cache = new Map<string, ReturnType<typeof build>>();

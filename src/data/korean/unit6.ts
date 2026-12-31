@@ -217,7 +217,7 @@ export const UNIT_6 = unit('plans', 'Plans', 'Make plans, say what you can do an
     title: 'Review: weekend plans',
     goal: 'Make a plan with a friend from start to finish.',
     pattern: 'Unit 6 review',
-    explain: ['Suggest, plan, say what you can do and give reasons. This is the last lesson of Part 1: you can now hold a simple conversation about your life.'],
+    explain: ['Suggest, plan, say what you can do and give reasons. You can now hold a simple conversation about your life.'],
     table: [
       ['Shall we …?', '같이 갈까요?'],
       ['I will …', '갈 거예요'],

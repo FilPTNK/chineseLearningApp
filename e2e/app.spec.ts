@@ -258,8 +258,8 @@ test('shows the lessons as a road, level by level', async ({ page }) => {
 /** Without a voice there are no listening questions, whichever machine runs this. */
 const muteVoices = (page: Page) => page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
 
-/** Picks an option for "Which word means this?" from the meaning shown. */
-type Choose = (meaning: string, options: string[]) => string | undefined;
+/** Picks an option for "Which word means this?" and "Fill in the blank" from the meaning or the sentence shown. */
+type Choose = (shown: string, options: string[]) => string | undefined;
 
 /** Answers the question on screen with the keyboard only, with the first option unless `choose` knows better. */
 async function answerByKeys(page: Page, choose?: Choose) {
@@ -283,7 +283,8 @@ async function answerByKeys(page: Page, choose?: Choose) {
     for (let i = 1; i <= slots; i++) await page.keyboard.press(String(i));
   } else {
     const options = (await page.getByRole('group', { name: 'Answers' }).getByRole('button').allInnerTexts()).map((t) => t.replace(/^\d\s*/, '').trim());
-    const picked = choose && heading === 'Which word means this?' ? choose(await page.locator('.quiz__sentence').innerText(), options) : undefined;
+    const byText = heading === 'Which word means this?' || heading === 'Fill in the blank';
+    const picked = choose && byText ? choose(await page.locator('.quiz__sentence').first().innerText(), options) : undefined;
     await page.keyboard.press(String(Math.max(0, options.indexOf(picked ?? '')) + 1));
   }
   await expect(page.getByRole('button', { name: 'Continue' })).toBeFocused();
@@ -391,10 +392,10 @@ test('asks a question early, and brings a missed word back in the next part', as
   expect(await study(page)).toBeLessThanOrEqual(4);
   await page.getByRole('button', { name: 'Start the quiz' }).click();
 
-  // Get 我 wrong, and every other word right.
+  // Never choose 我. A new word is graded by its last question, the one that puts it in a sentence.
   const unit = await (await page.request.get('/course/u2.json')).json();
   const meaning: Record<string, string> = Object.fromEntries(unit.unit.lessons[0].words.map((w: { text: string; en: string }) => [w.en, w.text]));
-  const met = await finishQuiz(page, (shown, options) => (meaning[shown] === '我' ? options.find((o) => o !== '我') : meaning[shown]));
+  const met = await finishQuiz(page, (shown, options) => (meaning[shown] && meaning[shown] !== '我' ? meaning[shown] : options.find((o) => o !== '我')));
   // The last question about a new word puts it in a sentence.
   expect(met).toContain('Fill in the blank');
   expect(met).toContain('Match the words with their meanings');
@@ -746,6 +747,12 @@ test('makes a study plan, reviews from it and changes it', async ({ page, isMobi
   await page.getByRole('link', { name: 'Done' }).click();
   await expect(today.locator('.is-done')).toContainText('4 questions');
 
+  // One week only, and any of its days can be studied early.
+  await expect(page.locator('.plan-day')).toHaveCount(7);
+  await page.locator('.plan-day').last().locator('.plan-task--lesson').click();
+  await expect(page).toHaveURL(/\/zh\/lessons\/[^?]+\?plan=1&part=\d/);
+  await page.goto('/zh/plan');
+
   await page.getByRole('link', { name: 'Study plan settings' }).click();
   await page.getByRole('button', { name: 'Remove plan' }).click();
   await page.getByRole('button', { name: 'Yes, remove the plan' }).click();
@@ -766,4 +773,37 @@ test('shows the opening screen until the app has loaded, then takes it away', as
   release();
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Learning' })).toBeVisible();
+});
+
+test('practises sounds by ear, with recordings when the device has no Chinese voice', async ({ page }) => {
+  await muteVoices(page);
+  // Counts what really starts to play.
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      const started = play.call(this);
+      void started.then(() => (document.documentElement.dataset.played = String(Number(document.documentElement.dataset.played ?? 0) + 1)), () => {});
+      return started;
+    };
+  });
+  await page.goto('/zh/lessons');
+  await page.getByRole('link', { name: 'Practise sounds' }).click();
+  await page.getByRole('button', { name: 'Play hǎo' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-played', '1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+  // The words of the lessons are read by the same voice.
+  await page.goto('/zh/dictionary?q=你好');
+  await page.getByRole('button', { name: 'Listen to 你好', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-played', '1');
+  await page.goto('/zh/sounds');
+
+  await page.getByRole('link', { name: 'Start ten questions' }).click();
+  await expect(page.getByRole('heading', { name: 'Which one did you hear?' })).toBeVisible();
+  await page.keyboard.press('1');
+  await expect(page.getByRole('status')).toContainText('You heard');
+  await expect(page.getByRole('group', { name: 'Compare the sounds' }).getByRole('button')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await finishQuiz(page);
+  await expect(page.getByRole('heading', { name: 'Listening round complete' })).toBeVisible();
 });

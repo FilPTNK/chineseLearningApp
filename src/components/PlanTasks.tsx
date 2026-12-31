@@ -1,16 +1,10 @@
 import { Link } from 'react-router-dom';
 import type { Language } from '../lib/language';
-import { dayKey } from '../lib/streak';
-import type { LogEntry, PlanTask, TaskKind } from '../lib/studyPlan';
+import { groupLessons, percentDone, sumUp, type LogEntry, type PlanTask, type TaskKind } from '../lib/studyPlan';
 import { PLAN_COURSE } from '../state/useStudyPlan';
 import { Icon, type IconName } from './Icon';
 
-const KINDS: Record<TaskKind, { label: string; icon: IconName }> = {
-  lesson: { label: 'New lesson', icon: 'book' },
-  review: { label: 'Review', icon: 'replay' },
-  writing: { label: 'Writing review', icon: 'pen' },
-  checkpoint: { label: 'Checkpoint', icon: 'target' },
-};
+const ICONS: Record<TaskKind, IconName> = { lesson: 'book', review: 'replay', writing: 'pen', checkpoint: 'target' };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export const shortDay = (date: Date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -19,13 +13,11 @@ export const minutesLabel = (minutes: number) => {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
 };
 export const totalMinutes = (tasks: PlanTask[]) => tasks.reduce((n, t) => n + t.minutes, 0);
-/** What was finished on a day. */
-export const doneOn = (log: LogEntry[], day: string) => log.filter((e) => dayKey(new Date(e.at)) === day);
 
-function titleOf(task: PlanTask): string {
-  if (task.kind === 'lesson') return task.lesson!.title;
-  if (task.kind === 'checkpoint') return 'Everything so far';
-  return task.kind === 'review' ? plural(task.words, 'card') : `${plural(task.words, 'word')} to write`;
+function titleOf(task: PlanTask & { more?: number }): string {
+  if (task.kind === 'lesson') return task.more ? `${task.lesson!.title} + ${task.more} more` : task.lesson!.title;
+  if (task.kind === 'checkpoint') return 'Checkpoint';
+  return task.kind === 'review' ? `Review ${plural(task.words, 'card')}` : `Write ${plural(task.words, 'word')}`;
 }
 
 function detailOf({ kind, parts, words, minutes }: PlanTask): string {
@@ -37,53 +29,53 @@ function detailOf({ kind, parts, words, minutes }: PlanTask): string {
 }
 
 /** Where a task is done. `plan` brings the learner back to the plan afterwards. */
-function linkOf(task: PlanTask, language: Language): string {
-  if (task.kind === 'lesson') return `/${language}/lessons/${task.lesson!.slug}?plan=1`;
+function linkOf(task: PlanTask & { part?: number }, language: Language): string {
+  // The part itself: a later day can be studied before an earlier one.
+  const part = task.part ?? task.parts?.first;
+  if (task.kind === 'lesson') return `/${language}/lessons/${task.lesson!.slug}?plan=1${part ? `&part=${part}` : ''}`;
   if (task.kind === 'writing') return `/${language}/practice?plan=1`;
   return task.kind === 'checkpoint' ? `/${language}/review?plan=checkpoint` : `/${language}/review?plan=1`;
 }
 
-/** Tasks of one day: the finished ones with their score, then what is left. Only today's can be opened. */
-export function PlanTasks({ language, done, tasks, open = false }: { language: Language; done: LogEntry[]; tasks: PlanTask[]; open?: boolean }) {
+/** What was finished, in a few words. The name of the lesson only when there was just one. */
+function doneTitle(log: LogEntry[], language: Language): string {
+  const { lessons, questions, written } = sumUp(log);
+  const bits: string[] = [];
+  if (lessons.length === 1) bits.push(PLAN_COURSE[language].lessons.find((l) => l.slug === lessons[0])?.title ?? '1 lesson');
+  if (lessons.length > 1) bits.push(plural(lessons.length, 'lesson'));
+  if (questions) bits.push(plural(questions, 'question'));
+  if (written) bits.push(`${plural(written, 'word')} written`);
+  return bits.join(' · ');
+}
+
+/** One day, kept short: a line for everything finished, then a line for each kind of task left. Any day can be studied, also ahead of time. */
+export function PlanTasks({ language, done, tasks }: { language: Language; done: LogEntry[]; tasks: PlanTask[] }) {
   return (
     <ul className="plan-tasks">
-      {done.map((e) => (
-        <li key={`${e.at}-${e.kind}`} className="plan-task is-done">
+      {done.length > 0 && (
+        <li className="plan-task is-done">
           <Icon name="check" />
           <span className="plan-task__text">
-            <small>{KINDS[e.kind].label}</small>
-            <b>{e.kind === 'lesson' ? (PLAN_COURSE[language].lessons.find((l) => l.slug === e.slug)?.title ?? 'Lesson') : e.kind === 'writing' ? plural(e.words, 'word') : plural(e.words, 'question')}</b>
-            {e.part && <small>Part {e.part}</small>}
+            <b>
+              <span className="visually-hidden">Done: </span>
+              {doneTitle(done, language)}
+            </b>
           </span>
-          <span className="plan-task__score">
-            {e.score}%<span className="visually-hidden"> right, done</span>
-          </span>
+          <span className="plan-task__percent">{percentDone(done, tasks)}% done</span>
         </li>
-      ))}
-      {tasks.map((task, i) => {
-        const content = (
-          <>
-            <Icon name={KINDS[task.kind].icon} />
+      )}
+      {groupLessons(tasks).map((task) => (
+        <li key={task.kind}>
+          <Link to={linkOf(task, language)} className={`plan-task plan-task--${task.kind}`}>
+            <Icon name={ICONS[task.kind]} />
             <span className="plan-task__text">
-              <small>{KINDS[task.kind].label}</small>
               <b>{titleOf(task)}</b>
               <small>{detailOf(task)}</small>
             </span>
-          </>
-        );
-        return (
-          <li key={i}>
-            {open ? (
-              <Link to={linkOf(task, language)} className={`plan-task plan-task--${task.kind}`}>
-                {content}
-                <Icon name="arrow" className="plan-task__go" />
-              </Link>
-            ) : (
-              <div className={`plan-task plan-task--${task.kind}`}>{content}</div>
-            )}
-          </li>
-        );
-      })}
+            <Icon name="arrow" className="plan-task__go" />
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

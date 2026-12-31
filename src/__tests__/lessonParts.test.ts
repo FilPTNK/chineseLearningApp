@@ -11,6 +11,7 @@ import { courseRoad } from '../lib/roadmap';
 import { DAY_MS, newCard, review, type Card } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState } from '../lib/storage';
 import { RADICAL_LIST, radicalsAlike } from '../lib/radicalScenes';
+import { LESSON_SOUNDS } from '../lib/sounds';
 import { registerNotes } from '../lib/wordScenes';
 import { lastPartStart, missingPart, practiceRows, practisesWriting } from '../lib/writing';
 import { mergeStates } from '../sync/merge';
@@ -69,7 +70,7 @@ function everyQuiz(check: (c: Case) => void, seeds = 20) {
       for (const [who, cards] of [['steady', studied(lesson, part)], ['jumped in', {}]] as const)
         for (const listen of [true, false])
           for (let seed = 1; seed <= seeds; seed++) {
-            const quiz = buildPartQuiz(COURSE, lesson, part, { cards, listen, now: NOW, random: seededRandom(seed) });
+            const quiz = buildPartQuiz(COURSE, lesson, part, { cards, listen, sounds: true, now: NOW, random: seededRandom(seed) });
             check({ name: `${lesson.slug} ${part.number} (${who}, ${listen ? 'voice' : 'no voice'}, seed ${seed})`, lesson, part, listen, quiz });
           }
 }
@@ -246,7 +247,7 @@ describe('questions of a part', () => {
         const missing = [...(q.pieces ?? q.answer)].filter((piece) => !q.options.includes(piece));
         return missing.length || (q.kind === 'spell' && q.options.length !== [...q.answer].length + 2) ? [`${q.kind} ${q.answer}: ${q.options}`] : [];
       }
-      const bad = q.options.filter((o) => o === q.answer).length !== 1 || new Set(q.options).size !== q.options.length || q.options.length < 3;
+      const bad = q.options.filter((o) => o === q.answer).length !== 1 || new Set(q.options).size !== q.options.length || q.options.length < (q.kind === 'sound' ? 2 : 3);
       const clash = q.options.filter((o) => {
         if (o === q.answer) return false;
         if (q.kind === 'pick' || q.kind === 'listen') return clashes(q.item, byText.get(o)!, first && q.options.length === 3) || (q.kind === 'listen' && soundsAlike(q.item, byText.get(o)!));
@@ -263,6 +264,22 @@ describe('questions of a part', () => {
       return leaks || pinyin ? [`${q.kind} ${q.item.text}: ${q.options}`] : [];
     }),
   );
+
+  const heard = new Map<string, number>();
+  itAlways('asks syllables by ear in Unit 1 only, of words taught by then, at most two a part', ({ lesson, part, quiz }) => {
+    const byEar = quiz.filter((q) => q.kind === 'sound');
+    const sets = LESSON_SOUNDS[lesson.slug];
+    if (!sets) return byEar.length ? ['asks sounds'] : [];
+    const key = `${lesson.slug} ${part.number}`;
+    heard.set(key, Math.min(heard.get(key) ?? 9, byEar.length));
+    const taught = new Set(lesson.words.slice(0, part.to).map((w) => w.text));
+    const groups = new Set(sets.filter((x) => taught.has(x.word)).flatMap((x) => x.groups.map((g) => `sound:${g.join('-')}`)));
+    return [...(byEar.length > 2 ? [`${byEar.length} by ear`] : []), ...byEar.filter((q) => !groups.has(q.item.id)).map((q) => q.item.id)];
+  });
+  it('asks at least one by ear in every part of Unit 1, but the one that is full with ten numbers', () => {
+    expect([...heard].filter(([, n]) => n < 1).map(([part]) => part)).toEqual(['numbers 4']);
+    expect(heard.size).toBe(16);
+  });
 
   itAlways('has words written by hand in Unit 1 only: the new ones, and two earlier ones at most', ({ lesson, part, quiz }) => {
     const byHand = quiz.filter((q) => ['write', 'finish', 'dictate'].includes(q.kind));
@@ -323,7 +340,7 @@ describe('questions of a part', () => {
 
   const counts = new Map<string, number>();
   itAlways('never repeats a question, and needs no voice', ({ name, listen, quiz }) => {
-    const keys = quiz.map((q) => (q.kind === 'match' ? q.pairs!.map((p) => p.id).sort().join() : askedWord(q) || q.kind === 'radical' ? `${q.kind} ${q.picture ?? ''} ${q.item.id}` : sentenceKey(q.full!.text)));
+    const keys = quiz.map((q) => (q.kind === 'match' ? q.pairs!.map((p) => p.id).sort().join() : askedWord(q) || q.kind === 'radical' || q.kind === 'sound' ? `${q.kind} ${q.picture ?? ''} ${q.item.id}` : sentenceKey(q.full!.text)));
     const out = keys.filter((k, i) => keys.indexOf(k) !== i).map((k) => `repeats ${k}`);
     if (!listen && quiz.some((q) => q.kind === 'listen' || q.kind === 'dictate' || (q.kind === 'hear' && !q.written))) out.push('plays sound');
     const key = name.replace(/(no )?voice/, '');

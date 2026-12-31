@@ -3,10 +3,11 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ANCIENT } from '../lib/ancientCharacters';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
 import { lessMotion, usePlayback } from '../lib/playback';
-import { blend, BUILT, flipLine, radicalScenes, resample, type Point, type Radical, type RadicalScene } from '../lib/radicalScenes';
+import { blend, BUILT, flipLine, radicalScenes, resample, saidAs, type Point, type Radical, type RadicalScene } from '../lib/radicalScenes';
 import { speak, useVoice } from '../lib/speech';
 import { STROKE_MS } from '../lib/wordScenes';
 import { Icon } from './Icon';
+import { MoreAbout } from './MoreAbout';
 import { PlayerControls, PlayerTrack } from './PlayerControls';
 import { AncientCharacter, RadicalPicture } from './RadicalPicture';
 import { WrittenStrokes } from './WrittenStrokes';
@@ -107,10 +108,12 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
   const built = BUILT[radical.id];
   const own = useCharData(glyph);
   const beside = useCharData(side?.char ?? glyph);
-  if (scene === 'examples') {
+  const full = useCharData(built?.from ?? glyph);
+  if (scene === 'examples' || scene === 'twin') {
+    const shown = scene === 'twin' ? built.twin!.pair : radical.examples;
     return (
-      <ul className="radical__examples">
-        {radical.examples.map((e) => (
+      <ul className={`radical__examples${shown.length % 2 ? '' : ' is-even'}`}>
+        {shown.map((e) => (
           <Example key={e.char} example={e} />
         ))}
       </ul>
@@ -143,6 +146,31 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
       </div>
     );
   }
+  if (built && scene === 'short') {
+    return (
+      <div className="radical__path">
+        {ancient && (
+          <>
+            <svg viewBox="0 0 1024 1024" role="img" aria-label={`Chữ cổ của ${built.from}`}>
+              <AncientCharacter id={radical.id} />
+            </svg>
+            <Icon name="arrow" />
+          </>
+        )}
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={built.from}>
+          <g transform={FLIP}>
+            {full?.strokes.map((d, i) => (
+              <path key={i} d={d} className="player__stroke" />
+            ))}
+          </g>
+        </svg>
+        <Icon name="arrow" />
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={glyph}>
+          <g transform={FLIP}>{own && <WrittenStrokes data={own} ghost={false} />}</g>
+        </svg>
+      </div>
+    );
+  }
   if (built && scene !== 'write') {
     const part = built.parts[Number(scene.slice('part'.length))];
     return (
@@ -151,9 +179,9 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
           <RadicalPicture id={part.picture} />
         </svg>
         <Icon name="arrow" />
-        <svg viewBox="0 0 1024 1024" role="img" aria-label={glyph}>
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={built.from ?? glyph}>
           <g transform={FLIP}>
-            {own?.strokes.map((d, i) => (
+            {full?.strokes.map((d, i) => (
               <path key={i} d={d} className={`player__stroke ${part.strokes.includes(i) ? 'is-lit' : 'is-dim'}`} />
             ))}
           </g>
@@ -161,7 +189,7 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
       </div>
     );
   }
-  if (ancient && scene !== 'picture') {
+  if (ancient && !built && scene !== 'picture') {
     return (
       <div className="radical__path">
         <svg viewBox="0 0 1024 1024" role="img" aria-label={radical.meaning}>
@@ -196,28 +224,32 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
 
 /** Teaches one radical with a picture, before the first word that uses it. */
 export function RadicalPlayer({ radical }: { radical: Radical }) {
-  const voice = useVoice('zh');
+  const said = saidAs(radical);
+  const voice = useVoice('zh', said);
+  const { from = '', short = '', twin, more } = BUILT[radical.id] ?? {};
   const scenes = useMemo(() => radicalScenes(radical), [radical]);
   const captionOf = (scene: RadicalScene) => {
     if (scene === 'side') return radical.side!.caption;
     if (scene === 'examples') return radical.caption;
     if (scene === 'join') return BUILT[radical.id].caption;
+    if (scene === 'short') return short;
+    if (scene === 'twin') return twin!.caption;
     return scene.startsWith('part') ? BUILT[radical.id].parts[Number(scene.slice('part'.length))].caption : '';
   };
   const playback = usePlayback(scenes.length, (at) => {
-    if (scenes[at] === 'write') return loadCharData(radical.glyph).then((d) => d.strokes.length * STROKE_MS + 2000, () => 2000);
-    return (scenes[at] === 'side' ? HOLD_MS + MORPH_MS : 0) + 2400 + captionOf(scenes[at]).length * 45;
+    if (scenes[at] === 'write') return loadCharData(radical.glyph).then((d) => d.strokes.length * STROKE_MS + 2500, () => 2500);
+    return (scenes[at] === 'side' ? HOLD_MS + MORPH_MS : 0) + 3000 + captionOf(scenes[at]).length * 56;
   });
   const { at, run, frozen } = playback;
   const scene = scenes[at];
 
   // Fetch every character up front, so scenes change without waiting.
   useEffect(() => {
-    for (const char of [radical.glyph, ...(radical.side?.char ?? ''), ...radical.examples.map((e) => e.char)]) loadCharData(char).catch(() => {});
-  }, [radical]);
+    for (const char of [radical.glyph, ...from, ...(radical.side?.char ?? ''), ...(twin?.pair.map((e) => e.char) ?? []), ...radical.examples.map((e) => e.char)]) loadCharData(char).catch(() => {});
+  }, [radical, from, twin]);
   useEffect(() => {
-    if (voice && (scene === 'picture' || scene === 'write')) speak(radical.glyph, 'zh');
-  }, [voice, scene, run, radical]);
+    if (voice && (scene === 'picture' || scene === 'write')) speak(said, 'zh');
+  }, [voice, scene, run, said]);
 
   return (
     <div className={`player radical${frozen ? ' is-paused' : ''}`}>
@@ -235,7 +267,8 @@ export function RadicalPlayer({ radical }: { radical: Radical }) {
           {captionOf(scene)}
         </p>
       </div>
-      <PlayerControls playback={playback} say={radical.glyph} />
+      <PlayerControls playback={playback} say={said} />
+      {more && <MoreAbout char={radical.glyph} more={more} playback={playback} />}
     </div>
   );
 }

@@ -1,0 +1,391 @@
+// TOPIK 1, units 7 to 9. The format is described in src/lib/koreanSource.ts.
+
+## getting-around | TOPIK 1 | Around town | Find your way, run errands and compare places | 길
+
+# direction | Turn right at the crossing | Give and follow simple directions. | N(으)로
+* (으)로 shows the direction you move in: 오른쪽으로 가세요 ("Go to the right"). It also shows the way or tool you use: 버스로 가요 ("I go by bus").
+* Use 로 after a vowel or ㄹ, and 으로 after other consonants: 학교로, 지하철로, 왼쪽으로.
+* 에 names the place you arrive at. (으)로 is about the direction or the way.
+| After a vowel | 버스로 · 학교로
+| After ㄹ | 지하철로 · 길로
+| Other consonants | 오른쪽으로 · 집으로
+- 오른쪽으로 가세요. | Go to the right.
+- 회사에 지하철로 가요. | I go to work by subway.
+- 이 길로 똑바로 가세요. | Go straight along this street.
++ 길 = street, way; 오른쪽 = right side; 왼쪽 = left side; 똑바로 = straight; 사거리 = crossroads, intersection; 횡단보도 = crosswalk; 건너다 = to cross; 나가다 = to go out; 출구 = exit
+@ 린: 실례지만 시청이 어디예요? | Excuse me, where is City Hall?
+@ 민수: 이 길로 똑바로 가세요. 그리고 사거리에서 왼쪽으로 가세요. | Go straight along this street. Then go left at the crossroads.
+@ 린: 여기에서 멀어요? | Is it far from here?
+@ 민수: 아니요, 횡단보도를 건너세요. 그럼 바로 있어요. | No, cross at the crosswalk. Then it is right there.
+? 왼쪽___ 가세요. | Go to the left. | 으로 | 로 | 을
+? 저는 지하철___ 회사에 가요. | I go to work by subway. | 로 | 으로 | 에서
+? 3번 ___로 나가세요. | Go out by exit 3. | 출구 | 사거리 | 왼쪽
+~ 건너다 request | Please cross.
+> Go straight along this street. | 이 길로 똑바로 가세요. | 이 길에서 똑바로 왔어요. | 이 길을 왼쪽으로 건너요.
+
+# go-to-do | I am going to buy medicine | Say why you are going somewhere. | -(으)러 가요 · 와요
+* -(으)러 gives the purpose of going or coming: 약을 사러 가요 ("I am going to buy medicine").
+* It only goes with verbs of movement, such as 가다, 오다 and 다니다. Put the place anywhere before the verb: 약국에 약을 사러 가요.
+* Add 러 after a vowel or ㄹ, and 으러 after other consonants.
+| After a vowel | 사다 → 사러 가요
+| After ㄹ | 놀다 → 놀러 가요
+| Other consonants | 먹다 → 먹으러 가요
+- 약국에 약을 사러 가요. | I am going to the pharmacy to buy medicine.
+- 점심을 먹으러 식당에 갔어요. | I went to a restaurant to have lunch.
+- 우리 집에 놀러 오세요. | Come over to my place.
++ 우체국 = post office; 보내다 = to send; 택배 = parcel, delivery; 약국 = pharmacy; 약 = medicine; 찾다 = to look for, to find; to take out (money); 배우다 = to learn; 편의점 = convenience store; 빌리다 = to borrow, to rent
+@ 지수: 린 씨, 어디에 가요? | Linh, where are you going?
+@ 린: 우체국에 택배를 보내러 가요. | I am going to the post office to send a parcel.
+@ 지수: 저는 은행에 돈을 찾으러 가요. 같이 갈까요? | I am going to the bank to take out money. Shall we go together?
+@ 린: 네, 좋아요. | Yes, sure.
+~ 배우다 purpose | (going) to learn
+~ 찾다 purpose | (going) to look for it
+? 도서관에 책을 ___ 가요. | I am going to the library to borrow a book. | 빌리러 | 빌려서 | 빌리고
+? 친구가 우리 집에 ___ 왔어요. | A friend came over to hang out. | 놀러 | 놀으러 | 놀아
+> I went to the convenience store to buy milk. | 편의점에 우유를 사러 갔어요. | 편의점에서 우유를 마셨어요. | 편의점에 우유를 사러 갈 거예요.
+
+# to-someone | I gave my friend a present | Say who you give, send or say something to. | N에게 · N한테
+* 에게 and 한테 mark the person who receives something: 친구한테 선물을 줬어요 ("I gave my friend a present").
+* They mean the same. 한테 is for speaking, and 에게 is more common in writing.
+* Only people and animals take them. Places take 에: 회사에 전화해요 ("I call the company").
+| Speaking | 친구한테 줘요
+| Writing | 친구에게 편지를 써요
+| A place, not a person | 회사에 전화해요
+- 친구한테 선물을 줬어요. | I gave my friend a present.
+- 저는 매일 어머니한테 전화해요. | I call my mother every day.
+- 동생에게 한국어를 가르쳐요. | I teach my younger sibling Korean.
++ 주다 = to give; 선물 = present, gift; 전화하다 = to call, to phone; 편지 = letter; 꽃 = flower; 가르치다 = to teach; 물어보다 = to ask; 부모님 = parents; 매일 = every day
+@ 민수: 린 씨, 그 꽃은 뭐예요? | Linh, what are those flowers?
+@ 린: 지수 씨한테 줄 거예요. 오늘 지수 씨 생일이에요. | I am going to give them to Jisu. It is her birthday today.
+@ 민수: 선물도 샀어요? | Did you buy a present too?
+@ 린: 네, 책을 샀어요. 편지도 썼어요. | Yes, I bought a book. I wrote a letter too.
+? 친구___ 편지를 썼어요. | I wrote a letter to a friend. | 한테 | 에서 | 를
+? 선생님___ 물어보세요. | Ask the teacher. | 한테 | 에 | 로
+~ 주다 past | I gave it.
+~ 가르치다 polite | I teach.
+> I gave my mother flowers. | 어머니한테 꽃을 줬어요. | 어머니가 꽃을 샀어요. | 어머니하고 꽃을 봤어요.
+
+# going-to | I am planning to move | Talk about what you intend to do. | -(으)려고 해요
+* -(으)려고 해요 says what you intend to do: 내년에 이사하려고 해요 ("I am planning to move next year").
+* -(으)려고 on its own gives a purpose: 한국에서 일하려고 한국어를 배워요 ("I learn Korean in order to work in Korea"). Unlike -(으)러, it goes with any verb.
+* Add 려고 after a vowel or ㄹ, and 으려고 after other consonants.
+| After a vowel | 가다 → 가려고 해요
+| After ㄹ | 살다 → 살려고 해요
+| Other consonants | 읽다 → 읽으려고 해요
+- 내년에 이사하려고 해요. | I am planning to move next year.
+- 한국에서 살려고 한국어를 배워요. | I learn Korean in order to live in Korea.
+- 이번 주말에는 집에서 쉬려고 해요. | I am planning to rest at home this weekend.
++ 내년 = next year; 이사하다 = to move house; 결혼하다 = to get married; 살다 = to live; 혼자 = alone; 외국 = foreign country; 졸업하다 = to graduate; 취직하다 = to get a job; 다니다 = to go regularly, to attend
+@ 지수: 린 씨는 졸업하고 뭐 할 거예요? | Linh, what will you do after you graduate?
+@ 린: 한국에서 취직하려고 해요. | I am planning to get a job in Korea.
+@ 지수: 혼자 살 거예요? | Will you live alone?
+@ 린: 네, 회사 근처에 살려고 해요. | Yes, I am planning to live near the company.
+~ 결혼하다 intend | I am planning to get married.
+~ 읽다 intend | I am going to read it.
+~ 살다 intend | I am planning to live there.
+? 외국에서 ___ 영어를 배워요. | I learn English in order to work abroad. | 일하려고 | 일하지만 | 일해서
+> I am planning to move next year. | 내년에 이사하려고 해요. | 작년에 이사했어요. | 내년에 이사하고 싶지 않아요.
+
+# than | The subway is faster than the bus | Compare two things. | N보다 (더)
+* 보다 means "than" and follows the thing you compare with: 지하철이 버스보다 빨라요 ("The subway is faster than the bus").
+* The order is free: 버스보다 지하철이 빨라요 means the same. 더 ("more") is optional.
+* 빠르다 is a 르 verb: 빨라요. 가깝다 changes ㅂ to 우: 가까워요. 멀다 is regular: 멀어요.
+| A is more … than B | A가 B보다 (더) 커요
+| 빠르다 | 빨라요
+| 가깝다 | 가까워요
+- 지하철이 버스보다 더 빨라요. | The subway is faster than the bus.
+- 오늘은 어제보다 따뜻해요. | Today is warmer than yesterday.
+- 저는 커피보다 차를 좋아해요. | I like tea more than coffee.
++ 더 = more; 빠르다 = to be fast; 느리다 = to be slow; 높다 = to be high, tall; 낮다 = to be low; 길다 = to be long; 짧다 = to be short (length); 가깝다 = to be near; 멀다 = to be far; 택시 = taxi
+@ 민수: 역까지 택시로 갈까요? | Shall we take a taxi to the station?
+@ 린: 지금은 지하철이 택시보다 빨라요. | Right now the subway is faster than a taxi.
+@ 민수: 지하철역이 가까워요? | Is the subway station near?
+@ 린: 네, 버스 정류장보다 더 가까워요. | Yes, it is nearer than the bus stop.
+? 비행기가 기차___ 빨라요. | A plane is faster than a train. | 보다 | 까지 | 하고
+~ 빠르다 polite | It is fast.
+~ 가깝다 polite | It is near.
+? 여름은 겨울보다 낮이 ___. | Days are longer in summer than in winter. | 길어요 | 짧아요 | 낮아요
+> My house is farther than the school. | 우리 집이 학교보다 멀어요. | 우리 집이 학교보다 가까워요. | 학교가 우리 집보다 멀어요.
+
+# unit-7-review | Review: a day out | Plan a trip across town with a friend. | Unit 7 review
+* Bring it together: say which way to go, why you are going, and which way is faster.
+| Direction, means | 왼쪽으로 · 버스로
+| In order to | 사러 가요
+| To a person | 친구한테
+| I plan to | 가려고 해요
+| Than | 버스보다 빨라요
+- 친구한테 선물을 사러 시장에 가요. | I am going to the market to buy my friend a present.
+- 시청역에서 버스로 갈아타세요. | Change to a bus at City Hall station.
+- 토요일에 부산에 가려고 해요. | I am planning to go to Busan on Saturday.
++ 정류장 = bus stop; 갈아타다 = to transfer, to change (trains); 근처 = the area nearby
+@ 린: 민수 씨, 토요일에 박물관에 그림을 보러 가려고 해요. 어떻게 가요? | Minsu, I am planning to go to the museum on Saturday to see paintings. How do I get there?
+@ 민수: 지하철이 버스보다 빨라요. 시청역에서 갈아타세요. | The subway is faster than the bus. Change at City Hall station.
+@ 린: 몇 번 출구로 나가요? | Which exit do I take?
+@ 민수: 2번 출구로 나가세요. 그리고 오른쪽으로 가세요. | Take exit 2. Then go right.
+@ 린: 고마워요. 지수 씨한테도 전화할 거예요. | Thank you. I will call Jisu too.
+? 2번 출구___ 나가세요. | Go out by exit 2. | 로 | 에게 | 보다
+? 친구를 ___ 역에 가요. | I am going to the station to meet a friend. | 만나러 | 만나고 | 만나지만
+~ 갈아타다 request | Please change (trains).
+> I am planning to call my parents. | 부모님한테 전화하려고 해요. | 부모님보다 전화했어요. | 부모님이 전화하러 왔어요.
+
+## health | TOPIK 1 | Feeling well | Say what is wrong, why, and what to do about it | 건강
+
+# because | I am tired because I got up early | Give a reason, or say what you do first. | -아서/어서
+* -아서/어서 gives a reason: 머리가 아파서 집에 있어요 ("I am at home because I have a headache").
+* It also joins two steps when the first leads to the second: 친구를 만나서 영화를 봤어요 ("I met a friend and we watched a movie").
+* Take the -아요/어요 form, drop 요 and add 서. Never put the past tense before it: 늦어서 미안해요, not 늦었어서.
+| Reason | 바빠서 못 가요
+| First step, then the next | 은행에 가서 돈을 찾아요
+| 아프다 | 아파서
+- 머리가 아파서 집에 있어요. | I am at home because I have a headache.
+- 늦어서 죄송합니다. | I am sorry I am late.
+- 친구를 만나서 저녁을 먹었어요. | I met a friend and we had dinner.
++ 아프다 = to hurt, to be sick; 머리 = head; hair; 배 = stomach, belly; 목 = throat, neck; 감기 = a cold; 열이 나다 = to have a fever; 왜 = why; 기침 = cough; 늦다 = to be late; 넘어지다 = to fall over
+@ 민수: 린 씨, 왜 학교에 안 왔어요? | Linh, why didn't you come to school?
+@ 린: 감기에 걸려서 못 갔어요. | I couldn't go because I caught a cold.
+@ 민수: 열도 나요? | Do you have a fever too?
+@ 린: 네, 열이 나고 목도 아파요. | Yes, I have a fever and my throat hurts too.
+~ 아프다 because | because it hurts
+~ 바쁘다 because | because I am busy
+? 배가 ___ 점심을 안 먹었어요. | I did not eat lunch because my stomach hurt. | 아파서 | 아팠어서 | 아프서
+? 시장에 ___ 과일을 샀어요. | I went to the market and bought fruit there. | 가서 | 가지만 | 가러
+> I am sorry I am late. | 늦어서 죄송합니다. | 늦지만 고맙습니다. | 늦고 싶어서 죄송합니다.
+
+# must | You must take your medicine | Say what someone has to do. | -아야/어야 해요 · 돼요
+* -아야/어야 해요 means "have to" or "must": 약을 먹어야 해요 ("You must take medicine"). -아야/어야 돼요 means the same and is more common in speech.
+* Take the -아요/어요 form, drop 요 and add 야 해요: 가 → 가야 해요, 먹어 → 먹어야 해요, 해 → 해야 해요.
+| 가다 | 가야 해요
+| 먹다 | 먹어야 해요
+| 하다 | 해야 돼요
+- 이 약을 하루에 세 번 먹어야 해요. | You must take this medicine three times a day.
+- 내일 일찍 일어나야 돼요. | I have to get up early tomorrow.
+- 물을 많이 마셔야 해요. | You have to drink a lot of water.
++ 하루 = one day, a day; 번 = times (counter); 꼭 = surely, without fail; 푹 = (rest) well, deeply; 건강 = health; 자주 = often; 조심하다 = to be careful; 담배 = cigarette; 끊다 = to quit, to cut off; 술 = alcohol
+@ 의사: 감기예요. 오늘은 푹 쉬어야 해요. | It is a cold. You must rest well today.
+@ 린: 약도 먹어야 해요? | Do I have to take medicine too?
+@ 의사: 네, 하루에 세 번 꼭 드세요. 물도 자주 마셔야 해요. | Yes, take it three times a day without fail. You must drink water often too.
+@ 린: 네, 감사합니다. | Okay, thank you.
+~ 쉬다 must | I must rest.
+~ 끊다 must | You must quit.
+? 건강이 안 좋아요. 담배를 ___ 해요. | Your health is not good. You must quit smoking. | 끊어야 | 끊아야 | 끊고야
+? 약을 하루에 세 ___ 먹어요. | Take the medicine three times a day. | 번 | 개 | 명
+> I have to go to the hospital tomorrow. | 내일 병원에 가야 해요. | 내일 병원에 가고 싶어요. | 어제 병원에 갔어요.
+
+# since | It is cold, so close the window | Give a reason for a request or a suggestion. | -(으)니까
+* -(으)니까 also gives a reason. Use it, not -아서, before a request or a suggestion: 추우니까 창문을 닫으세요 ("It is cold, so close the window").
+* Add 니까 after a vowel and 으니까 after a consonant. ㄹ drops: 멀다 → 머니까. The past tense can go before it: 먹었으니까.
+* Do not use it to say sorry or thank you: 늦어서 미안해요 is right.
+| After a vowel | 비싸니까
+| After a consonant | 많으니까
+| ㅂ verbs | 추우니까 · 매우니까
+| Requests | -(으)니까 … -(으)세요
+- 추우니까 창문을 닫으세요. | It is cold, so close the window.
+- 길이 막히니까 지하철을 탈까요? | The roads are jammed, so shall we take the subway?
+- 오늘은 바쁘니까 내일 만나요. | I am busy today, so let's meet tomorrow.
++ 창문 = window; 문 = door; 닫다 = to close; 막히다 = to be blocked, jammed; 위험하다 = to be dangerous; 맑다 = to be clear, sunny; 흐리다 = to be cloudy; 바람 = wind; 불다 = to blow; 시끄럽다 = to be noisy
+@ 린: 바람이 많이 부니까 창문을 닫을까요? | It is very windy, so shall we close the window?
+@ 민수: 네, 밖도 시끄러우니까 닫으세요. | Yes, it is noisy outside too, so close it.
+@ 린: 오늘 산에 갈 수 있을까요? | Do you think we can go to the mountains today?
+@ 민수: 오늘은 위험하니까 다음 주에 가요. | It is dangerous today, so let's go next week.
+~ 춥다 since | because it is cold
+~ 막히다 since | because it is jammed
+? 비가 ___ 우산을 가져가세요. | It is raining, so take an umbrella. | 오니까 | 와서 | 오러
+? 방이 ___ 문을 닫으세요. | The room is noisy, so close the door. | 시끄러우니까 | 시끄러워서 | 시끄럽지만
+> It is dangerous, so be careful. | 위험하니까 조심하세요. | 위험해서 조심했어요. | 위험하지만 괜찮아요.
+
+# doing-now | I am cooking right now | Say what is going on at this moment. | -고 있어요
+* -고 있어요 describes an action in progress: 지금 요리하고 있어요 ("I am cooking right now").
+* Add 고 있어요 to any verb stem. For the past, change 있어요: 자고 있었어요 ("I was sleeping").
+* It can also describe what you do these days: 요즘 한국어를 배우고 있어요 ("I am learning Korean these days").
+| Now | 먹고 있어요
+| Back then | 먹고 있었어요
+| Not doing it | 안 먹고 있어요
+- 지금 부엌에서 요리하고 있어요. | I am cooking in the kitchen right now.
+- 아기가 방에서 자고 있어요. | The baby is sleeping in the room.
+- 요즘 피아노를 배우고 있어요. | I am learning the piano these days.
++ 방 = room; 부엌 = kitchen; 거실 = living room; 아기 = baby; 울다 = to cry; 웃다 = to laugh, to smile; 신문 = newspaper; 텔레비전 = television; 이야기하다 = to talk; 요즘 = these days
+@ 지수: 여보세요? 린 씨, 지금 뭐 하고 있어요? | Hello? Linh, what are you doing now?
+@ 린: 거실에서 텔레비전을 보고 있어요. | I am watching television in the living room.
+@ 지수: 민수 씨도 거기 있어요? | Is Minsu there too?
+@ 린: 네, 부엌에서 음식을 만들고 있어요. | Yes, he is making food in the kitchen.
+~ 울다 doing | (The baby) is crying.
+~ 이야기하다 doing | They are talking.
+? 아버지는 신문을 ___ 있어요. | My father is reading the newspaper. | 읽고 | 읽어 | 읽으러
+? 아기가 ___ 있어요. 조용히 하세요. | The baby is sleeping. Please be quiet. | 자고 | 자지 | 자서
+> I was watching television. | 텔레비전을 보고 있었어요. | 텔레비전을 보고 싶어요. | 텔레비전을 볼 거예요.
+
+# before-after | Wash your hands before you eat | Put two actions in order. | -기 전에 · -(으)ㄴ 후에
+* -기 전에 means "before doing": 먹기 전에 손을 씻어요 ("I wash my hands before I eat"). Add 기 to any stem.
+* -(으)ㄴ 후에 means "after doing": 먹은 후에 이를 닦아요 ("I brush my teeth after I eat"). Add ㄴ after a vowel and 은 after a consonant. ㄹ drops: 놀다 → 논 후에.
+* With nouns, use 전에 and 후에 alone: 식사 전에, 수업 후에.
+| Before | 자기 전에
+| After a vowel | 끝나다 → 끝난 후에
+| After a consonant | 먹다 → 먹은 후에
+| Nouns | 수업 전에 · 수업 후에
+- 먹기 전에 손을 씻어요. | I wash my hands before I eat.
+- 밥을 먹은 후에 이를 닦아요. | I brush my teeth after I eat.
+- 수업이 끝난 후에 만나요. | Let's meet after class ends.
++ 전 = before; 후 = after; 손 = hand; 닦다 = to wipe, to clean; 이를 닦다 = to brush your teeth; 식사하다 = to have a meal; 끝나다 = to end; 들어가다 = to go in; 준비하다 = to prepare; 신발 = shoes; 벗다 = to take off (clothes)
+@ 린: 지수 씨는 자기 전에 뭐 해요? | Jisu, what do you do before you go to bed?
+@ 지수: 샤워한 후에 책을 읽어요. | I read a book after I shower.
+@ 린: 이는 언제 닦아요? | When do you brush your teeth?
+@ 지수: 자기 전에 닦아요. | I brush them before I go to bed.
+~ 식사하다 before | before having a meal
+~ 끝나다 after | after it ends
+~ 먹다 after | after eating
+? 집에 ___ 전에 신발을 벗으세요. | Take off your shoes before you go into the house. | 들어가기 | 들어간 | 들어가고
+> I prepared before class. | 수업 전에 준비했어요. | 수업 후에 준비했어요. | 수업이 끝난 후에 쉬었어요.
+
+# unit-8-review | Review: at the doctor's | Explain what is wrong and understand the advice. | Unit 8 review
+* At the doctor's you give reasons, say what is happening and listen for what you must do.
+| Because | 아파서 왔어요
+| Must | 먹어야 해요
+| So please … | 추우니까 닫으세요
+| Right now | 기침하고 있어요
+| Before, after | 먹기 전에 · 먹은 후에
+- 어제부터 배가 아파서 왔어요. | I came because my stomach has hurt since yesterday.
+- 식사한 후에 약을 드세요. | Take the medicine after a meal.
+- 술을 마시지 않아야 해요. | You must not drink alcohol.
++ 낫다 = to get better, to recover; 심하다 = to be severe; 괜찮다 = to be fine, all right
+@ 의사: 어디가 아파서 오셨어요? | What brings you here?
+@ 린: 목이 아프고 기침이 심해요. | My throat hurts and I have a bad cough.
+@ 의사: 언제부터 아팠어요? | Since when has it hurt?
+@ 린: 이틀 전부터 아팠어요. | It has hurt for two days.
+@ 의사: 감기니까 푹 쉬어야 해요. 밥을 먹은 후에 이 약을 드세요. | It is a cold, so you must rest well. Take this medicine after you eat.
+@ 린: 네, 알겠습니다. 감사합니다. | Yes, I understand. Thank you.
+? 감기에 ___ 병원에 갔어요. | I went to the hospital because I caught a cold. | 걸려서 | 걸리면서 | 걸리러
+? 밥을 ___ 후에 약을 드세요. | Take the medicine after eating. | 먹은 | 먹기 | 먹는
+~ 낫다 because | because I got better
+~ 쉬다 since | because I am resting
+> You must rest well. | 푹 쉬어야 해요. | 푹 쉬고 있어요. | 푹 쉴 수 없어요.
+
+## respect | TOPIK 1 | Polite and formal | Speak about older people with respect and follow formal Korean | 존댓말
+
+# honorific | Grandmother is reading | Speak about someone you respect. | -(으)시- · 께서
+* When the person you talk about is older or a stranger, add (으)시 to the verb. In the present it becomes -(으)세요: 할머니가 책을 읽으세요 ("Grandmother is reading a book"). In the past it is -(으)셨어요: 읽으셨어요.
+* This is the same shape as a request, so the sentence tells you which one it is.
+* A few verbs have their own polite word: 먹다 → 드시다, 자다 → 주무시다, 있다 → 계시다. 께서 is the respectful form of 이/가.
+| Present | 가다 → 가세요
+| Past | 가다 → 가셨어요
+| Special words | 드시다 · 주무시다 · 계시다
+| 이/가 | 할머니께서
+- 할머니께서 책을 읽으세요. | Grandmother is reading a book.
+- 아버지는 회사에 가셨어요. | My father went to work.
+- 선생님은 교실에 계세요. | The teacher is in the classroom.
++ 할머니 = grandmother; 할아버지 = grandfather; 께서 = subject particle for people you respect; 계시다 = to be, to stay (respectful); 드시다 = to eat, to drink (respectful); 주무시다 = to sleep (respectful); 성함 = name (respectful); 연세 = age (respectful); 댁 = home (respectful); 교실 = classroom
+@ 민수: 린 씨, 할머니는 어디에 계세요? | Linh, where is your grandmother?
+@ 린: 베트남 댁에 계세요. | She is at her home in Vietnam.
+@ 민수: 할머니 연세가 어떻게 되세요? | How old is your grandmother?
+@ 린: 일흔이세요. 아침마다 운동하세요. | She is seventy. She exercises every morning.
+? 할아버지께서 지금 ___. | Grandfather is sleeping now. | 주무세요 | 자요 | 계세요
+? 할머니___ 신문을 읽으세요. | Grandmother is reading the newspaper. | 께서 | 한테 | 을
+~ 읽다 honorific | (Grandmother) read it.
+~ 오다 honorific | (The teacher) came.
+> Where is the teacher? | 선생님은 어디에 계세요? | 선생님은 어디에 드세요? | 선생님은 언제 주무세요?
+
+# must-be | That must be hard | Guess how someone feels, and use set polite phrases. | -겠어요
+* -겠어요 makes a guess from what you see or hear: 힘들겠어요 ("That must be hard"), 맛있겠어요 ("It looks delicious").
+* It also states a firm intention, mostly in formal speech: 제가 하겠습니다 ("I will do it").
+* Learn these as they are: 알겠습니다 ("I understand"), 모르겠어요 ("I don't know"), 잘 먹겠습니다 (said before eating).
+| A guess | 피곤하겠어요
+| Intention | 제가 하겠습니다
+| I understand | 알겠습니다
+| I don't know | 모르겠어요
+- 일이 많아서 힘들겠어요. | You have a lot of work, so it must be hard.
+- 이 케이크가 맛있겠어요. | This cake looks delicious.
+- 저는 잘 모르겠어요. | I don't really know.
++ 알다 = to know; 모르다 = to not know; 힘들다 = to be hard, tiring; 기쁘다 = to be glad; 슬프다 = to be sad; 심심하다 = to be bored; 기분 = mood, feeling; 케이크 = cake; 처음 = first time; 합격하다 = to pass (an exam)
+@ 린: 저 시험에 합격했어요! | I passed the exam!
+@ 지수: 정말요? 기분이 좋겠어요! | Really? You must be happy!
+@ 린: 네. 그런데 어제 못 자서 조금 피곤해요. | Yes. But I couldn't sleep last night, so I am a bit tired.
+@ 지수: 힘들겠어요. 오늘은 일찍 주무세요. | That must be hard. Go to bed early today.
+~ 힘들다 guess | That must be hard.
+~ 심심하다 guess | You must be bored.
+? 혼자 집에 있어요? ___. | Are you home alone? You must be bored. | 심심하겠어요 | 심심하세요 | 심심했지만
+? A: 내일 일찍 오세요. B: 네, ___. | A: Come early tomorrow. B: Yes, I understand. | 알겠습니다 | 모르겠어요 | 힘들겠어요
+> It looks delicious. | 맛있겠어요. | 맛있었어요. | 맛있지 않아요.
+
+# could-not | I could not understand it | Say that something is not possible for you. | -지 못해요
+* -지 못해요 is the long form of 못: 가지 못해요 means the same as 못 가요 ("I cannot go"). It sounds a little more formal and is common in writing.
+* Add 지 못해요 to any verb stem. The past is -지 못했어요.
+| Short | 못 갔어요
+| Long | 가지 못했어요
+| Formal | 가지 못했습니다
+- 문제가 어려워서 이해하지 못했어요. | The question was hard, so I could not understand it.
+- 바빠서 전화하지 못했어요. | I was busy, so I could not call.
+- 어제 잠을 자지 못했어요. | I could not sleep last night.
++ 문제 = question, problem; 질문 = question (you ask); 대답하다 = to answer; 이해하다 = to understand; 기억하다 = to remember; 외우다 = to memorize; 단어 = word; 설명하다 = to explain; 잠 = sleep; 믿다 = to believe
+@ 선생님: 린 씨, 왜 대답하지 못했어요? | Linh, why couldn't you answer?
+@ 린: 질문을 이해하지 못했어요. 죄송합니다. | I couldn't understand the question. I am sorry.
+@ 선생님: 괜찮아요. 제가 다시 설명하겠습니다. | That's all right. I will explain it again.
+@ 린: 단어도 다 외우지 못했어요. | I couldn't memorize all the words either.
+~ 대답하다 unable | I cannot answer.
+~ 믿다 unable | I cannot believe it.
+? 이름을 ___ 못했어요. | I could not remember the name. | 기억하지 | 기억하고 | 기억해서
+? 시끄러워서 잠을 ___ 못했어요. | It was noisy, so I could not sleep. | 자지 | 자서 | 자러
+> I could not memorize the words. | 단어를 외우지 못했어요. | 단어를 외우고 있었어요. | 단어를 외워야 했어요.
+
+# formal-requests | Let us begin | Understand announcements and speak in a formal setting. | -(으)ㅂ시다 · -(으)십시오
+* -(으)ㅂ시다 is a formal "let's", said to a group: 시작합시다 ("Let's begin"). Do not use it to someone older; say 같이 가시겠어요? instead.
+* -(으)십시오 is a formal request, common in announcements: 앉으십시오 ("Please sit down").
+* Both add 으 after a consonant. ㄹ drops: 만들다 → 만듭시다.
+| Let's, vowel | 갑시다
+| Let's, consonant | 앉읍시다
+| Please, vowel | 기다리십시오
+| Please, consonant | 앉으십시오
+- 이제 회의를 시작합시다. | Let us begin the meeting now.
+- 모두 자리에 앉으십시오. | Everyone, please take your seats.
+- 휴대폰을 끄십시오. | Please turn off your phones.
++ 회의 = meeting; 시작하다 = to start; 모두 = everyone, all; 자리 = seat, place; 끄다 = to turn off; 켜다 = to turn on; 함께 = together; 열심히 = hard, diligently; 출발하다 = to depart; 도착하다 = to arrive; 이제 = now
+@ 사장님: 모두 도착했습니까? 자리에 앉으십시오. | Has everyone arrived? Please take your seats.
+@ 민수: 네, 모두 왔습니다. | Yes, everyone is here.
+@ 사장님: 그럼 회의를 시작합시다. 휴대폰을 끄십시오. | Then let us begin the meeting. Please turn off your phones.
+@ 민수: 네, 알겠습니다. | Yes, understood.
+~ 시작하다 formalSuggest | Let us begin.
+~ 앉다 formalRequest | Please sit down.
+~ 출발하다 formalSuggest | Let us depart.
+? 열 시에 ___. 늦지 마십시오. | We depart at ten. Please do not be late. | 출발합니다 | 출발읍시다 | 출발하고
+> Let us work hard together. | 함께 열심히 일합시다. | 함께 열심히 일했습니까? | 혼자 열심히 일하십시오.
+
+# and-also | She is kind, and funny too | Add one more thing to what you said. | -고요
+* -고요 adds another point to what was just said: 친절해요. 재미있고요. ("She is kind. And funny, too.") In conversation it is often said 구요.
+* It makes a statement sound softer and less final. The past is -았고요/었고요.
+| Add a point | 예뻐요. 값도 싸고요.
+| Past | 맛있었어요. 싸고요.
+| Give the question back | 저는 잘 지내요. 린 씨는요?
+- 그 식당은 싸요. 맛도 좋고요. | That restaurant is cheap. And the food is good, too.
+- 지수 씨는 친절해요. 똑똑하고요. | Jisu is kind. And smart, too.
+- 저는 학생이에요. 동생도 학생이고요. | I am a student. And so is my younger sibling.
++ 성격 = personality; 친절하다 = to be kind; 착하다 = to be good-hearted; 똑똑하다 = to be smart; 예쁘다 = to be pretty; 멋있다 = to be cool, stylish; 키 = height; 얼굴 = face; 인기 = popularity; 유명하다 = to be famous
+@ 린: 그 가수는 왜 인기가 많아요? | Why is that singer so popular?
+@ 지수: 노래를 잘해요. 성격도 좋고요. | She sings well. And she has a nice personality, too.
+@ 린: 키도 커요? | Is she tall too?
+@ 지수: 네, 키도 크고 멋있어요. | Yes, she is tall and stylish.
+? 이 옷은 예뻐요. 값도 ___. | These clothes are pretty. And cheap, too. | 싸고요 | 싸서요 | 싸지만요
+? 민수 씨는 ___이 좋아요. | Minsu has a nice personality. | 성격 | 얼굴 | 인기
+~ 예쁘다 polite | She is pretty.
+~ 유명하다 and | is famous, and …
+> He is tall and kind. | 키가 크고 친절해요. | 키가 작지만 친절해요. | 키가 커서 유명해요.
+
+# unit-9-review | Review: meeting the family | Meet a friend's parents and be polite from start to finish. | Unit 9 review
+* You now know every grammar point of TOPIK 1. Here you visit a friend's home, where polite forms matter most.
+| Respect | 아버지께서 오셨어요
+| A guess | 맛있겠어요
+| Cannot | 가지 못해요
+| Formal | 앉으십시오
+| Adding on | 친절하고요
+- 부모님께서는 건강하세요? | Are your parents well?
+- 처음 뵙겠습니다. 저는 린입니다. | How do you do? I am Linh.
+- 음식이 정말 맛있겠어요. | The food looks really delicious.
++ 소개하다 = to introduce; 인사하다 = to greet; 뵙다 = to meet, to see (humble)
+@ 지수: 어머니, 제 친구를 소개하고 싶어요. 린 씨예요. | Mom, I want to introduce my friend. This is Linh.
+@ 린: 처음 뵙겠습니다. 린입니다. | How do you do? I am Linh.
+@ 어머니: 반가워요. 여기 앉으세요. 식사했어요? | Nice to meet you. Please sit here. Have you eaten?
+@ 린: 아니요, 바빠서 먹지 못했어요. | No, I was busy and couldn't eat.
+@ 어머니: 배고프겠어요. 많이 드세요. | You must be hungry. Please eat a lot.
+@ 린: 잘 먹겠습니다! | Thank you for the meal!
+? 처음 ___. 린입니다. | How do you do? I am Linh. | 뵙겠습니다 | 알겠습니다 | 먹겠습니다
+? 할아버지께서 방에서 ___. | Grandfather is sleeping in his room. | 주무세요 | 자고 | 드세요
+~ 소개하다 past | I introduced them.
+~ 인사하다 formalSuggest | Let us greet each other.
+> I was busy, so I could not eat. | 바빠서 먹지 못했어요. | 바쁘니까 먹으십시오. | 바쁘지만 먹었어요.

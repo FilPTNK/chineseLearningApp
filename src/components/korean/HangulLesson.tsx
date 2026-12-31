@@ -204,7 +204,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
             )}
           </>
         ) : (
-          <SyllablePlayer key={item.id} word={wordOf(item)} known={NOTHING} example={item.example} />
+          <SyllablePlayer key={item.id} word={wordOf(item)} letters example={item.example} />
         )}
       </article>
 

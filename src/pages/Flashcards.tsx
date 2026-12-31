@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FinishScreen } from '../components/FinishScreen';
 import { Loading } from '../components/Loading';
-import { vocabItem } from '../lib/koreanVocab';
+import { vocabItem } from '../lib/vocabItem';
 import { Icon } from '../components/Icon';
 import { WordWriter } from '../components/WordWriter';
 import { liveDecks } from '../lib/decks';
@@ -242,7 +242,7 @@ interface TurnProps {
 }
 
 function FlashcardTurn({ word, language, front, onAnswer }: TurnProps) {
-  const voice = useVoice(language);
+  const voice = useVoice(language, word.hanzi);
   const { lang } = LANGUAGE_INFO[language];
   const latin = language === 'zh' ? 'zh-Latn-pinyin' : 'ko-Latn';
   const { state } = useProgress();

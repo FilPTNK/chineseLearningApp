@@ -217,9 +217,14 @@ test('works through a beginner lesson, then reviews its pattern', async ({ page 
   test.slow(); // a whole part, a second one up to its grammar, and the way to the review
   await page.goto('/ko/lessons');
   await expect(page.getByRole('heading', { name: 'Hangul course' })).toBeVisible();
-  await page.getByRole('tab', { name: /Part 1/ }).click();
-  await expect(page.getByRole('heading', { name: 'Beginner Korean · Part 1' })).toBeVisible();
+  await page.getByRole('tab', { name: /TOPIK 1/ }).click();
+  await expect(page.getByRole('heading', { name: 'Korean · TOPIK 1' })).toBeVisible();
+  await page.getByRole('tab', { name: /TOPIK 2/ }).click();
+  await expect(page.locator('.wall__stop')).toHaveCount(42);
+  await page.getByRole('tab', { name: /TOPIK 6/ }).click();
   await expect(page.locator('.wall__stop')).toHaveCount(36);
+  await page.getByRole('tab', { name: /TOPIK 1/ }).click();
+  await expect(page.locator('.wall__stop')).toHaveCount(54);
   await page.getByRole('link', { name: /I am a student/ }).click();
   await expect(page).toHaveURL(/\/ko\/lessons\/i-am$/);
 

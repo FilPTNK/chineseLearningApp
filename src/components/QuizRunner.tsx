@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import type { Question, QuestionKind } from '../lib/hangulQuiz';
 import { BLANK } from '../lib/course';
 import { LANGUAGE_INFO, type Language } from '../lib/language';
+import { playSyllable, stopRecording } from '../lib/recordings';
+import { tonesDiffer } from '../lib/sounds';
 import { playSfx } from '../lib/sfx';
 import { speak } from '../lib/speech';
 import { Icon } from './Icon';
 import { MatchBoard } from './MatchBoard';
+import { ToneLine } from './ToneLine';
 
 /** Only some lessons are written by hand, so the drawing code loads when it is needed. */
 const WriteAnswer = lazy(() => import('./WriteAnswer'));
@@ -50,6 +53,7 @@ const PROMPT: Record<QuestionKind, string> = {
   use: 'Fill in the blank',
   reply: 'What do you answer?',
   situation: 'What do you say?',
+  sound: 'Which one did you hear?',
 };
 
 /** Kinds whose options are in the script being taught (the rest offer romanization or English). */
@@ -81,6 +85,8 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   /** Spell questions: indexes of the tiles placed so far, in order. */
   const [tiles, setTiles] = useState<number[]>([]);
   const [correct, setCorrect] = useState(0);
+  /** The sound being compared after an answer, and how often one was played, to draw its tone again. */
+  const [compared, setCompared] = useState({ option: '', run: 0 });
   const answered = useRef(new Set<Question>());
   const continueRef = useRef<HTMLButtonElement>(null);
 
@@ -97,9 +103,17 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const joiner = question?.kind === 'order' && language === 'ko' ? ' ' : '';
   const slots = tiled ? pieces.length : 0;
 
+  /** Sound questions play one syllable, the others their word. */
+  const listenTo = (q: Question) => (q.sounds ? void playSyllable(q.sounds[q.options.indexOf(q.answer)]) : void speak(q.item.say, language));
+
   // Listening questions play as soon as they appear.
   useEffect(() => {
+    if (question?.kind === 'sound') {
+      listenTo(question);
+      return stopRecording;
+    }
     if (question?.kind === 'listen' || question?.kind === 'dictate' || (question?.kind === 'hear' && !question.written)) speak(question.item.say, language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question, language]);
 
   useEffect(() => {
@@ -136,8 +150,16 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const next = () => {
     setPicked(null);
     setTiles([]);
-    if (index + 1 >= queue.length) onFinish({ correct, total: questions.length });
+    setCompared({ option: '', run: 0 });
+    if (index + 1 >= queue.length) onFinish({ correct, total: answered.current.size });
     else setIndex(index + 1);
+  };
+
+  /** The learner can't listen now: leave out this question and the other sound questions. */
+  const skipSounds = () => {
+    const left = queue.filter((q, i) => i < index || q.kind !== 'sound');
+    setQueue(left);
+    if (index >= left.length) onFinish({ correct, total: answered.current.size });
   };
 
   useEffect(() => {
@@ -159,6 +181,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const spoken = question.word ?? { word: item.text, roman: item.roman, meaning: item.meaning };
   // Whole sentences to say stand under each other, so they don't break in the middle of a word.
   const long = kind === 'reply' || kind === 'situation' || question.options.some((o) => [...o].length > 12);
+  const showTones = Boolean(question.sounds && tonesDiffer(question.sounds));
   const placed = tiles.map((t) => question.options[t]).join(joiner);
 
   return (
@@ -213,8 +236,8 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             {item.meaning && ` · “${item.meaning}”`}
           </p>
         )}
-        {(kind === 'listen' || kind === 'dictate' || (kind === 'hear' && !question.written)) && (
-          <button type="button" className="quiz__listen" onClick={() => speak(item.say, language)} aria-label="Play the sound again">
+        {(kind === 'listen' || kind === 'sound' || kind === 'dictate' || (kind === 'hear' && !question.written)) && (
+          <button type="button" className="quiz__listen" onClick={() => listenTo(question)} aria-label="Play the sound again">
             <Icon name="sound" />
           </button>
         )}
@@ -299,7 +322,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             </button>
           </>
         ) : (
-          <div className={`choices${long ? ' choices--long' : ''}${kind === 'pick' || question.picture ? ' choices--glyphs' : ''}`} role="group" aria-label="Answers">
+          <div className={`choices${long ? ' choices--long' : ''}${kind === 'pick' || question.picture ? ' choices--glyphs' : ''}${showTones ? ' choices--tones' : ''}`} role="group" aria-label="Answers">
             {question.options.map((option, i) => {
               const state =
                 picked === null ? '' : option === question.answer ? ' is-correct' : option === picked ? ' is-wrong' : '';
@@ -314,6 +337,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
                   onClick={() => choose(option)}
                 >
                   <kbd aria-hidden="true">{i + 1}</kbd>
+                  {showTones && <ToneLine syllable={question.sounds![i]} />}
                   {option}
                   {state === ' is-correct' && <Icon name="check" />}
                   {state === ' is-wrong' && <Icon name="x" />}
@@ -321,6 +345,11 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
               );
             })}
           </div>
+        )}
+        {kind === 'sound' && picked === null && queue.some((q) => q.kind !== 'sound') && (
+          <button type="button" className="btn btn-ghost" onClick={skipSounds}>
+            Can’t listen now
+          </button>
         )}
       </div>
 
@@ -333,6 +362,29 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             </p>
             {kind === 'match' ? (
               <p>{isRight ? 'Every pair on the first try.' : 'You found every pair.'}</p>
+            ) : question.sounds ? (
+              <>
+                <p>
+                  You heard <b>{question.answer}</b>.{!isRight && ' It will come back at the end.'}
+                </p>
+                <div className="compare" role="group" aria-label="Compare the sounds">
+                  {question.options.map((option, i) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className="btn"
+                      aria-label={`Play ${option}`}
+                      onClick={() => {
+                        setCompared({ option, run: compared.run + 1 });
+                        void playSyllable(question.sounds![i]);
+                      }}
+                    >
+                      {showTones ? <ToneLine syllable={question.sounds![i]} run={compared.option === option ? compared.run : 0} /> : <Icon name="sound" />}
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : question.full ? (
               <p>
                 <span lang={lang}>{question.full.text}</span>

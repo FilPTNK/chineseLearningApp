@@ -7,9 +7,9 @@ import { Icon } from './Icon';
 
 /** Study screens shared by the whole-lesson flow and the one in parts. */
 
-/** A round play button for one line. Hidden when the device has no voice for the language. */
+/** A round play button for one line. Hidden when nothing here can read it. */
 export function Say({ text, language }: { text: string; language: Language }) {
-  const voice = useVoice(language);
+  const voice = useVoice(language, text);
   if (!voice) return null;
   return (
     <button type="button" className="icon-button say" onClick={() => speak(text, language)} aria-label={`Play: ${text}`}>

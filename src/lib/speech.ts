@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import { hasClip, playClip } from './clips';
 import type { Language } from './language';
 
 /**
- * Korean and Chinese audio through the browser's speech synthesis (Web Speech API). Nothing is downloaded:
- * the voice comes from the device, so availability varies. When no voice for a language
- * is installed the app hides its play buttons and listening questions instead of using the wrong voice.
+ * Korean and Chinese audio through the browser's speech synthesis (Web Speech API): the voice comes from the device,
+ * so availability varies. Without a Chinese voice, the words of HSK 1 are played from recordings (clips.ts). For
+ * everything else the app hides its play buttons and listening questions instead of using the wrong voice.
  */
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
@@ -31,7 +32,11 @@ synth?.addEventListener?.('voiceschanged', () => {
 
 export function speak(text: string, language: Language): boolean {
   const voice = voices[language];
-  if (!synth || !voice) return false;
+  if (!synth || !voice) {
+    if (language !== 'zh' || !hasClip(text)) return false;
+    void playClip(text);
+    return true;
+  }
   synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = voice.lang;
@@ -41,14 +46,18 @@ export function speak(text: string, language: Language): boolean {
   return true;
 }
 
+/** Whether the device itself has a voice, outside a component. */
+export const hasVoice = (language: Language) => voices[language] !== null;
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** Whether this device can read a language aloud. */
-export function useVoice(language: Language): boolean {
-  return useSyncExternalStore(subscribe, () => voices[language] !== null, () => false);
+/** Whether a text can be read aloud here, or without one, whether this device can read anything in a language. */
+export function useVoice(language: Language, text?: string): boolean {
+  const voice = useSyncExternalStore(subscribe, () => voices[language] !== null, () => false);
+  return voice || (language === 'zh' && text !== undefined && hasClip(text));
 }
 
 export const speakKorean = (text: string) => speak(text, 'ko');

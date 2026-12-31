@@ -20,9 +20,9 @@ export { shuffle };
  * built in courseQuiz.ts. Split Chinese lessons also use pick (see a meaning, pick the word) and match (pair words
  * with meanings), and some are answered by hand: write (from the meaning), finish (the part left out) and dictate
  * (from the sound). HSK 1 also uses words: in a blank (`use`), to answer someone (`reply`) or in a moment described
- * in English (`situation`); see hsk1-uses.txt. `radical` asks what a radical means, or which one a picture shows; see partQuiz.ts.
+ * in English (`situation`); see hsk1-uses.txt. `sound` plays one syllable, see sounds.ts. `radical` asks what a radical means, or which one a picture shows; see partQuiz.ts.
  */
-export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate' | 'radical' | 'use' | 'reply' | 'situation';
+export type QuestionKind = 'read' | 'listen' | 'spell' | 'meaning' | 'fill' | 'conjugate' | 'order' | 'translate' | 'hear' | 'choice' | 'pick' | 'match' | 'write' | 'finish' | 'dictate' | 'radical' | 'use' | 'reply' | 'situation' | 'sound';
 
 /** One row of a matching question: a word and a short form of its meaning. */
 export interface MatchPair {
@@ -53,6 +53,8 @@ export interface Question {
   full?: Sentence;
   /** Radical questions: the id of the picture shown instead of the radical itself. */
   picture?: string;
+  /** Sound questions: the syllable of each option (hao3), in their order. */
+  sounds?: string[];
   /** A tip shown after answering. */
   note?: string;
   /** Hear questions: show the sentence and its pinyin instead of playing it. */
