@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import type { PictureKind } from '../lib/profile';
 import { getSupabase } from './client';
 
@@ -9,7 +10,7 @@ const isMissing = (code?: string) => code === 'PGRST205' || code === '42P01';
 
 async function table() {
   const client = await getSupabase();
-  if (!client) throw new Error('Photos need an account.');
+  if (!client) throw new Error(t('Photos need an account.'));
   return client.from(TABLE);
 }
 
@@ -23,7 +24,7 @@ export async function fetchPictures(): Promise<Pictures> {
 
 export async function savePicture(kind: PictureKind, data: string): Promise<void> {
   const { error } = await (await table()).upsert({ kind, data }, { onConflict: 'user_id,kind' });
-  if (error) throw new Error(isMissing(error.code) ? 'Photos aren’t open on this site yet. Choose a picture instead.' : error.message);
+  if (error) throw new Error(isMissing(error.code) ? t('Photos aren’t open on this site yet. Choose a picture instead.') : error.message);
 }
 
 export async function deletePicture(kind: PictureKind): Promise<void> {

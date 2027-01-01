@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { FinishScreen } from './FinishScreen';
 import { Icon } from './Icon';
 import { DialogueScreen, GrammarScreen, Say } from './LessonScreens';
@@ -16,7 +17,7 @@ import { knownCharacters } from '../lib/wordScenes';
 import { useProgress } from '../state/ProgressContext';
 
 type Step = 'intro' | 'dialogue' | 'words' | 'grammar' | 'quiz' | 'done';
-const STUDY_LABEL: Record<string, string> = { dialogue: 'Dialogue', words: 'New words', grammar: 'Grammar' };
+const STUDY_LABEL: Record<string, string> = { dialogue: t('Dialogue'), words: t('New words'), grammar: t('Grammar') };
 
 /**
  * One lesson of a course. Korean: intro → dialogue → new words → grammar → quiz → done.
@@ -71,7 +72,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
     return (
       <section className="page quiz-page">
         <Link to={path} className="back-link">
-          ← All lessons
+          {t('← All lessons')}
         </Link>
         <p className="eyebrow">{lessonLabel(course, lesson)}</p>
         <h1>{lesson.title}</h1>
@@ -80,9 +81,9 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
             {lesson.pattern}
           </p>
           <p>{lesson.goal}</p>
-          {wordByWord && lesson.words.length > 0 && <p className="muted">{lesson.words.length} new words{lesson.radicals && ` and ${lesson.radicals.length} new ${lesson.radicals.length === 1 ? 'radical' : 'radicals'}`}, one at a time</p>}
+          {wordByWord && lesson.words.length > 0 && <p className="muted">{t('{0} new words{1}, one at a time', lesson.words.length, lesson.radicals && t(' and {0} new {1}', lesson.radicals.length, lesson.radicals.length === 1 ? t('radical') : t('radicals')))}</p>}
           {!wordByWord && lesson.words.length > 0 && (
-            <p className="word-chips" lang={lang} aria-label="New words">
+            <p className="word-chips" lang={lang} aria-label={t('New words')}>
               {lesson.words.map((word) => (
                 <span key={word.text} className="chip">
                   {word.text}
@@ -93,11 +94,11 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
           <VoiceNote language={language} />
           <div className="button-row">
             <button className="btn btn-primary btn-large" onClick={() => setStep(study[0])}>
-              Start the lesson
+              {t('Start the lesson')}
               <Icon name="arrow" />
             </button>
             <button className="btn btn-ghost" onClick={startQuiz}>
-              Skip to the quiz
+              {t('Skip to the quiz')}
             </button>
           </div>
         </div>
@@ -113,7 +114,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
     return (
       <FinishScreen
         kind="lesson"
-        title="Lesson complete"
+        title={t('Lesson complete')}
         score={result ?? undefined}
         words={lesson.words.map((w) => ({ id: w.text, text: w.text, roman: w.roman, sound: '', say: w.text, meaning: w.en }))}
         lang={lang}
@@ -121,24 +122,24 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
           <>
             {next ? (
               <Link to={`${path}/${next.slug}`} className="btn btn-primary btn-large">
-                Next: {next.title}
+                {t('Next: {0}', next.title)}
                 <Icon name="arrow" />
               </Link>
             ) : (
               <Link to={course.reviewPath} className="btn btn-primary btn-large">
-                Review now
+                {t('Review now')}
               </Link>
             )}
             <button className="btn" onClick={startQuiz}>
-              Quiz me again
+              {t('Quiz me again')}
             </button>
             <Link to={`/${language}`} className="btn btn-ghost">
-              Home
+              {t('Home')}
             </Link>
           </>
         }
       >
-        The words and the <span lang={lang}>{lesson.pattern}</span> pattern are now in your review deck.
+        {t('The words and the {0} pattern are now in your review deck.', <span lang={lang}>{lesson.pattern}</span>)}
       </FinishScreen>
     );
   }
@@ -163,18 +164,18 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
     else startQuiz();
   };
   const forwardLabel =
-    oneByOne && cardAt < lastCard ? (cards[cardAt + 1].radical ? 'Next radical' : 'Next word') : wordByWord && step === 'dialogue' ? 'Finish' : step === study.at(-1) ? 'Start the quiz' : 'Next';
+    oneByOne && cardAt < lastCard ? (cards[cardAt + 1].radical ? t('Next radical') : t('Next word')) : wordByWord && step === 'dialogue' ? t('Finish') : step === study.at(-1) ? t('Start the quiz') : t('Next');
 
   return (
     <section className="page quiz-page">
       <div className="quiz-bar">
-        <Link to={path} className="icon-button" aria-label="Leave">
+        <Link to={path} className="icon-button" aria-label={t('Leave')}>
           <Icon name="x" />
         </Link>
-        <span className="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1}>
+        <span className="progress" role="progressbar" aria-label={t('Lesson progress')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1}>
           <span className="progress__bar" style={{ width: `${((at + 1) / total) * 100}%` }} />
         </span>
-        <span className="quiz-bar__count">{oneByOne && radical ? 'New radical' : oneByOne ? `Word ${wordAt + 1} of ${lesson.words.length}` : STUDY_LABEL[step]}</span>
+        <span className="quiz-bar__count">{oneByOne && radical ? t('New radical') : oneByOne ? t('Word {0} of {1}', wordAt + 1, lesson.words.length) : STUDY_LABEL[step]}</span>
       </div>
 
       <article className="card study" aria-live={oneByOne ? undefined : 'polite'}>
@@ -187,9 +188,9 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
 
         {step === 'words' && !wordByWord && (
           <>
-            <h2>New words</h2>
+            <h2>{t('New words')}</h2>
             {lesson.words.length === 0 ? (
-              <p className="muted">No new words in this lesson: it brings the unit together.</p>
+              <p className="muted">{t('No new words in this lesson: it brings the unit together.')}</p>
             ) : (
               <ul className="vocab">
                 {lesson.words.map((word) => (
@@ -221,7 +222,7 @@ export function CourseLessonFlow({ course, lesson }: { course: Course; lesson: C
         ) : (
           <button className="btn" onClick={back}>
             <Icon name="back" />
-            Back
+            {t('Back')}
           </button>
         )}
         <button ref={nextButton} className="btn btn-primary btn-large" onClick={forward}>

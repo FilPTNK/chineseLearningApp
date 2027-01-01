@@ -1,5 +1,6 @@
 import { lazy, Suspense, useDeferredValue } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { Icon } from '../components/Icon';
 import { Loading } from '../components/Loading';
 import { VocabBrowser } from '../components/VocabBrowser';
@@ -26,16 +27,16 @@ export function DictionaryPage() {
   return (
     <section className="page library dictionary">
       <header className="page-head">
-        <h1>Dictionary<span className="h-zh" lang="zh-Hans" aria-hidden="true">词典</span></h1>
-        <p>Look up any HSK word or radical, or choose a level and learn to write its words.</p>
+        <h1>{t('Dictionary')}<span className="h-zh" lang="zh-Hans" aria-hidden="true">词典</span></h1>
+        <p>{t('Look up any HSK word or radical, or choose a level and learn to write its words.')}</p>
       </header>
       <label className="dictionary__search">
-        <span className="visually-hidden">Search words and radicals</span>
+        <span className="visually-hidden">{t('Search words and radicals')}</span>
         <Icon name="search" />
-        <input type="search" placeholder="木, mù, tree, cây…" value={typed} onChange={(e) => search(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+        <input type="search" placeholder={t('木, mù, tree, cây…')} value={typed} onChange={(e) => search(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
       </label>
       {query ? (
-        <Suspense fallback={<Loading label="Loading the dictionary…" />}>
+        <Suspense fallback={<Loading label={t('Loading the dictionary…')} />}>
           <DictionaryResults query={query} />
         </Suspense>
       ) : (
@@ -43,9 +44,9 @@ export function DictionaryPage() {
           vocab={CHINESE_VOCAB}
           levels={CHINESE_VOCAB.levels}
           param="hsk"
-          label="HSK level or radicals"
+          label={t('HSK level or radicals')}
           linkTo={(id) => `/zh/dictionary/${id}`}
-          first={{ key: 'radicals', label: 'Radicals', meta: '214 radicals', content: <Suspense fallback={<Loading label="Loading radicals…" />}><RadicalDirectory /></Suspense> }}
+          first={{ key: 'radicals', label: t('Radicals'), meta: t('214 radicals'), content: <Suspense fallback={<Loading label={t('Loading radicals…')} />}><RadicalDirectory /></Suspense> }}
           startAtLevel
         />
       )}

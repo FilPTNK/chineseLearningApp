@@ -1,4 +1,5 @@
 // Numbers behind the home dashboard. Pure functions of saved progress and `now`.
+import { t } from './i18n';
 import { MAX_BOX, type Card } from './srs';
 import { dayKey } from './streak';
 import { CHINESE_VOCAB } from './vocab';
@@ -42,7 +43,7 @@ export function heatmapWeeks(activity: Record<string, number>, weeks: number, no
   );
 }
 
-export const STAGES = ['New', 'Learning', 'Familiar', 'Strong', 'Mastered'] as const;
+export const STAGES = [t('New'), t('Learning|stage'), t('Familiar'), t('Strong'), t('Mastered')] as const;
 
 /** How many words sit in each review box (index 0 = box 1). */
 export function stageCounts(srs: Record<string, Card>): number[] {

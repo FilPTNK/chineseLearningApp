@@ -1,10 +1,23 @@
 import legacyWords from '../data/legacy-words.json';
 import lessonIndex from '../data/lessons.json';
+import { t } from './i18n';
+import { getTeachIn } from './teachIn';
 import type { Lesson } from './types';
 import { createVocab } from './vocabSource';
 
+let pending: Promise<Record<string, string>> | undefined;
+/** Vietnamese meanings of the words the course teaches. Empty when they can't be loaded, so nothing waits for them. */
+export function loadVietnamese(): Promise<Record<string, string>> {
+  return (pending ??= fetch(`${import.meta.env.BASE_URL}course/meanings.json`)
+    .then((res) => res.json() as Promise<Record<string, string>>)
+    .catch(() => {
+      pending = undefined;
+      return {};
+    }));
+}
+
 /** The syllabus teaches HSK 7 to 9 as one band; 0 holds words that only the older HSK 2.0 had. */
-const LEVEL_NAMES: Record<number, string> = { 0: 'Earlier HSK', 7: 'HSK 7–9' };
+const LEVEL_NAMES: Record<number, string> = { 0: t('Earlier HSK'), 7: 'HSK 7–9' };
 
 /** Chinese vocabulary by HSK 3.0 level (the syllabus in force since July 2026). Word details live in public/vocab/hsk<N>.json. */
 export const CHINESE_VOCAB = createVocab({
@@ -13,6 +26,7 @@ export const CHINESE_VOCAB = createVocab({
   lessons: lessonIndex as Lesson[],
   extra: { 0: legacyWords },
   file: (level) => `hsk${level}`,
+  meanings: async () => (getTeachIn() === 'vi' ? loadVietnamese() : {}),
 });
 
 export const { lessons: LESSONS, levels: LEVELS, getLesson, getNextLesson, levelOf, levelName, lessonsForLevel, loadLevel, loadWords } = CHINESE_VOCAB;

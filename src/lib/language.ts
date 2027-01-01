@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from './i18n';
 
 /**
  * The app teaches more than one language. Chinese was first, so its review cards and lesson
@@ -11,8 +12,8 @@ export type Language = 'zh' | 'ko';
 export const LANGUAGES: Language[] = ['zh', 'ko'];
 
 export const LANGUAGE_INFO: Record<Language, { name: string; native: string; glyph: string; lang: string }> = {
-  zh: { name: 'Chinese', native: '中文', glyph: '中', lang: 'zh-Hans' },
-  ko: { name: 'Korean', native: '한국어', glyph: '한', lang: 'ko' },
+  zh: { name: t('Chinese'), native: '中文', glyph: '中', lang: 'zh-Hans' },
+  ko: { name: t('Korean'), native: '한국어', glyph: '한', lang: 'ko' },
 };
 
 export const KO_PREFIX = 'ko:';

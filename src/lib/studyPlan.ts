@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { OutlineLesson } from './chineseCourse';
 import type { Outline } from './course';
 import type { Language } from './language';
@@ -86,7 +87,7 @@ export interface LogEntry {
 type Course = Pick<Outline<OutlineLesson>, 'units'> & { language?: Language };
 type Progress = Pick<AppState, 'srs' | 'lessons'>;
 
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const WEEKDAYS = [t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday'), t('Sunday')];
 export const MIN_MINUTES = 10;
 export const MAX_MINUTES = 90;
 export const CHECKPOINT_SIZE = 20;

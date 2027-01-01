@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { t } from '../lib/i18n';
 import type { WritingCell } from '../lib/writing';
 import { CharacterCanvas, type CanvasMode } from './CharacterCanvas';
 
@@ -28,7 +29,7 @@ const nextOpen = (cells: WritingCell[], from: number) => {
   const at = cells.findIndex((c, i) => i >= from && c.mode !== 'given');
   return at < 0 ? cells.length : at;
 };
-const stepName = ({ mode, start }: WritingCell) => (mode === 'trace' ? 'Trace' : start > 0 ? 'First stroke' : 'On your own');
+const stepName = ({ mode, start }: WritingCell) => (mode === 'trace' ? t('Trace') : start > 0 ? t('First stroke') : t('On your own'));
 
 /** One large box to write in, always the same size and place, with every box of the word or character small below it. */
 export function WritingCells({ cells, hintAfterMisses, steps = false, finished = false, onDone, ref }: Props) {
@@ -114,10 +115,10 @@ export function WritingCells({ cells, hintAfterMisses, steps = false, finished =
                 {steps ? (
                   <>
                     {stepName(c)}
-                    {isDone(i) && <span className="visually-hidden">, done</span>}
+                    {isDone(i) && <span className="visually-hidden">{t(', done')}</span>}
                   </>
                 ) : (
-                  mode !== 'static' && <span className="visually-hidden">To write</span>
+                  mode !== 'static' && <span className="visually-hidden">{t('To write')}</span>
                 )}
               </li>
             );

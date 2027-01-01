@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { BadgeMedal } from '../components/BadgeMedal';
 import { Icon, type IconName } from '../components/Icon';
 import { Bolt, Flame, MonthArt, Coin, Shield } from '../components/RewardArt';
@@ -13,11 +14,11 @@ import { useGame } from '../state/useGame';
 import { League } from './League';
 
 const TABS: { id: string; title: string; icon: IconName; page: () => ReactNode }[] = [
-  { id: '', title: 'Quests', icon: 'target', page: Quests },
-  { id: 'league', title: 'League', icon: 'trophy', page: League },
-  { id: 'badges', title: 'Badges', icon: 'medal', page: Badges },
-  { id: 'streak', title: 'Streak', icon: 'flame', page: StreakTab },
-  { id: 'shop', title: 'Shop', icon: 'bag', page: Shop },
+  { id: '', title: t('Quests'), icon: 'target', page: Quests },
+  { id: 'league', title: t('League'), icon: 'trophy', page: League },
+  { id: 'badges', title: t('Badges'), icon: 'medal', page: Badges },
+  { id: 'streak', title: t('Streak'), icon: 'flame', page: StreakTab },
+  { id: 'shop', title: t('Shop'), icon: 'bag', page: Shop },
 ];
 
 /** Quests, leagues, badges, streak and shop, shared by both languages. */
@@ -28,10 +29,10 @@ export default function RewardsPage() {
   return (
     <section className="page rewards">
       <header className="rewards__head">
-        <h1>Rewards</h1>
+        <h1>{t('Rewards')}</h1>
         <RewardBar />
       </header>
-      <nav className="level-tabs" aria-label="Rewards sections">
+      <nav className="level-tabs" aria-label={t('Rewards sections')}>
         {TABS.map((t) => (
           <NavLink key={t.id} to={t.id ? `/rewards/${t.id}` : '/rewards'} end className={({ isActive }) => `level-tab${isActive ? ' is-active' : ''}`}>
             <Icon name={t.icon} />
@@ -47,17 +48,17 @@ export default function RewardsPage() {
 function Quests() {
   const { game, now } = useGame();
   const done = questMonths(game).get(dayKey(now).slice(0, 7)) ?? 0;
-  const month = now.toLocaleDateString('en', { month: 'long' });
+  const month = now.toLocaleDateString(locale('en'), { month: 'long' });
   return (
     <>
       <DailyQuests />
       <article className="card month">
         <MonthArt />
         <div>
-          <h2>{month} challenge</h2>
-          <p className="muted small">{done >= MONTH_GOAL ? `Done. You collected ${done} quests this month.` : `Collect ${MONTH_GOAL} daily quests this month.`}</p>
+          <h2>{t('{0} challenge', month)}</h2>
+          <p className="muted small">{done >= MONTH_GOAL ? t('Done. You collected {0} quests this month.', done) : t('Collect {0} daily quests this month.', MONTH_GOAL)}</p>
           <div className="quest__bar">
-            <Bar value={done} goal={MONTH_GOAL} label={`${month} challenge`} />
+            <Bar value={done} goal={MONTH_GOAL} label={t('{0} challenge', month)} />
             <span className="muted small">
               {Math.min(done, MONTH_GOAL)}/{MONTH_GOAL}
             </span>
@@ -65,19 +66,19 @@ function Quests() {
         </div>
       </article>
       <article className="card how">
-        <h2>How to earn</h2>
+        <h2>{t('How to earn')}</h2>
         <ul>
           <li>
             <Bolt />
-            <p>Every round of a lesson, review or writing gives 5 to 20 XP, and 5 more when it is perfect. Ready-made flashcard sets pay once a day; your own decks don’t.</p>
+            <p>{t('Every round of a lesson, review or writing gives 5 to 20 XP, and 5 more when it is perfect. Ready-made flashcard sets pay once a day; your own decks don’t.')}</p>
           </li>
           <li>
             <Coin />
-            <p>Quests, badges and leagues give coins to spend in the shop.</p>
+            <p>{t('Quests, badges and leagues give coins to spend in the shop.')}</p>
           </li>
           <li>
             <Flame />
-            <p>One round a day keeps your streak.</p>
+            <p>{t('One round a day keeps your streak.')}</p>
           </li>
         </ul>
       </article>
@@ -96,19 +97,19 @@ function Badges() {
           <div className="badge-card__body">
             <h2>{badge.title}</h2>
             <p className="muted small">
-              Level {badge.level} of {badge.levels}
+              {t('Level {0} of {1}', badge.level, badge.levels)}
             </p>
-            <p className="small">{badge.level === badge.levels ? 'Every level reached' : badge.ask}</p>
+            <p className="small">{badge.level === badge.levels ? t('Every level reached') : badge.ask}</p>
             {badge.level < badge.levels && (
               <div className="quest__bar">
                 <Bar value={badge.value} goal={badge.goal} label={badge.title} />
                 <span className="muted small">
-                  {badge.value.toLocaleString('en')}/{badge.goal.toLocaleString('en')}
+                  {badge.value.toLocaleString(locale('en'))}/{badge.goal.toLocaleString(locale('en'))}
                 </span>
               </div>
             )}
           </div>
-          {badge.ready && <CollectButton coins={badge.ready.coins} label={`${badge.title}, level ${badge.ready.level}`} onClick={() => play((s, now) => collectBadge(s, badge.id, now))} />}
+          {badge.ready && <CollectButton coins={badge.ready.coins} label={t('{0}, level {1}', badge.title, badge.ready.level)} onClick={() => play((s, now) => collectBadge(s, badge.id, now))} />}
         </li>
       ))}
     </ul>
@@ -125,18 +126,18 @@ function StreakTab() {
         <Flame color={flame} off={streak.current === 0} className="flame--big" />
         <div>
           <p className="streak-hero__count">{streak.current}</p>
-          <h2>{streak.current === 1 ? 'day streak' : 'days in a row'}</h2>
-          <p className="muted small">{studiedToday ? 'Today is done. See you tomorrow.' : streak.current ? 'Finish a round today to keep it.' : 'Finish a round today to light it.'}</p>
+          <h2>{streak.current === 1 ? t('day streak') : t('days in a row')}</h2>
+          <p className="muted small">{studiedToday ? t('Today is done. See you tomorrow.') : streak.current ? t('Finish a round today to keep it.') : t('Finish a round today to light it.')}</p>
         </div>
         <dl>
           <div>
-            <dt>Best streak</dt>
+            <dt>{t('Best streak')}</dt>
             <dd>{streak.best}</dd>
           </div>
           <div>
-            <dt>Shields ready</dt>
+            <dt>{t('Shields ready')}</dt>
             <dd>
-              {streak.shields} of {MAX_SHIELDS}
+              {t('{0} of {1}', streak.shields, MAX_SHIELDS)}
             </dd>
           </div>
         </dl>
@@ -146,7 +147,7 @@ function StreakTab() {
   );
 }
 
-const FLAME_NAMES: Record<FlameColor, string> = { jade: 'Jade flame', sky: 'Sky flame', plum: 'Plum flame' };
+const FLAME_NAMES: Record<FlameColor, string> = { jade: t('Jade flame'), sky: t('Sky flame'), plum: t('Plum flame') };
 
 function Shop() {
   const { state, play, updateSettings } = useProgress();
@@ -168,35 +169,35 @@ function Shop() {
   );
   return (
     <>
-      <h2 className="rewards__title">Power-ups</h2>
+      <h2 className="rewards__title">{t('Power-ups')}</h2>
       <ul className="shop">
         <li className="card shop__item">
           <span className="shop__art shop__art--shield"><Shield /></span>
           <div>
-            <h3>Streak shield</h3>
-            <p className="muted small">Saves your streak when you miss a day. It works by itself. You can hold {MAX_SHIELDS}.</p>
+            <h3>{t('Streak shield')}</h3>
+            <p className="muted small">{t('Saves your streak when you miss a day. It works by itself. You can hold {0}.', MAX_SHIELDS)}</p>
             <p className="small">
-              You have {streak.shields} of {MAX_SHIELDS}
+              {t('You have {0} of {1}', streak.shields, MAX_SHIELDS)}
             </p>
           </div>
-          {problem('shield') === 'full' ? <span className="prize is-done">Full</span> : button('shield', 'Streak shield')}
+          {problem('shield') === 'full' ? <span className="prize is-done">{t('Full')}</span> : button('shield', t('Streak shield'))}
         </li>
         <li className="card shop__item">
           <span className="shop__art shop__art--bolt"><Bolt /></span>
           <div>
-            <h3>Double XP</h3>
-            <p className="muted small">Every round you finish in the next 15 minutes gives twice the XP.</p>
+            <h3>{t('Double XP')}</h3>
+            <p className="muted small">{t('Every round you finish in the next 15 minutes gives twice the XP.')}</p>
           </div>
-          {running && boost ? <span className="prize is-done">{minutes} min left</span> : button('boost', 'Double XP')}
+          {running && boost ? <span className="prize is-done">{t('{0} min left', minutes)}</span> : button('boost', t('Double XP'))}
         </li>
       </ul>
-      <h2 className="rewards__title">Flame colors</h2>
+      <h2 className="rewards__title">{t('Flame colors')}</h2>
       <ul className="shop shop--flames">
         <li className="card shop__item">
           <span className="shop__art shop__art--flame"><Flame /></span>
           <div>
-            <h3>Classic flame</h3>
-            <p className="muted small">The one you start with.</p>
+            <h3>{t('Classic flame')}</h3>
+            <p className="muted small">{t('The one you start with.')}</p>
           </div>
           <UseButton name="Classic flame" used={!flame} onUse={() => updateSettings({ flame: undefined })} />
         </li>
@@ -207,7 +208,7 @@ function Shop() {
             </span>
             <div>
               <h3>{FLAME_NAMES[color]}</h3>
-              <p className="muted small">Changes the color of your streak flame.</p>
+              <p className="muted small">{t('Changes the color of your streak flame.')}</p>
             </div>
             {owns(game, `flame-${color}`) ? (
               <UseButton name={FLAME_NAMES[color]} used={flame === color} onUse={() => updateSettings({ flame: color })} />
@@ -217,7 +218,7 @@ function Shop() {
           </li>
         ))}
       </ul>
-      <p className="muted small">Coins are only earned by learning. They can’t be bought with money.</p>
+      <p className="muted small">{t('Coins are only earned by learning. They can’t be bought with money.')}</p>
     </>
   );
 }
@@ -229,7 +230,7 @@ function BuyButton({ item, name, short, missing, onBuy }: { item: ShopItem; name
         type="button"
         className="btn btn-primary"
         disabled={short}
-        aria-label={`Buy ${name} for ${PRICES[item]} coins`}
+        aria-label={t('Buy {0} for {1} coins', name, PRICES[item])}
         onClick={() => {
           playSfx('correct');
           onBuy();
@@ -238,7 +239,7 @@ function BuyButton({ item, name, short, missing, onBuy }: { item: ShopItem; name
         <Coin />
         {PRICES[item]}
       </button>
-      {short && <span className="muted small">{missing} more needed</span>}
+      {short && <span className="muted small">{t('{0} more needed', missing)}</span>}
     </span>
   );
 }
@@ -247,11 +248,11 @@ function UseButton({ name, used, onUse }: { name: string; used: boolean; onUse: 
   return used ? (
     <span className="prize is-done">
       <Icon name="check" />
-      In use
+      {t('In use')}
     </span>
   ) : (
-    <button type="button" className="btn" aria-label={`Use ${name}`} onClick={onUse}>
-      Use
+    <button type="button" className="btn" aria-label={t('Use {0}', name)} onClick={onUse}>
+      {t('Use')}
     </button>
   );
 }

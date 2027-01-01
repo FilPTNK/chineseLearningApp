@@ -1,3 +1,4 @@
+import { locale, plural, t } from './i18n';
 import type { Language } from './language';
 import type { AppState } from './storage';
 import { dayKey, streakOf, type Streak } from './streak';
@@ -144,9 +145,9 @@ export interface Quest extends Omit<QuestKind, 'count'> {
 
 const xpOf = (rounds: Round[]) => rounds.reduce((sum, r) => sum + r.xp, 0);
 const sharp = (rounds: Round[]) => rounds.filter((r) => r.items >= 5 && r.correct !== null && r.correct / r.items >= 0.9).length;
-const xpQuest = (goal: number): QuestKind => ({ id: `xp${goal}`, title: `Earn ${goal} XP`, goal, count: xpOf });
-const roundQuest = (goal: number): QuestKind => ({ id: `rounds${goal}`, title: goal === 1 ? 'Finish a round' : `Finish ${goal} rounds`, goal, count: (r) => r.length });
-const sharpQuest = (goal: number): QuestKind => ({ id: `sharp${goal}`, title: goal === 1 ? 'Score 90% or more in a round' : `Score 90% or more in ${goal} rounds`, goal, count: sharp });
+const xpQuest = (goal: number): QuestKind => ({ id: `xp${goal}`, title: t('Earn {0} XP', goal), goal, count: xpOf });
+const roundQuest = (goal: number): QuestKind => ({ id: `rounds${goal}`, title: goal === 1 ? t('Finish a round') : t('Finish {0} rounds', goal), goal, count: (r) => r.length });
+const sharpQuest = (goal: number): QuestKind => ({ id: `sharp${goal}`, title: goal === 1 ? t('Score 90% or more in a round') : t('Score 90% or more in {0} rounds', goal), goal, count: sharp });
 
 /** One quest a day from each row: easy, medium, hard. Any kind of round counts, in any language. */
 const QUESTS: { coins: number; pool: QuestKind[] }[] = [
@@ -212,19 +213,18 @@ interface BadgeKind {
   ask: (n: number) => string;
   count: (state: AppState, game: Game, streak: Streak) => number;
 }
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 const isLessonCard = (id: string) => /^(zh|ko):lesson:/.test(id);
 
 const BADGES: BadgeKind[] = [
-  { id: 'streak', title: 'Keeper of the flame', icon: 'flame', levels: [3, 7, 14, 30, 60, 100, 365], ask: (n) => `Reach a ${n}-day streak`, count: (_, __, streak) => streak.best },
-  { id: 'xp', title: 'Bright spark', icon: 'bolt', levels: [100, 500, 1000, 2500, 5000, 10000, 20000], ask: (n) => `Earn ${n.toLocaleString('en')} XP`, count: (_, game) => game.xp },
-  { id: 'words', title: 'Word collector', icon: 'cards', levels: [10, 50, 100, 250, 500, 1000, 2000], ask: (n) => `Learn ${plural(n, 'word')}`, count: (s) => Object.keys(s.srs).filter((id) => !isLessonCard(id)).length },
-  { id: 'lessons', title: 'Path finder', icon: 'book', levels: [1, 5, 15, 30, 60, 100, 200], ask: (n) => `Complete ${plural(n, 'lesson')}`, count: (s) => Object.keys(s.srs).filter(isLessonCard).length },
-  { id: 'perfect', title: 'Steady hand', icon: 'target', levels: [1, 5, 15, 40, 100], ask: (n) => `Finish ${plural(n, 'round')} without a mistake`, count: (_, game) => game.rounds.filter(isPerfect).length },
-  { id: 'quests', title: 'Quest seeker', icon: 'gift', levels: [1, 10, 30, 100, 300], ask: (n) => `Collect ${plural(n, 'daily quest')}`, count: (_, game) => [...questMonths(game).values()].reduce((a, b) => a + b, 0) },
-  { id: 'sounds', title: 'Keen ear', icon: 'sound', levels: [1, 5, 20, 50], ask: (n) => `Finish ${plural(n, 'listening round')} in Chinese`, count: (_, game) => game.rounds.filter((r) => r.kind === 'sounds').length },
-  { id: 'two', title: 'Two worlds', icon: 'globe', levels: [1, 10, 50], ask: (n) => `Finish ${plural(n, 'round')} in both Chinese and Korean`, count: (_, game) => Math.min(...(['zh', 'ko'] as const).map((l) => game.rounds.filter((r) => r.language === l).length)) },
-  { id: 'league', title: 'League climber', icon: 'trophy', levels: [2, 4, 6, 8, 10], ask: (n) => `Reach the ${LEAGUES[n - 1]} League`, count: (_, game) => Math.max(1, ...game.leagues.map((l) => l.tier)) },
+  { id: 'streak', title: t('Keeper of the flame'), icon: 'flame', levels: [3, 7, 14, 30, 60, 100, 365], ask: (n) => t('Reach a {0}-day streak', n), count: (_, __, streak) => streak.best },
+  { id: 'xp', title: t('Bright spark'), icon: 'bolt', levels: [100, 500, 1000, 2500, 5000, 10000, 20000], ask: (n) => t('Earn {0} XP', n.toLocaleString(locale('en'))), count: (_, game) => game.xp },
+  { id: 'words', title: t('Word collector'), icon: 'cards', levels: [10, 50, 100, 250, 500, 1000, 2000], ask: (n) => t('Learn {0}', plural(n, 'word')), count: (s) => Object.keys(s.srs).filter((id) => !isLessonCard(id)).length },
+  { id: 'lessons', title: t('Path finder'), icon: 'book', levels: [1, 5, 15, 30, 60, 100, 200], ask: (n) => t('Complete {0}', plural(n, 'lesson')), count: (s) => Object.keys(s.srs).filter(isLessonCard).length },
+  { id: 'perfect', title: t('Steady hand'), icon: 'target', levels: [1, 5, 15, 40, 100], ask: (n) => t('Finish {0} without a mistake', plural(n, 'round')), count: (_, game) => game.rounds.filter(isPerfect).length },
+  { id: 'quests', title: t('Quest seeker'), icon: 'gift', levels: [1, 10, 30, 100, 300], ask: (n) => t('Collect {0}', plural(n, 'daily quest')), count: (_, game) => [...questMonths(game).values()].reduce((a, b) => a + b, 0) },
+  { id: 'sounds', title: t('Keen ear'), icon: 'sound', levels: [1, 5, 20, 50], ask: (n) => t('Finish {0} in Chinese', plural(n, 'listening round')), count: (_, game) => game.rounds.filter((r) => r.kind === 'sounds').length },
+  { id: 'two', title: t('Two worlds'), icon: 'globe', levels: [1, 10, 50], ask: (n) => t('Finish {0} in both Chinese and Korean', plural(n, 'round')), count: (_, game) => Math.min(...(['zh', 'ko'] as const).map((l) => game.rounds.filter((r) => r.language === l).length)) },
+  { id: 'league', title: t('League climber'), icon: 'trophy', levels: [2, 4, 6, 8, 10], ask: (n) => t('Reach the {0} League', LEAGUES[n - 1]), count: (_, game) => Math.max(1, ...game.leagues.map((l) => l.tier)) },
 ];
 
 export interface Badge {
@@ -284,7 +284,7 @@ export const buy = (state: AppState, item: ShopItem, now: Date): AppState =>
 
 // --- Leagues ---
 
-export const LEAGUES = ['Bamboo', 'Paper', 'Ink', 'Silk', 'Bronze', 'Silver', 'Gold', 'Amber', 'Jade', 'Globe'];
+export const LEAGUES = [t('Bamboo'), t('Paper'), t('Ink'), t('Silk'), t('Bronze'), t('Silver'), t('Gold'), t('Amber'), t('Jade'), t('Globe')];
 
 /** Coins for how a week ended: the first three places, and 15 more for moving up. Groups under three win nothing. */
 export const leagueCoins = (rank: number, moved: number, size: number) =>

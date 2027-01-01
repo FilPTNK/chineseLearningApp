@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import type { HangulItem } from '../lib/hangul';
 import { playSfx } from '../lib/sfx';
 import { dayKey } from '../lib/streak';
@@ -88,16 +89,16 @@ export function FinishScreen({ title, kind, set, unpaid, score, art, children, w
         <p className="finish__unpaid">{unpaid}</p>
       ) : (
         <dl className="finish__stats">
-          <Stat icon="bolt" label="XP earned" value={shown > 0 ? <RollingXp key={xp} xp={xp} /> : `+${xp}`} hidden={shown < 1} />
-          <Stat icon="flame" label="Day streak" value={streak.current} hidden={shown < 2} />
-          <Stat icon="check" label={today >= goal ? 'Daily goal reached' : 'Daily goal'} value={`${today}/${goal}`} hidden={shown < 3} />
+          <Stat icon="bolt" label={t('XP earned')} value={shown > 0 ? <RollingXp key={xp} xp={xp} /> : `+${xp}`} hidden={shown < 1} />
+          <Stat icon="flame" label={t('Day streak')} value={streak.current} hidden={shown < 2} />
+          <Stat icon="check" label={today >= goal ? t('Daily goal reached') : t('Daily goal')} value={`${today}/${goal}`} hidden={shown < 3} />
         </dl>
       )}
 
       {waiting > 0 && (
         <Link to="/rewards" className="finish__rewards">
           <Icon name="gift" />
-          {waiting === 1 ? '1 reward to collect' : `${waiting} rewards to collect`}
+          {waiting === 1 ? t('1 reward to collect') : t('{0} rewards to collect', waiting)}
           <Icon name="arrow" />
         </Link>
       )}
@@ -150,7 +151,7 @@ function WordList({ words, lang }: { words: HangulItem[]; lang?: string }) {
     <section className="finish__words">
       <h2>
         <Icon name="check" />
-        Words you practiced
+        {t('Words you practiced')}
       </h2>
       <ul>
         {words.map((word) => (
@@ -169,7 +170,7 @@ function WordList({ words, lang }: { words: HangulItem[]; lang?: string }) {
 
 function ScoreRing({ pct }: { pct: number }) {
   return (
-    <div className="score-ring" role="img" aria-label={`Score: ${pct}%`}>
+    <div className="score-ring" role="img" aria-label={t('Score: {0}%', pct)}>
       <svg viewBox="0 0 120 120">
         <circle className="score-ring__track" cx="60" cy="60" r="52" />
         <circle className="score-ring__fill" cx="60" cy="60" r="52" pathLength="100" style={{ '--p': pct } as CSSProperties} />

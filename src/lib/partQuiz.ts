@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence, type WordUse } from './course';
 import { buildPatternQuestion, exerciseQuestion, isTyped, orderQuestion, sentenceItem, typingQuestion, useQuestion, wordsOf } from './courseQuiz';
 import { clashes, soundOf, soundsAlike } from './clashes';
@@ -513,7 +514,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const wrong: string[] = [];
     for (const other of [...mix(radicals), ...mix([...fresh, ...met])])
       if (wrong.length < OPTIONS - 1 && soundOf(other.roman) !== soundOf(item.roman) && !wrong.includes(other.text)) wrong.push(other.text);
-    return { kind: 'choice', item, prompt: `Which one is read ${item.roman}?`, answer: item.text, options: mix([item.text, ...wrong]), full: { text: item.text, en: '' } };
+    return { kind: 'choice', item, prompt: t('Which one is read {0}?', item.roman), answer: item.text, options: mix([item.text, ...wrong]), full: { text: item.text, en: '' } };
   }
   const practised = new Set<Exercise>();
   const allPractice = (list = lesson.practice) =>

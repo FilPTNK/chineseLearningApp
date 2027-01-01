@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { Question } from './hangulQuiz';
 import { shuffle, type Random } from './random';
 
@@ -59,13 +60,13 @@ export interface SoundSet {
  * moving before the vowel, and mà seems to go up before it falls.
  */
 export const SOUND_SETS: SoundSet[] = [
-  { id: 'tones', title: 'The four tones', groups: tones('yi', 'shi', 'tang', 'qing', 'ba', 'hao', 'wen', 'liu', 'mao', 'ma') },
+  { id: 'tones', title: t('The four tones'), groups: tones('yi', 'shi', 'tang', 'qing', 'ba', 'hao', 'wen', 'liu', 'mao', 'ma') },
   { id: 'b-p', title: 'b p · d t · g k', groups: groups('ba4 pa4, bu4 pu4, bao3 pao3, bing1 ping1, da4 ta4, dui4 tui4, dong1 tong1, dian1 tian1, ge1 ke1, gan4 kan4, gou3 kou3, guai4 kuai4') },
   { id: 'n-l', title: 'n l r', groups: groups('ni3 li3, nan2 lan2, nian2 lian2, niu2 liu2, na4 la4, nao3 lao3, re4 le4, rou4 lou4, ran2 nan2 lan2') },
   { id: 'j-q-x', title: 'j q x', groups: groups('ji1 qi1 xi1, jia1 qia1 xia1, jiao4 qiao4 xiao4, jian4 qian4 xian4, jin1 qin1 xin1, jing3 qing3 xing3, jiu1 qiu1 xiu1, jie4 qie4 xie4') },
-  { id: 'z-zh', title: 'z c s · zh ch sh', groups: groups('zi4 zhi4, ci2 chi2, si4 shi4, zao3 zhao3, cai2 chai2, san1 shan1, zi1 ci1 si1, zhi1 chi1 shi1, za2 zha2 cha2, sao3 shao3') },
-  { id: 'j-zh', title: 'j q x · zh ch sh', groups: groups('ji1 zhi1, qi1 chi1, xi1 shi1, jiao1 zhao1, qiang2 chang2, xiao3 shao3, xian1 shan1, xia4 sha4, jin1 zhen1, xie4 she4') },
-  { id: 'n-ng', title: '-n · -ng', groups: groups('ban1 bang1, fan4 fang4, shan1 shang1, dan1 dang1, fen1 feng1, shen1 sheng1, chen2 cheng2, lin2 ling2, xin1 xing1, jin1 jing1, xian1 xiang1, guan1 guang1') },
+  { id: 'z-zh', title: t('z c s · zh ch sh'), groups: groups('zi4 zhi4, ci2 chi2, si4 shi4, zao3 zhao3, cai2 chai2, san1 shan1, zi1 ci1 si1, zhi1 chi1 shi1, za2 zha2 cha2, sao3 shao3') },
+  { id: 'j-zh', title: t('j q x · zh ch sh'), groups: groups('ji1 zhi1, qi1 chi1, xi1 shi1, jiao1 zhao1, qiang2 chang2, xiao3 shao3, xian1 shan1, xia4 sha4, jin1 zhen1, xie4 she4') },
+  { id: 'n-ng', title: t('-n · -ng'), groups: groups('ban1 bang1, fan4 fang4, shan1 shang1, dan1 dang1, fen1 feng1, shen1 sheng1, chen2 cheng2, lin2 ling2, xin1 xing1, jin1 jing1, xian1 xiang1, guan1 guang1') },
   { id: 'u-v', title: 'u ü · e o', groups: groups('zhu1 ju1, chu4 qu4, shu1 xu1, wu3 yu3, ge1 guo1, he2 huo2, dou1 duo1, shou1 shuo1') },
 ];
 

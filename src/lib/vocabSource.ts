@@ -33,9 +33,11 @@ interface Options {
   file: (level: number) => string;
   /** Levels whose details are part of the app instead of a file. */
   builtIn?: Record<number, () => Word[]>;
+  /** Meanings in the language the learner reads, by word id. Words without one keep their English. */
+  meanings?: () => Promise<Record<string, string>>;
 }
 
-export function createVocab({ language, levelName, lessons, extra = {}, file, builtIn = {} }: Options): VocabSource {
+export function createVocab({ language, levelName, lessons, extra = {}, file, builtIn = {}, meanings }: Options): VocabSource {
   const byId = new Map(lessons.map((l) => [l.id, l]));
   const byLevel = new Map<number, Lesson[]>();
   for (const lesson of lessons) byLevel.set(lesson.hsk, [...(byLevel.get(lesson.hsk) ?? []), lesson]);
@@ -78,11 +80,11 @@ export function createVocab({ language, levelName, lessons, extra = {}, file, bu
     loadLevel,
     async loadWords(ids) {
       const levels = new Set(ids.map(levelOf).filter((l): l is number => l !== undefined));
-      const maps = await Promise.all([...levels].map(loadLevel));
+      const [maps, own] = await Promise.all([Promise.all([...levels].map(loadLevel)), meanings?.()]);
       const words: Record<string, Word> = {};
       for (const id of ids) {
         const word = maps.find((m) => m.has(id))?.get(id);
-        if (word) words[id] = word;
+        if (word) words[id] = own?.[id] ? { ...word, english: own[id] } : word;
       }
       return words;
     },

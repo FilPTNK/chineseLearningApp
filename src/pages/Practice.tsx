@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { FinishScreen } from '../components/FinishScreen';
 import { Loading } from '../components/Loading';
 import { PromptCard } from '../components/PromptCard';
@@ -47,12 +48,12 @@ export function PracticePage() {
   const listening = params.get('mode') === 'listening';
   return (
     <>
-      <nav className="page practice-modes" aria-label="Practice mode">
-        <Link className={listening ? 'btn' : 'btn btn-primary'} aria-current={!listening ? 'page' : undefined} to="/zh/practice">Handwriting</Link>
-        <Link className={listening ? 'btn btn-primary' : 'btn'} aria-current={listening ? 'page' : undefined} to="/zh/practice?mode=listening">Listening</Link>
+      <nav className="page practice-modes" aria-label={t('Practice mode')}>
+        <Link className={listening ? 'btn' : 'btn btn-primary'} aria-current={!listening ? 'page' : undefined} to="/zh/practice">{t('Handwriting')}</Link>
+        <Link className={listening ? 'btn btn-primary' : 'btn'} aria-current={listening ? 'page' : undefined} to="/zh/practice?mode=listening">{t('Listening')}</Link>
       </nav>
       {listening ? (
-        <Suspense fallback={<Loading label="Loading recordings…" />}><ListeningPractice /></Suspense>
+        <Suspense fallback={<Loading label={t('Loading recordings…')} />}><ListeningPractice /></Suspense>
       ) : <WritingPractice vocab={CHINESE_VOCAB} plan={params.has('plan')} />}
     </>
   );
@@ -111,24 +112,24 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
   if (queue.length === 0) {
     return (
       <section className="page empty-state">
-        <h1>Nothing to review right now</h1>
+        <h1>{t('Nothing to review right now')}</h1>
         {hasCards ? (
           <>
-            <p className="muted">You’re all caught up. Come back later, or practice ahead of schedule.</p>
+            <p className="muted">{t('You’re all caught up. Come back later, or practice ahead of schedule.')}</p>
             <div className="button-row">
               <button className="btn btn-primary" onClick={() => restart(true)}>
-                Practice ahead
+                {t('Practice ahead')}
               </button>
               <Link to={`/${language}/dictionary`} className="btn">
-                Learn new words
+                {t('Learn new words')}
               </Link>
             </div>
           </>
         ) : (
           <>
-            <p className="muted">Start a lesson to add words to your review deck.</p>
+            <p className="muted">{t('Start a lesson to add words to your review deck.')}</p>
             <Link to={`/${language}/dictionary`} className="btn btn-primary">
-              Go to Dictionary
+              {t('Go to Dictionary')}
             </Link>
           </>
         )}
@@ -141,17 +142,17 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
     return (
       <FinishScreen
         kind="writing"
-        title="Session complete"
+        title={t('Session complete')}
         score={{ correct: asked.length - requeued.current.size, total: asked.length }}
         words={asked.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
         lang={LANGUAGE_INFO[language].lang}
         actions={
           <>
             <button className="btn btn-primary" onClick={() => restart(false)}>
-              Practice more
+              {t('Practice more')}
             </button>
             <Link to={plan ? `/${language}/plan` : `/${language}`} className="btn">
-              {plan ? 'Study plan' : 'Home'}
+              {plan ? t('Study plan') : t('Home')}
             </Link>
           </>
         }
@@ -159,14 +160,14 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
     );
   }
 
-  if (!word && !error) return <Loading label="Loading words…" />;
+  if (!word && !error) return <Loading label={t('Loading words…')} />;
   if (!word) {
     return (
       <section className="page empty-state">
-        <h1>Couldn’t load words</h1>
-        <p className="muted">Check your connection and try again.</p>
+        <h1>{t('Couldn’t load words')}</h1>
+        <p className="muted">{t('Check your connection and try again.')}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
-          Retry
+          {t('Retry')}
         </button>
       </section>
     );
@@ -175,7 +176,7 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
   return (
     <section className="page practice">
       <header className="practice__header">
-        <h1>Practice</h1>
+        <h1>{t('Practice')}</h1>
         <p className="muted" aria-live="polite">
           {Math.min(index + 1, queue.length)} / {queue.length}
         </p>
@@ -201,16 +202,16 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
         <ResultBanner passed={result.passed} mistakes={result.mistakes} gaveUp={result.gaveUp}>
           {result.gaveUp && (
             <button className="btn" onClick={() => writerRef.current?.replay()}>
-              ↻ Replay
+              {t('↻ Replay')}
             </button>
           )}
           <button className="btn btn-primary" onClick={next} autoFocus>
-            Next →
+            {t('Next →')}
           </button>
         </ResultBanner>
       ) : (
         <>
-          <p className="hint">{language === 'ko' ? 'Write this in Hangul' : 'Draw the characters for this word'}, one stroke at a time.</p>
+          <p className="hint">{language === 'ko' ? t('Write this in Hangul') : t('Draw the characters for this word')}{t(', one stroke at a time.')}</p>
           <div className="button-row">
             <button
               className="btn btn-ghost"
@@ -219,7 +220,7 @@ export function WritingPractice({ vocab, plan }: { vocab: VocabSource; plan: boo
                 finish(0, false, true);
               }}
             >
-              Show answer
+              {t('Show answer')}
             </button>
           </div>
         </>

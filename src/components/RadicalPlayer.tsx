@@ -1,5 +1,6 @@
 import type { CharacterJson } from 'hanzi-writer';
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { t } from '../lib/i18n';
 import { ANCIENT } from '../lib/ancientCharacters';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
 import { lessMotion, usePlayback } from '../lib/playback';
@@ -151,7 +152,7 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
       <div className="radical__path">
         {ancient && (
           <>
-            <svg viewBox="0 0 1024 1024" role="img" aria-label={`Chữ cổ của ${built.from}`}>
+            <svg viewBox="0 0 1024 1024" role="img" aria-label={t('Chữ cổ của {0}', built.from)}>
               <AncientCharacter id={radical.id} />
             </svg>
             <Icon name="arrow" />
@@ -196,7 +197,7 @@ function Stage({ radical, scene, paused }: { radical: Radical; scene: RadicalSce
           <RadicalPicture id={radical.id} turned={ancient.turn} />
         </svg>
         <Icon name="arrow" />
-        <svg viewBox="0 0 1024 1024" role="img" aria-label={`Chữ cổ của ${glyph}`}>
+        <svg viewBox="0 0 1024 1024" role="img" aria-label={t('Chữ cổ của {0}', glyph)}>
           <AncientCharacter id={radical.id} />
         </svg>
         {scene === 'write' && (

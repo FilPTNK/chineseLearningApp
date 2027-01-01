@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 import type { CourseWord } from '../lib/course';
 import type { Language } from '../lib/language';
 import { playSfx } from '../lib/sfx';
@@ -31,8 +32,8 @@ export function WritingPage({ words, lang, language }: Props) {
 
   return (
     <div className="writing-page">
-      <h2>Write the new {words.every((w) => /^[ㄱ-ㅣ]$/.test(w.word.text)) ? 'letter' : 'word'}{words.length === 1 ? '' : 's'}</h2>
-      <p className="muted">Trace each {language === 'ko' ? 'one' : 'character'}, finish it from its first stroke, then write it on your own.</p>
+      <h2>{t('Write the new {0}', t((words.every((w) => /^[ㄱ-ㅣ]$/.test(w.word.text)) ? 'letter' : 'word') + (words.length === 1 ? '' : 's')))}</h2>
+      <p className="muted">{t('Trace each {0}, finish it from its first stroke, then write it on your own.', language === 'ko' ? t('one') : t('character'))}</p>
       {words.map(({ word, known, example }, i) =>
         i === open ? (
           <WordSheet key={word.text} word={word} known={known} example={example} lang={lang} language={language} follow={written.size > 0} onDone={() => finish(i)} />
@@ -46,10 +47,10 @@ export function WritingPage({ words, lang, language }: Props) {
             {written.has(i) && (
               <span className="sheet__done" role="status">
                 <Icon name="check" />
-                Written
+                {t('Written')}
               </span>
             )}
-            <button type="button" className="icon-button" aria-label={`Write ${word.text}${written.has(i) ? ' again' : ''}`} onClick={() => setOpen(i)}>
+            <button type="button" className="icon-button" aria-label={t('Write {0}{1}', word.text, written.has(i) ? t(' again') : '')} onClick={() => setOpen(i)}>
               <Icon name={written.has(i) ? 'replay' : 'pen'} />
             </button>
           </section>
@@ -103,12 +104,12 @@ function WordSheet({ word, known, example, lang, language, follow, onDone }: She
         {voice && (
           <button type="button" className="btn btn-small" onClick={() => speak(example ?? word.text, language)}>
             <Icon name="sound" />
-            {example ? `Hear ${example}` : 'Listen'}
+            {example ? t('Hear {0}', example) : t('Listen')}
           </button>
         )}
         <button type="button" className="btn btn-small" onClick={() => cells.current?.show()}>
           <Icon name="play" />
-          Show strokes
+          {t('Show strokes')}
         </button>
         <button
           type="button"
@@ -119,7 +120,7 @@ function WordSheet({ word, known, example, lang, language, follow, onDone }: She
           }}
         >
           <Icon name="replay" />
-          Start again
+          {t('Start again')}
         </button>
       </div>
     </section>

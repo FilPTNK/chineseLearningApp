@@ -1,7 +1,7 @@
 import { searchWords } from './decks';
 import { fold } from './radical-directory';
 import type { Word } from './types';
-import { CHINESE_VOCAB } from './vocab';
+import { CHINESE_VOCAB, loadVietnamese } from './vocab';
 
 export interface DictionaryWord extends Word {
   /** Vietnamese, for the words the course teaches. */
@@ -18,9 +18,7 @@ export function loadDictionary(): Promise<DictionaryWord[]> {
   pending ??= Promise.all([
     Promise.all(CHINESE_VOCAB.levels.map(CHINESE_VOCAB.loadLevel)),
     // Only adds Vietnamese, so the search works without it.
-    fetch(`${import.meta.env.BASE_URL}course/meanings.json`)
-      .then((res) => res.json() as Promise<Record<string, string>>)
-      .catch((): Record<string, string> => ({})),
+    loadVietnamese(),
   ]).then(([levels, meanings]) => [...new Map(levels.flatMap((m) => [...m])).values()].map((w) => ({ ...w, vi: meanings[w.id] })));
   pending.catch(() => (pending = undefined));
   return pending;

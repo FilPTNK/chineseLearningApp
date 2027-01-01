@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { heatmapWeeks, lastDays, levelProgress, STAGES, stageCounts } from '../lib/dashboard';
 import type { Language } from '../lib/language';
 import type { Card } from '../lib/srs';
@@ -10,10 +11,10 @@ import { Icon } from './Icon';
 import { minutesLabel, PlanTasks, totalMinutes } from './PlanTasks';
 
 const STAGE_COLORS = STAGES.map((_, i) => `var(--chart-stage-${i + 1})`);
-const STAGE_NOTES = ['Just learned or missed', 'Next review in 1 day', 'In 3 days', 'In 7 days', 'In 14 days'];
+const STAGE_NOTES = [t('Just learned or missed'), t('Next review in 1 day'), t('In 3 days'), t('In 7 days'), t('In 14 days')];
 
-const shortDate = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const longDate = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const shortDate = (d: Date) => d.toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
+const longDate = (d: Date) => d.toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' });
 
 /** Today's tasks from the study plan, or an invitation to make one. */
 export function TodayPlan({ language }: { language: Language }) {
@@ -23,11 +24,11 @@ export function TodayPlan({ language }: { language: Language }) {
       <article className="card plan-invite">
         <Icon name="calendar" />
         <div>
-          <h2>Make a study plan</h2>
-          <p className="muted small">Choose a goal date and get lessons and reviews for each day.</p>
+          <h2>{t('Make a study plan')}</h2>
+          <p className="muted small">{t('Choose a goal date and get lessons and reviews for each day.')}</p>
         </div>
         <Link to={`/${language}/plan/settings`} className="btn">
-          Make my plan
+          {t('Make my plan')}
         </Link>
       </article>
     );
@@ -36,13 +37,13 @@ export function TodayPlan({ language }: { language: Language }) {
   return (
     <article className="card plan-home">
       <div className="section-head">
-        <h2>Today’s plan</h2>
+        <h2>{t('Today’s plan')}</h2>
         <Link to={`/${language}/plan`} className="text-link">
-          See this week
+          {t('See this week')}
         </Link>
       </div>
       <p className="muted small">
-        {tasks.length ? `~${minutesLabel(totalMinutes(tasks))} left` : rest && !done.length ? 'Rest day' : 'Done for today'}
+        {tasks.length ? t('~{0} left', minutesLabel(totalMinutes(tasks))) : rest && !done.length ? t('Rest day') : t('Done for today')}
       </p>
       <PlanTasks language={language} done={done} tasks={tasks} />
     </article>
@@ -62,7 +63,7 @@ export function Dashboard({ cards: srs, vocab, levels: shown, levelsTitle }: { c
     key: d.day,
     label: longDate(d.date),
     value: d.count,
-    axisLabel: i === days.length - 1 ? 'Today' : (days.length - 1 - i) % 7 === 0 ? shortDate(d.date) : undefined,
+    axisLabel: i === days.length - 1 ? t('Today') : (days.length - 1 - i) % 7 === 0 ? shortDate(d.date) : undefined,
   }));
 
   const stages = stageCounts(srs);
@@ -78,8 +79,8 @@ export function Dashboard({ cards: srs, vocab, levels: shown, levelsTitle }: { c
     label: vocab.levelName(l.hsk),
     total: l.total,
     parts: [
-      { label: 'Mastered', value: l.mastered, color: 'var(--chart-stage-5)' },
-      { label: 'Learning', value: l.learned - l.mastered, color: 'var(--chart-stage-2)' },
+      { label: t('Mastered'), value: l.mastered, color: 'var(--chart-stage-5)' },
+      { label: t('Learning|stage'), value: l.learned - l.mastered, color: 'var(--chart-stage-2)' },
     ],
   }));
 
@@ -87,33 +88,33 @@ export function Dashboard({ cards: srs, vocab, levels: shown, levelsTitle }: { c
     <div className="dash-grid">
       <ChartCard
         className="span-2"
-        title="Daily activity"
-        subtitle={`${total30.toLocaleString()} words practiced on ${activeDays} of the last 30 days`}
-        table={{ columns: ['Day', 'Words'], rows: days.map((d) => [longDate(d.date), d.count]) }}
+        title={t('Daily activity')}
+        subtitle={t('{0} words practiced on {1} of the last 30 days', total30.toLocaleString(locale()), activeDays)}
+        table={{ columns: [t('Day'), t('Words')], rows: days.map((d) => [longDate(d.date), d.count]) }}
       >
         <ColumnChart
           data={activity}
           unit="words"
-          goal={{ value: goal, label: `Goal ${goal}` }}
-          ariaLabel="Words practiced per day, last 30 days"
+          goal={{ value: goal, label: t('Goal {0}', goal) }}
+          ariaLabel={t('Words practiced per day, last 30 days')}
         />
       </ChartCard>
 
       <ChartCard
         className="span-2"
-        title="Memory strength"
-        subtitle="Your words by review stage"
-        table={{ columns: ['Stage', 'Words'], rows: segments.map((s) => [s.label, s.value]) }}
+        title={t('Memory strength')}
+        subtitle={t('Your words by review stage')}
+        table={{ columns: [t('Stage'), t('Words')], rows: segments.map((s) => [s.label, s.value]) }}
       >
-        <DonutChart segments={segments} centerLabel="words learned" />
+        <DonutChart segments={segments} centerLabel={t('words learned')} />
       </ChartCard>
 
       <ChartCard
         className="span-2"
         title={levelsTitle}
-        subtitle="Words learned in each level"
+        subtitle={t('Words learned in each level')}
         table={{
-          columns: ['Level', 'Mastered', 'Learning', 'Total words'],
+          columns: [t('Level'), t('Mastered'), t('Learning|stage'), t('Total words')],
           rows: levels.map((l) => [vocab.levelName(l.hsk), l.mastered, l.learned - l.mastered, l.total]),
         }}
       >
@@ -125,7 +126,7 @@ export function Dashboard({ cards: srs, vocab, levels: shown, levelsTitle }: { c
   );
 }
 
-const LEVEL_NAMES = ['No practice', 'Under half your goal', 'Under your goal', 'Goal reached', 'Twice your goal'];
+const LEVEL_NAMES = [t('No practice'), t('Under half your goal'), t('Under your goal'), t('Goal reached'), t('Twice your goal')];
 
 function heatLevel(count: number, goal: number): number {
   if (count <= 0) return 0;
@@ -150,7 +151,7 @@ function StudyCalendar({ activity, goal, now }: { activity: Record<string, numbe
     const first = grid[w][0]!;
     const prev = grid[w - 1]?.[0];
     return !prev || prev.date.getMonth() !== first.date.getMonth()
-      ? first.date.toLocaleDateString(undefined, { month: 'short' })
+      ? first.date.toLocaleDateString(locale(), { month: 'short' })
       : undefined;
   };
   const days = grid.flat().filter((d) => d !== null);
@@ -159,10 +160,10 @@ function StudyCalendar({ activity, goal, now }: { activity: Record<string, numbe
   return (
     <ChartCard
       className="span-2"
-      title="Study calendar"
-      subtitle={`Daily goal reached on ${goalDays} of the last ${days.length} days`}
+      title={t('Study calendar')}
+      subtitle={t('Daily goal reached on {0} of the last {1} days', goalDays, days.length)}
       table={{
-        columns: ['Day', 'Words'],
+        columns: [t('Day'), t('Words')],
         rows: days.filter((d) => d.count > 0).map((d) => [longDate(d.date), d.count]),
       }}
     >
@@ -170,12 +171,12 @@ function StudyCalendar({ activity, goal, now }: { activity: Record<string, numbe
         <Heatmap weeks={weeks} monthLabel={monthLabel} unit="words" cell={cell} />
       </div>
       <div className="heat-legend" aria-hidden="true">
-        <span>Less</span>
+        <span>{t('Less')}</span>
         {LEVEL_NAMES.map((name, i) => (
           <span key={name} className={`heat-legend__cell heat-${i}`} title={name} />
         ))}
-        <span>More</span>
-        <span className="heat-legend__note">Last shade = twice your daily goal</span>
+        <span>{t('More')}</span>
+        <span className="heat-legend__note">{t('Last shade = twice your daily goal')}</span>
       </div>
     </ChartCard>
   );

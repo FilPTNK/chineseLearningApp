@@ -1,3 +1,4 @@
+import { locale } from '../lib/i18n';
 import { useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { endBurst, getPurse, landCoin, type Burst } from '../lib/coinFlight';
@@ -18,7 +19,7 @@ export function CoinFlight({ bursts, shown }: { bursts: Burst[]; shown: number }
       {bursts.some((b) => b.away) && (
         <span ref={standIn} className="coin-purse">
           <Coin />
-          {shown.toLocaleString('en')}
+          {shown.toLocaleString(locale('en'))}
         </span>
       )}
       {bursts.map((burst) => (

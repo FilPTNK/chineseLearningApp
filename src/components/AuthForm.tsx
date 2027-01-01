@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../lib/i18n';
 import { authMessage, MIN_PASSWORD } from '../lib/auth';
 
 /** Runs an async form action with a busy flag and a friendly error. */
@@ -52,10 +53,10 @@ export function PasswordField({
           type="button"
           className="password-input__toggle"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('Hide password') : t('Show password')}
           aria-pressed={visible}
         >
-          {visible ? 'Hide' : 'Show'}
+          {visible ? t('Hide') : t('Show')}
         </button>
       </span>
       {hint && <small className="muted">{hint}</small>}

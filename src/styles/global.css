@@ -2094,16 +2094,6 @@ a.stat:hover {
 .set-content > p {
   margin: 0;
 }
-.set-more summary {
-  width: fit-content;
-  color: var(--accent-text);
-  font-weight: 600;
-  line-height: 2.75rem;
-  cursor: pointer;
-}
-.set-more[open] summary {
-  margin-bottom: 0.5rem;
-}
 .set-choices {
   display: inline-flex;
   gap: 2px;
@@ -7216,6 +7206,7 @@ a.plan-task:hover {
   margin: 0;
 }
 .rewards .level-tab {
+  text-align: center;
   flex-direction: row;
   align-items: center;
   justify-content: center;

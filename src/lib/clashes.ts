@@ -4,7 +4,7 @@ import type { HangulItem } from './hangul';
  * Keeps questions about words to one right answer: a wrong option must not mean, or sound, the same
  * as the right one. 商店 and 店 are both "store"; 他 and 她 are both tā.
  */
-type Word = Pick<HangulItem, 'text' | 'roman' | 'meaning'>;
+type Word = Pick<HangulItem, 'text' | 'roman' | 'meaning' | 'also'>;
 
 /** Pairs too close to offer against each other that their dictionary meanings don't show. Written by hand. */
 const NEAR = [
@@ -48,6 +48,8 @@ export function clashes(a: Word, b: Word, loose = false): boolean {
   if (a.text === b.text) return true;
   if (!loose && (a.text.includes(b.text) || b.text.includes(a.text))) return true;
   if (NEAR.some((group) => group.includes(a.text) && group.includes(b.text))) return true;
-  const other = new Set(senses(b.meaning ?? ''));
-  return senses(a.meaning ?? '').some((s) => other.has(s));
+  // Two words with different Vietnamese meanings can still be the same in English, and the other way round.
+  const all = (word: Word) => [...senses(word.meaning ?? ''), ...(word.also ? senses(word.also) : [])];
+  const other = new Set(all(b));
+  return all(a).some((s) => other.has(s));
 }

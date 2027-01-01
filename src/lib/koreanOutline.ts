@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import course from '../data/korean-outline.json';
 import type { OutlineLesson } from './chineseCourse';
 import type { Outline } from './course';
@@ -5,9 +6,9 @@ import { HANGUL_UNITS } from './hangul';
 
 /** The Hangul units on three stages: how many units each one holds, and the letter on its screen. */
 const STAGES = [
-  { title: 'First letters', summary: 'The basic vowels and consonants', screen: 'ㅏ', units: 4 },
-  { title: 'More sounds', summary: 'Letters that grow out of the ones you know', screen: 'ㅋ', units: 4 },
-  { title: 'Reading words', summary: 'Blocks, final consonants and real words', screen: '한', units: 5 },
+  { title: t('First letters'), summary: t('The basic vowels and consonants'), screen: 'ㅏ', units: 4 },
+  { title: t('More sounds'), summary: t('Letters that grow out of the ones you know'), screen: 'ㅋ', units: 4 },
+  { title: t('Reading words'), summary: t('Blocks, final consonants and real words'), screen: '한', units: 5 },
 ];
 
 let from = 0;

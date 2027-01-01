@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /** Pictures on the account page. The chosen ones are names in the settings, so they sync; photos have their own table. */
 export const AVATARS = ['panda', 'tiger', 'rabbit', 'fox', 'cat', 'monkey', 'crane', 'dragon'] as const;
 export type AvatarName = (typeof AVATARS)[number];
@@ -24,7 +25,7 @@ export function crop(width: number, height: number, [w, h]: [number, number]): [
 /** Cuts and shrinks a photo in the browser. Drawing it again also leaves out where and when it was taken. */
 export async function shrinkPhoto(file: Blob, kind: PictureKind): Promise<string> {
   const image = await createImageBitmap(file).catch(() => {
-    throw new Error('That file can’t be read as a picture. Try a JPG or PNG.');
+    throw new Error(t('That file can’t be read as a picture. Try a JPG or PNG.'));
   });
   const [width, height] = PICTURE_SIZE[kind];
   const canvas = document.createElement('canvas');
@@ -40,5 +41,5 @@ export async function shrinkPhoto(file: Blob, kind: PictureKind): Promise<string
     const data = canvas.toDataURL('image/jpeg', quality);
     if (data.length <= MAX_PICTURE) return data;
   }
-  throw new Error('That picture is too large. Try another one.');
+  throw new Error(t('That picture is too large. Try another one.'));
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import type { Question, QuestionKind } from '../lib/hangulQuiz';
 import { BLANK } from '../lib/course';
 import { LANGUAGE_INFO, type Language } from '../lib/language';
@@ -36,28 +37,28 @@ interface Props {
 }
 
 const PROMPT: Record<QuestionKind, string> = {
-  read: 'How is this read?',
-  listen: 'Which one did you hear?',
-  spell: 'Build the word',
-  meaning: 'What does this mean?',
-  fill: 'Fill in the blank',
-  conjugate: 'Pick the right form',
-  order: 'Put the words in order',
-  translate: 'Which sentence means this?',
-  hear: 'What did you hear?',
-  choice: 'Pick the right answer',
-  pick: 'Which word means this?',
-  match: 'Match the words with their meanings',
-  write: 'Write this word',
-  finish: 'Write the missing part',
-  dictate: 'Write what you hear',
-  radical: 'What does this radical mean?',
-  use: 'Fill in the blank',
-  reply: 'What do you answer?',
-  situation: 'What do you say?',
-  sound: 'Which one did you hear?',
-  type: 'Write this in Chinese',
-  free: 'Answer in your own words',
+  read: t('How is this read?'),
+  listen: t('Which one did you hear?'),
+  spell: t('Build the word'),
+  meaning: t('What does this mean?'),
+  fill: t('Fill in the blank'),
+  conjugate: t('Pick the right form'),
+  order: t('Put the words in order'),
+  translate: t('Which sentence means this?'),
+  hear: t('What did you hear?'),
+  choice: t('Pick the right answer'),
+  pick: t('Which word means this?'),
+  match: t('Match the words with their meanings'),
+  write: t('Write this word'),
+  finish: t('Write the missing part'),
+  dictate: t('Write what you hear'),
+  radical: t('What does this radical mean?'),
+  use: t('Fill in the blank'),
+  reply: t('What do you answer?'),
+  situation: t('What do you say?'),
+  sound: t('Which one did you hear?'),
+  type: t('Write this in Chinese'),
+  free: t('Answer in your own words'),
 };
 
 /** Kinds whose options are in the script being taught (the rest offer romanization or English). */
@@ -72,7 +73,7 @@ function Blanked({ text, filled }: { text: string; filled: string | null }) {
   return (
     <>
       {before}
-      <span className={`blank${filled ? ' is-filled' : ''}`}>{filled ?? <span className="visually-hidden">blank</span>}</span>
+      <span className={`blank${filled ? ' is-filled' : ''}`}>{filled ?? <span className="visually-hidden">{t('blank')}</span>}</span>
       {after}
     </>
   );
@@ -196,13 +197,13 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   return (
     <section className="page quiz-page">
       <div className="quiz-bar">
-        <Link to={exitTo} className="icon-button" aria-label="Leave">
+        <Link to={exitTo} className="icon-button" aria-label={t('Leave')}>
           <Icon name="x" />
         </Link>
         <span
           className="progress"
           role="progressbar"
-          aria-label="Progress"
+          aria-label={t('Progress')}
           aria-valuemin={0}
           aria-valuemax={queue.length}
           aria-valuenow={index}
@@ -216,7 +217,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
 
       <div className="card quiz">
         <p className="eyebrow">{label}</p>
-        <h1>{kind === 'hear' && question.written ? 'What does this sentence mean?' : kind === 'write' && !item.meaning ? 'Write this letter' : question.picture ? 'Which radical is this?' : PROMPT[kind]}</h1>
+        <h1>{kind === 'hear' && question.written ? t('What does this sentence mean?') : kind === 'write' && !item.meaning ? t('Write this letter') : question.picture ? t('Which radical is this?') : PROMPT[kind]}</h1>
         {question.picture && (
           <svg className="quiz__picture" viewBox="0 0 1024 1024" role="img" aria-label={item.meaning} lang="vi">
             <Suspense fallback={null}>
@@ -246,7 +247,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
           </p>
         )}
         {(kind === 'listen' || kind === 'sound' || kind === 'dictate' || (kind === 'hear' && !question.written)) && (
-          <button type="button" className="quiz__listen" onClick={() => listenTo(question)} aria-label="Play the sound again">
+          <button type="button" className="quiz__listen" onClick={() => listenTo(question)} aria-label={t('Play the sound again')}>
             <Icon name="sound" />
           </button>
         )}
@@ -280,7 +281,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
         {(kind === 'translate' || kind === 'order' || kind === 'type') && <p className="quiz__sentence">“{question.prompt}”</p>}
 
         {BY_HAND.has(kind) ? (
-          <Suspense fallback={<p className="muted">Loading…</p>}>
+          <Suspense fallback={<p className="muted">{t('Loading…')}</p>}>
             <WriteAnswer
               key={index}
               question={question}
@@ -290,7 +291,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             />
           </Suspense>
         ) : TYPED.has(kind) ? (
-          <Suspense fallback={<p className="muted">Loading…</p>}>
+          <Suspense fallback={<p className="muted">{t('Loading…')}</p>}>
             <TypeAnswer key={index} answered={picked !== null} onAnswer={choose} />
           </Suspense>
         ) : kind === 'match' ? (
@@ -305,7 +306,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             <div
               className={`spell__slots${kind === 'order' ? ' spell__slots--words' : ''}${picked === null ? '' : isRight ? ' is-correct' : ' is-wrong'}`}
               lang={lang}
-              aria-label={`Your ${kind === 'order' ? 'sentence' : 'word'}: ${placed || 'empty'}`}
+              aria-label={t('Your {0}: {1}', kind === 'order' ? t('sentence') : t('word'), placed || t('empty'))}
               aria-live="polite"
             >
               {Array.from({ length: slots }, (_, i) => (
@@ -314,7 +315,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
                 </span>
               ))}
             </div>
-            <div className={`choices choices--tiles${kind === 'order' ? ' choices--words' : ''}`} role="group" aria-label={kind === 'order' ? 'Words' : language === 'zh' ? 'Characters' : 'Syllables'}>
+            <div className={`choices choices--tiles${kind === 'order' ? ' choices--words' : ''}`} role="group" aria-label={kind === 'order' ? t('Words') : language === 'zh' ? t('Characters') : t('Syllables')}>
               {question.options.map((syllable, i) => (
                 <button
                   key={i}
@@ -331,11 +332,11 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             </div>
             <button type="button" className="btn btn-ghost spell__undo" onClick={removeTile} disabled={picked !== null || tiles.length === 0}>
               <Icon name="back" />
-              Take back
+              {t('Take back')}
             </button>
           </>
         ) : (
-          <div className={`choices${long ? ' choices--long' : ''}${kind === 'pick' || question.picture ? ' choices--glyphs' : ''}${showTones ? ' choices--tones' : ''}`} role="group" aria-label="Answers">
+          <div className={`choices${long ? ' choices--long' : ''}${kind === 'pick' || question.picture ? ' choices--glyphs' : ''}${showTones ? ' choices--tones' : ''}`} role="group" aria-label={t('Answers')}>
             {question.options.map((option, i) => {
               const state =
                 picked === null ? '' : option === question.answer ? ' is-correct' : option === picked ? ' is-wrong' : '';
@@ -344,7 +345,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
                   key={option}
                   type="button"
                   className={`choice${state}`}
-                  lang={SCRIPT_OPTIONS.has(kind) || question.picture ? lang : kind === 'radical' ? 'vi' : undefined}
+                  lang={SCRIPT_OPTIONS.has(kind) || question.picture ? lang : kind === 'radical' || (kind === 'meaning' && item.also) ? 'vi' : undefined}
                   disabled={picked !== null}
                   aria-pressed={picked === option}
                   onClick={() => choose(option)}
@@ -361,7 +362,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
         )}
         {kind === 'sound' && picked === null && queue.some((q) => q.kind !== 'sound') && (
           <button type="button" className="btn btn-ghost" onClick={skipSounds}>
-            Can’t listen now
+            {t('Can’t listen now')}
           </button>
         )}
       </div>
@@ -371,22 +372,22 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
           <div>
             <p className="feedback__title">
               {!open && <Icon name={isRight || kind === 'match' ? 'check' : 'x'} />}
-              {open ? 'Compare your answer with this one' : kind === 'match' ? 'All matched' : isRight ? 'Correct' : 'Not quite'}
+              {open ? t('Compare your answer with this one') : kind === 'match' ? t('All matched') : isRight ? t('Correct') : t('Not quite')}
             </p>
             {kind === 'match' ? (
-              <p>{isRight ? 'Every pair on the first try.' : 'You found every pair.'}</p>
+              <p>{isRight ? t('Every pair on the first try.') : t('You found every pair.')}</p>
             ) : question.sounds ? (
               <>
                 <p>
-                  You heard <b>{question.answer}</b>.{!isRight && ' It will come back at the end.'}
+                  {t('You heard {0}.', <b>{question.answer}</b>)}{!isRight && t(' It will come back at the end.')}
                 </p>
-                <div className="compare" role="group" aria-label="Compare the sounds">
+                <div className="compare" role="group" aria-label={t('Compare the sounds')}>
                   {question.options.map((option, i) => (
                     <button
                       key={option}
                       type="button"
                       className="btn"
-                      aria-label={`Play ${option}`}
+                      aria-label={t('Play {0}', option)}
                       onClick={() => {
                         setCompared({ option, run: compared.run + 1 });
                         void playSyllable(question.sounds![i]);
@@ -404,21 +405,21 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
                 {question.full.roman && ` · ${question.full.roman}`}
                 {question.full.en && ` · “${question.full.en}”`}
                 {question.note && ` ${question.note}`}
-                {open && ' Yours may be right too, so it doesn’t count.'}
-                {mixedUp.map(([wrong, correct]) => ` You typed ${wrong} where ${correct} belongs.`)}
-                {!isRight && !open && ' It will come back at the end.'}
+                {open && t(' Yours may be right too, so it doesn’t count.')}
+                {mixedUp.map(([wrong, correct]) => t(' You typed {0} where {1} belongs.', wrong, correct))}
+                {!isRight && !open && t(' It will come back at the end.')}
               </p>
             ) : (
               <p>
-                <span lang={lang}>{spoken.word}</span> is read <b>{spoken.roman}</b>
-                {spoken.meaning ? ` and means “${spoken.meaning}”.` : '. '}
+                <span lang={lang}>{spoken.word}</span>{' '}{t('is read')}{' '}<b>{spoken.roman}</b>
+                {spoken.meaning ? t(' and means “{0}”.', spoken.meaning) : '. '}
                 {!spoken.meaning && item.sound}
-                {!isRight && ' It will come back at the end.'}
+                {!isRight && t(' It will come back at the end.')}
               </p>
             )}
           </div>
           <button ref={continueRef} type="button" className="btn btn-primary btn-large" onClick={next}>
-            Continue
+            {t('Continue')}
             <Icon name="arrow" />
           </button>
         </div>

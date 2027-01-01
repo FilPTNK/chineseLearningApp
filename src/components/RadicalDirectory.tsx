@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { radicalDirectory, type DirectoryEntry } from '../lib/radical-directory';
 import { Icon } from './Icon';
 import { RadicalPicture } from './RadicalPicture';
@@ -44,11 +45,11 @@ export function RadicalDirectory() {
   const plain = radicalDirectory.filter((r) => r.radical.plain);
   return (
     <div className="radical-directory">
-      <h2>Learn with a picture</h2>
-      <p className="muted">Tap a radical to see the picture become the character, as in Lessons.</p>
+      <h2>{t('Learn with a picture')}</h2>
+      <p className="muted">{t('Tap a radical to see the picture become the character, as in Lessons.')}</p>
       <RadicalCards entries={drawn} />
-      <h2>More radicals</h2>
-      <p className="muted">These have no picture yet. Tap one to see how it is written.</p>
+      <h2>{t('More radicals')}</h2>
+      <p className="muted">{t('These have no picture yet. Tap one to see how it is written.')}</p>
       <RadicalCards entries={plain} />
     </div>
   );
@@ -87,16 +88,16 @@ export function RadicalDialog() {
       onClick={(e) => e.target === ref.current && close()}
     >
       <div className="radical-dialog__body">
-        <button type="button" className="btn btn-ghost radical-dialog__close" aria-label="Close" onClick={close}>
+        <button type="button" className="btn btn-ghost radical-dialog__close" aria-label={t('Close')} onClick={close}>
           <Icon name="x" />
         </button>
         <RadicalPlayer key={number} radical={radical} />
         {forms.length > 0 && (
           <p className="radical-dialog__forms">
-            Also written <span lang="zh-Hans">{forms.join('  ')}</span>
+            {t('Also written')}{' '}<span lang="zh-Hans">{forms.join('  ')}</span>
           </p>
         )}
-        <h2>Words with this radical</h2>
+        <h2>{t('Words with this radical')}</h2>
         <ul className="radical-dialog__words">
           {words.map(([word, pinyin, meaning]) => (
             <li key={word}>

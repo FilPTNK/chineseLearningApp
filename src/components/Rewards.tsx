@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { flyCoins, setPurse, shownBalance, useBursts } from '../lib/coinFlight';
 import { ALL_QUESTS, collectQuest, questsOf, type Quest } from '../lib/rewards';
 import { playSfx } from '../lib/sfx';
@@ -21,14 +22,14 @@ export function RewardBar() {
   }, []);
   const shown = shownBalance(game.coins, bursts);
   const today = game.rounds.some((r) => new Date(r.at).toDateString() === now.toDateString());
-  const n = (value: number) => value.toLocaleString('en');
+  const n = (value: number) => value.toLocaleString(locale('en'));
   return (
-    <nav className="reward-bar" aria-label="Rewards">
-      <Link to="/rewards/streak" className="is-flame" aria-label={`${streak.current}-day streak`} title="Streak">
+    <nav className="reward-bar" aria-label={t('Rewards')}>
+      <Link to="/rewards/streak" className="is-flame" aria-label={t('{0}-day streak', streak.current)} title={t('Streak')}>
         <Flame color={flame} off={streak.current === 0 && !today} />
         {n(streak.current)}
       </Link>
-      <Link ref={purse} to="/rewards/shop" className="is-coin" aria-label={`${n(game.coins)} coins`} title="Coins">
+      <Link ref={purse} to="/rewards/shop" className="is-coin" aria-label={t('{0} coins', n(game.coins))} title={t('Coins')}>
         <Coin />
         {n(shown)}
       </Link>
@@ -46,13 +47,13 @@ export function CollectButton({ coins, label, chest, onClick }: { coins: number;
     <button
       type="button"
       className="btn btn-primary collect"
-      aria-label={`Collect ${coins} coins: ${label}`}
+      aria-label={t('Collect {0} coins: {1}', coins, label)}
       onClick={(event) => {
         if (!flyCoins(event.currentTarget, coins, chest)) playSfx('collect');
         onClick();
       }}
     >
-      Collect
+      {t('Collect')}
       <span className="collect__coins">
         <Coin />
         {coins}
@@ -65,14 +66,14 @@ export function CoinPrize({ coins, done }: { coins: number; done?: boolean }) {
   return done ? (
     <span className="prize is-done">
       <Icon name="check" />
-      <span className="prize__word">Collected</span>
+      <span className="prize__word">{t('Collected')}</span>
     </span>
   ) : (
     <span className="prize">
       <Coin />
       <span className="visually-hidden">Reward: </span>
       {coins}
-      <span className="visually-hidden"> coins</span>
+      <span className="visually-hidden">{' '}{t('coins')}</span>
     </span>
   );
 }
@@ -124,8 +125,8 @@ export function DailyQuests({ more }: { more?: boolean }) {
   return (
     <section className="card quests" aria-labelledby="quests-title">
       <div className="section-head">
-        <h2 id="quests-title">Daily quests</h2>
-        {more ? <Link to="/rewards">All rewards</Link> : <span className="time-left"><Icon name="clock" />{left > 0 ? `${left} h left` : 'Under 1 h left'}</span>}
+        <h2 id="quests-title">{t('Daily quests')}</h2>
+        {more ? <Link to="/rewards">{t('All rewards')}</Link> : <span className="time-left"><Icon name="clock" />{left > 0 ? t('{0} h left', left) : t('Under 1 h left')}</span>}
       </div>
       <ul>
         {quests.map((quest) => (
@@ -134,8 +135,8 @@ export function DailyQuests({ more }: { more?: boolean }) {
         <li className={`quest quest--chest is-${chest}`}>
           <Chest state={chest} />
           <div className="quest__body">
-            <h3>Quest chest</h3>
-            <p className="muted small">{chest === 'collected' ? 'New quests come tomorrow.' : 'Collect all three quests to open it.'}</p>
+            <h3>{t('Quest chest')}</h3>
+            <p className="muted small">{chest === 'collected' ? t('New quests come tomorrow.') : t('Collect all three quests to open it.')}</p>
             <span className="quest__pips" aria-hidden="true">
               {quests.map((q) => (
                 <i key={q.id} className={q.state === 'collected' ? 'is-lit' : ''} />
@@ -143,7 +144,7 @@ export function DailyQuests({ more }: { more?: boolean }) {
             </span>
           </div>
           {chest === 'ready' ? (
-            <CollectButton coins={ALL_QUESTS.coins} label="Quest chest" chest onClick={() => play((s, at) => collectQuest(s, ALL_QUESTS.id, at))} />
+            <CollectButton coins={ALL_QUESTS.coins} label={t('Quest chest')} chest onClick={() => play((s, at) => collectQuest(s, ALL_QUESTS.id, at))} />
           ) : (
             <CoinPrize coins={ALL_QUESTS.coins} done={chest === 'collected'} />
           )}

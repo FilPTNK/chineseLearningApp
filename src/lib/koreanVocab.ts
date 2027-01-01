@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import topik from '../data/topik.json';
 import { HANGUL_UNITS, type HangulItem } from './hangul';
 import { KOREAN_COURSE } from './koreanCourse';
@@ -28,7 +29,7 @@ const topikLessons: Lesson[] = Object.entries(topik).flatMap(([level, list]) => 
   const ids = list.split(' ').map((text) => KO_PREFIX + text);
   return Array.from({ length: Math.ceil(ids.length / LESSON_SIZE) }, (_, i) => ({
     id: `ko:topik${level}-${i + 1}`,
-    title: `TOPIK ${level} · Lesson ${i + 1}`,
+    title: t('TOPIK {0} · Lesson {1}', level, i + 1),
     hsk: Number(level),
     number: i + 1,
     wordIds: ids.slice(i * LESSON_SIZE, (i + 1) * LESSON_SIZE),
@@ -38,7 +39,7 @@ const topikLessons: Lesson[] = Object.entries(topik).flatMap(([level, list]) => 
 /** Korean vocabulary by TOPIK level. Word details live in public/vocab/topik<N>.json. */
 export const KOREAN_VOCAB = createVocab({
   language: 'ko',
-  levelName: (level) => (level === COURSE_LEVEL ? 'Lessons' : `TOPIK ${level}`),
+  levelName: (level) => (level === COURSE_LEVEL ? t('Lessons') : `TOPIK ${level}`),
   lessons: [...courseLessons, ...topikLessons],
   file: (level) => `topik${level}`,
   builtIn: { [COURSE_LEVEL]: () => [...HANGUL_UNITS.flatMap((u) => u.items), ...KOREAN_COURSE.items].map(toWord) },

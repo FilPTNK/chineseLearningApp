@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import type { Question } from '../lib/hangulQuiz';
 import { LANGUAGE_INFO, type Language } from '../lib/language';
 import { isTyped } from '../lib/courseQuiz';
@@ -44,18 +45,18 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
     return (
       <FinishScreen
         kind="review"
-        title={checkpoint ? 'Checkpoint complete' : 'Review complete'}
+        title={checkpoint ? t('Checkpoint complete') : t('Review complete')}
         score={result}
         words={asked.filter((q) => !isTyped(q)).map((q) => q.item).filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i)}
         lang={LANGUAGE_INFO[language].lang}
         actions={
           <>
             <Link to={exitTo} className="btn btn-primary btn-large">
-              Done
+              {t('Done')}
             </Link>
             {!checkpoint && (
               <button className="btn btn-large" onClick={start}>
-                Keep practicing
+                {t('Keep practicing')}
               </button>
             )}
           </>
@@ -65,10 +66,10 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
   }
 
   if (!questions) {
-    if (!error) return <Loading label="Loading words…" />;
+    if (!error) return <Loading label={t('Loading words…')} />;
     return (
       <section className="page quiz-page empty-state">
-        <h1>Couldn’t load your words. Check your connection and try again.</h1>
+        <h1>{t('Couldn’t load your words. Check your connection and try again.')}</h1>
       </section>
     );
   }
@@ -76,20 +77,20 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
   if (questions.length === 0) {
     return (
       <section className="page quiz-page empty-state">
-        <h1>{hasCards ? 'You’re all caught up' : 'Nothing to review yet'}</h1>
-        <p className="muted">{hasCards ? 'Nothing is due right now. Come back later, or practice ahead of schedule.' : emptyHint}</p>
+        <h1>{hasCards ? t('You’re all caught up') : t('Nothing to review yet')}</h1>
+        <p className="muted">{hasCards ? t('Nothing is due right now. Come back later, or practice ahead of schedule.') : emptyHint}</p>
         <div className="button-row">
           {hasCards ? (
             <button className="btn btn-primary btn-large" onClick={start}>
-              Practice ahead
+              {t('Practice ahead')}
             </button>
           ) : (
             <Link to={`/${language}/lessons`} className="btn btn-primary btn-large">
-              Go to lessons
+              {t('Go to lessons')}
             </Link>
           )}
           <Link to={`/${language}`} className="btn">
-            Home
+            {t('Home')}
           </Link>
         </div>
       </section>
@@ -100,7 +101,7 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
     <QuizRunner
       key={round}
       questions={questions}
-      label={checkpoint ? 'Checkpoint' : 'Review'}
+      label={checkpoint ? t('Checkpoint') : t('Review')}
       language={language}
       exitTo={exitTo}
       onAnswer={(question, correct) => {

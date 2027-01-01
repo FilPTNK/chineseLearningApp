@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { Icon } from '../components/Icon';
 import { RewardBar } from '../components/Rewards';
 import { VoiceNote } from '../components/korean/SoundButton';
@@ -24,24 +25,24 @@ export default function LessonsPage() {
       <RewardBar />
       <header className="page-head">
         <h1>
-          Chinese lessons<span className="h-zh" lang="zh-Hans" aria-hidden="true">课程</span>
+          {t('Chinese lessons')}<span className="h-zh" lang="zh-Hans" aria-hidden="true">课程</span>
         </h1>
-        <p>Learn to speak and read: one grammar pattern per lesson, with new words, a quiz and a dialogue.</p>
+        <p>{t('Learn to speak and read: one grammar pattern per lesson, with new words, a quiz and a dialogue.')}</p>
       </header>
       <VoiceNote language="zh" />
       <p className="button-row lessons__actions">
         {due > 0 && (
           <Link to={CHINESE_OUTLINE.reviewPath} className="btn btn-primary">
-            Review {due} {due === 1 ? 'card' : 'cards'}
+            {t('Review {0} {1}', due, due === 1 ? t('card') : t('cards'))}
             <Icon name="arrow" />
           </Link>
         )}
         <Link to="/zh/sounds" className="btn">
           <Icon name="sound" />
-          Practise sounds
+          {t('Practise sounds')}
         </Link>
       </p>
-      <RoadmapLevels levels={levels} label="Course level" lang="zh-Hans" later="HSK 6–9" scenery="wall" />
+      <RoadmapLevels levels={levels} label={t('Course level')} lang="zh-Hans" later="HSK 6–9" scenery="wall" />
     </section>
   );
 }

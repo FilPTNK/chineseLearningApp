@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { HANGUL_UNITS, type HangulItem, type HangulUnit } from '../../lib/hangul';
 import { buildHangulQuiz } from '../../lib/hangulPartQuiz';
 import type { Question } from '../../lib/hangulQuiz';
@@ -38,7 +39,7 @@ export function HangulLesson({ unit }: { unit: HangulUnit }) {
 /** A letter is played inside a word, so the button says which one. */
 const HearIn = ({ word }: { word: string }) => (
   <span>
-    Hear it in <span lang="ko">{word}</span>
+    {t('Hear it in')}{' '}<span lang="ko">{word}</span>
   </span>
 );
 
@@ -67,7 +68,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
 
   const number = HANGUL_UNITS.indexOf(unit) + 1;
   const map = params.has('plan') ? '/ko/plan' : `/ko/lessons?level=hangul#${unit.id}`;
-  const partLabel = review ? 'Review' : `Part ${part.number} of ${parts.length}`;
+  const partLabel = review ? t('Review') : t('Part {0} of {1}', part.number, parts.length);
   const label = `${unit.title} · ${partLabel}`;
 
   const startQuiz = () => {
@@ -120,7 +121,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
     return (
       <FinishScreen
         kind="lesson"
-        title={complete ? 'Unit complete' : `${partLabel} done`}
+        title={complete ? t('Unit complete') : t('{0} done', partLabel)}
         score={outcome}
         art={<Lightstick mark={unit.glyph} lang="ko" done={done.size === parts.length} lamps={{ done: done.size, total: parts.length }} lighting={outcome.lights} />}
         words={outcome.words}
@@ -128,7 +129,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
         actions={
           <>
             <Link ref={mainLink} to={map} className="btn btn-primary btn-large">
-              Continue
+              {t('Continue')}
               <Icon name="arrow" />
             </Link>
             <button
@@ -140,12 +141,12 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
                 else setStep('study');
               }}
             >
-              {review ? 'Review again' : 'Do this part again'}
+              {review ? t('Review again') : t('Do this part again')}
             </button>
           </>
         }
       >
-        {!complete && !outcome.repeat && <span className="visually-hidden">{`${done.size} of ${parts.length} parts done. `}</span>}
+        {!complete && !outcome.repeat && <span className="visually-hidden">{t('{0} of {1} parts done. ', done.size, parts.length)}</span>}
       </FinishScreen>
     );
   }
@@ -156,18 +157,18 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
   const writing = at === items.length;
   const isLast = at === screens - 1;
   const total = screens + 1;
-  const letter = unit.items.every((i) => JAMO[i.text]) ? 'Letter' : 'Word';
+  const letter = unit.items.every((i) => JAMO[i.text]) ? t('Letter') : t('Word');
 
   return (
     <section className="page quiz-page">
       <div className="quiz-bar">
-        <Link to={map} className="icon-button" aria-label="Leave">
+        <Link to={map} className="icon-button" aria-label={t('Leave')}>
           <Icon name="x" />
         </Link>
-        <span className="progress" role="progressbar" aria-label="Part progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1}>
+        <span className="progress" role="progressbar" aria-label={t('Part progress')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={at + 1}>
           <span className="progress__bar" style={{ width: `${((at + 1) / total) * 100}%` }} />
         </span>
-        <span className="quiz-bar__count">{item ? `${letter} ${at + 1} of ${items.length}` : writing ? 'Writing' : 'How it works'}</span>
+        <span className="quiz-bar__count">{item ? t('{0} {1} of {2}', letter, at + 1, items.length) : writing ? t('Writing') : t('How it works')}</span>
       </div>
 
       <article className={`card study${item && JAMO[item.text] ? ' letter-card' : ''}`} aria-live="polite">
@@ -178,7 +179,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
         ) : !item ? (
           <>
             <h2>
-              Unit {number}: {unit.title}
+              {t('Unit {0}: {1}', number, unit.title)}
             </h2>
             {unit.intro.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -211,23 +212,23 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
         {at > 0 ? (
           <button className="btn" onClick={() => setAt(at - 1)}>
             <Icon name="back" />
-            Back
+            {t('Back')}
           </button>
         ) : (
           <Link to={map} className="btn">
             <Icon name="back" />
-            Back
+            {t('Back')}
           </Link>
         )}
         <button ref={mainButton} className="btn btn-primary btn-large" onClick={() => (isLast ? startQuiz() : setAt(at + 1))}>
-          {isLast ? 'Start the quiz' : at + 1 === items.length ? 'Write' : writing ? 'How it works' : 'Next'}
+          {isLast ? t('Start the quiz') : at + 1 === items.length ? t('Write') : writing ? t('How it works') : t('Next')}
           <Icon name="arrow" />
         </button>
       </div>
       {!isLast && (
         <p className="skip-row">
           <button className="btn btn-ghost" onClick={startQuiz}>
-            Skip to the quiz
+            {t('Skip to the quiz')}
           </button>
         </p>
       )}

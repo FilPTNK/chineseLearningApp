@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { LANGUAGE_INFO, textOfId } from '../lib/language';
 import { learnedWords, type VocabSource } from '../lib/vocabSource';
 import { useProgress } from '../state/ProgressContext';
@@ -51,8 +52,8 @@ export function VocabBrowser({ vocab, levels, param, label, linkTo, first, start
             <button key={l} role="tab" aria-selected={l === level} className={`level-tab${l === level ? ' is-active' : ''}`} onClick={() => select(String(l))}>
               {vocab.levelName(l)}
               <span className="level-tab__meta">
-                {done ? `${done.toLocaleString('en')}/` : ''}
-                {total.toLocaleString('en')} words
+                {done ? `${done.toLocaleString(locale('en'))}/` : ''}
+                {t('{0} words', total.toLocaleString(locale('en')))}
               </span>
             </button>
           );
@@ -69,21 +70,21 @@ export function VocabBrowser({ vocab, levels, param, label, linkTo, first, start
             return (
               <li key={lesson.id}>
                 <Link to={linkTo(lesson.id)} className={`lesson-card${pct === 100 ? ' is-complete' : ''}`}>
-                  <span className="lesson-card__title">Lesson {lesson.number}</span>
+                  <span className="lesson-card__title">{t('Lesson {0}', lesson.number)}</span>
                   {pct === 100 && (
                     <span className="lesson-card__check">
                       <Icon name="check" />
-                      <span className="visually-hidden">Complete</span>
+                      <span className="visually-hidden">{t('Complete')}</span>
                     </span>
                   )}
                   <span className="lesson-card__words" lang={LANGUAGE_INFO[vocab.language].lang}>
                     {lesson.wordIds.map(textOfId).join(' ')}
                   </span>
-                  <span className="progress" aria-label={`${pct}% complete`}>
+                  <span className="progress" aria-label={t('{0}% complete', pct)}>
                     <span className="progress__bar" style={{ width: `${pct}%` }} />
                   </span>
                   <span className="lesson-card__meta">
-                    {done} / {lesson.wordIds.length} words
+                    {t('{0} / {1} words', done, lesson.wordIds.length)}
                   </span>
                 </Link>
               </li>

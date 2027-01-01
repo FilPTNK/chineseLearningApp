@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { REVIEW_SIZE, ReviewRound } from '../../components/ReviewRound';
 import { buildReviewQuiz } from '../../lib/hangulQuiz';
 import { KOREAN_VOCAB } from '../../lib/koreanVocab';
@@ -43,7 +44,7 @@ export default function KoreanReviewPage() {
       questions={questions}
       error={Boolean(error)}
       hasCards={Object.keys(cards).length > 0}
-      emptyHint="Finish a unit to add its letters and words to your review deck."
+      emptyHint={t('Finish a unit to add its letters and words to your review deck.')}
       exitTo={plan ? '/ko/plan' : '/ko'}
       checkpoint={checkpoint}
       onDone={(r) => logStudy({ kind: checkpoint ? 'checkpoint' : 'review', words: r.total, score: (r.correct / r.total) * 100 }, 'ko')}

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { t } from '../lib/i18n';
 import type { Question } from '../lib/hangulQuiz';
 import { isPass } from '../lib/srs';
 import { WritingCells } from './WritingCells';
@@ -21,10 +22,10 @@ export default function WriteAnswer({ question, answered, onAnswer, onCannotWrit
       {!answered && (
         <div className="button-row write-help">
           <button type="button" className="btn" onClick={() => onAnswer(false)}>
-            I don’t remember
+            {t('I don’t remember')}
           </button>
           <button type="button" className="btn btn-ghost" onClick={onCannotWrite}>
-            Can’t write now
+            {t('Can’t write now')}
           </button>
         </div>
       )}

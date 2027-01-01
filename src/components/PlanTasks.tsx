@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { locale, plural, t } from '../lib/i18n';
 import type { Language } from '../lib/language';
 import { groupLessons, percentDone, sumUp, type LogEntry, type PlanTask, type TaskKind } from '../lib/studyPlan';
 import { PLAN_COURSE } from '../state/useStudyPlan';
@@ -6,25 +7,24 @@ import { Icon, type IconName } from './Icon';
 
 const ICONS: Record<TaskKind, IconName> = { lesson: 'book', review: 'replay', writing: 'pen', checkpoint: 'target' };
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-export const shortDay = (date: Date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+export const shortDay = (date: Date) => date.toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
 export const minutesLabel = (minutes: number) => {
   const m = Math.max(1, Math.round(minutes));
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+  return m < 60 ? t('{0} min', m) : m % 60 ? t('{0} hr {1} min', Math.floor(m / 60), m % 60) : t('{0} hr', m / 60);
 };
 export const totalMinutes = (tasks: PlanTask[]) => tasks.reduce((n, t) => n + t.minutes, 0);
 
 function titleOf(task: PlanTask & { more?: number }): string {
-  if (task.kind === 'lesson') return task.more ? `${task.lesson!.title} + ${task.more} more` : task.lesson!.title;
-  if (task.kind === 'checkpoint') return 'Checkpoint';
-  return task.kind === 'review' ? `Review ${plural(task.words, 'card')}` : `Write ${plural(task.words, 'word')}`;
+  if (task.kind === 'lesson') return task.more ? t('{0} + {1} more', task.lesson!.title, task.more) : task.lesson!.title;
+  if (task.kind === 'checkpoint') return t('Checkpoint');
+  return task.kind === 'review' ? t('Review {0}', plural(task.words, 'card')) : t('Write {0}', plural(task.words, 'word'));
 }
 
 function detailOf({ kind, parts, words, minutes }: PlanTask): string {
   const bits: string[] = [];
-  if (parts) bits.push(parts.first === parts.last ? `Part ${parts.first} of ${parts.total}` : `Parts ${parts.first}–${parts.last} of ${parts.total}`);
+  if (parts) bits.push(parts.first === parts.last ? t('Part {0} of {1}', parts.first, parts.total) : t('Parts {0}–{1} of {2}', parts.first, parts.last, parts.total));
   if (kind === 'lesson' && words) bits.push(plural(words, 'new word'));
-  if (kind === 'checkpoint') bits.push(`Up to ${plural(words, 'question')}`);
+  if (kind === 'checkpoint') bits.push(t('Up to {0}', plural(words, 'question')));
   return [...bits, `~${minutesLabel(minutes)}`].join(' · ');
 }
 
@@ -41,10 +41,10 @@ function linkOf(task: PlanTask & { part?: number }, language: Language): string 
 function doneTitle(log: LogEntry[], language: Language): string {
   const { lessons, questions, written } = sumUp(log);
   const bits: string[] = [];
-  if (lessons.length === 1) bits.push(PLAN_COURSE[language].lessons.find((l) => l.slug === lessons[0])?.title ?? '1 lesson');
+  if (lessons.length === 1) bits.push(PLAN_COURSE[language].lessons.find((l) => l.slug === lessons[0])?.title ?? plural(1, 'lesson'));
   if (lessons.length > 1) bits.push(plural(lessons.length, 'lesson'));
   if (questions) bits.push(plural(questions, 'question'));
-  if (written) bits.push(`${plural(written, 'word')} written`);
+  if (written) bits.push(t('{0} written', plural(written, 'word')));
   return bits.join(' · ');
 }
 
@@ -57,11 +57,11 @@ export function PlanTasks({ language, done, tasks }: { language: Language; done:
           <Icon name="check" />
           <span className="plan-task__text">
             <b>
-              <span className="visually-hidden">Done: </span>
+              <span className="visually-hidden">{t('Done: ')}</span>
               {doneTitle(done, language)}
             </b>
           </span>
-          <span className="plan-task__percent">{percentDone(done, tasks)}% done</span>
+          <span className="plan-task__percent">{percentDone(done, tasks)}{t('% done')}</span>
         </li>
       )}
       {groupLessons(tasks).map((task) => (

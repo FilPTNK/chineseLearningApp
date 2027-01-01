@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { ALL_HANGUL_ITEMS, type HangulItem, type HangulUnit } from './hangul';
 import { buildQuestion, buildSpellQuestion, canListen, spellWordOf, type Question } from './hangulQuiz';
 import { CREDIT_GRACE_MS, lessonParts, type LessonPart } from './lessonParts';
@@ -37,7 +38,7 @@ export function buildHangulQuiz(unit: HangulUnit, part: LessonPart, { cards, lis
   const find = (item: HangulItem): Question => {
     if (listen && canListen(item)) return buildQuestion(item, 'listen', random, known);
     const { options } = buildQuestion(item, 'listen', random, known);
-    return { kind: 'choice', item, prompt: `Which one is read ${item.roman}?`, options, answer: item.text, full: { text: item.text, roman: item.roman, en: item.meaning ?? '' } };
+    return { kind: 'choice', item, prompt: t('Which one is read {0}?', item.roman), options, answer: item.text, full: { text: item.text, roman: item.roman, en: item.meaning ?? '' } };
   };
   const write = (item: HangulItem): Question => ({ kind: 'write', item, options: [], answer: item.text, cells: wholeWord(item.text), fallback: find(item) });
   const again = [read, find, write];

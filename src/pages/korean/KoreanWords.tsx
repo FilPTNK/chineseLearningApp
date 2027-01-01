@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { FinishScreen } from '../../components/FinishScreen';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
@@ -22,9 +23,9 @@ export default function KoreanWordsPage() {
   if (!lesson) {
     return (
       <section className="page">
-        <h1>Lesson not found</h1>
+        <h1>{t('Lesson not found')}</h1>
         <Link to="/ko/dictionary" className="btn">
-          Back to Dictionary
+          {t('Back to Dictionary')}
         </Link>
       </section>
     );
@@ -42,14 +43,14 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   const listPath = `/ko/dictionary?level=${lesson.hsk}`;
   const next = KOREAN_VOCAB.getNextLesson(lesson.id);
 
-  if (!words && !error) return <Loading label="Loading words…" />;
+  if (!words && !error) return <Loading label={t('Loading words…')} />;
   if (error || !words) {
     return (
       <section className="page empty-state">
-        <h1>Couldn’t load words</h1>
-        <p className="muted">Check your connection and try again.</p>
+        <h1>{t('Couldn’t load words')}</h1>
+        <p className="muted">{t('Check your connection and try again.')}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
-          Retry
+          {t('Retry')}
         </button>
       </section>
     );
@@ -61,7 +62,7 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
     return (
       <FinishScreen
         kind="lesson"
-        title={`${items.length} words learned`}
+        title={t('{0} words learned', items.length)}
         score={result}
         words={items}
         lang="ko"
@@ -69,17 +70,17 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
           <>
             {next && (
               <Link to={`/ko/dictionary/${textOfId(next.id)}`} className="btn btn-primary btn-large">
-                Next lesson
+                {t('Next lesson')}
                 <Icon name="arrow" />
               </Link>
             )}
             <Link to={listPath} className="btn">
-              All lessons
+              {t('All lessons')}
             </Link>
           </>
         }
       >
-        The words are now in your review deck.
+        {t('The words are now in your review deck.')}
       </FinishScreen>
     );
   }
@@ -101,11 +102,11 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   return (
     <section className="page library">
       <Link to={listPath} className="back-link">
-        ← Dictionary
+        {t('← Dictionary')}
       </Link>
       <header className="page-head">
         <h1>{lesson.title}</h1>
-        <p>Read each word aloud, then take the quiz to add them to your review deck.</p>
+        <p>{t('Read each word aloud, then take the quiz to add them to your review deck.')}</p>
       </header>
       <VoiceNote />
       <ul className="vocab">
@@ -118,14 +119,14 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
               <b>{item.meaning}</b>
               <span className="muted small">{item.roman}</span>
             </span>
-            {state.srs[item.id] && <span className="pill">Learned</span>}
-            <SoundButton text={item.say} label={<span className="visually-hidden">Play {item.text}</span>} className="icon-button" />
+            {state.srs[item.id] && <span className="pill">{t('Learned')}</span>}
+            <SoundButton text={item.say} label={<span className="visually-hidden">{t('Play {0}', item.text)}</span>} className="icon-button" />
           </li>
         ))}
       </ul>
       <div className="button-row">
         <button type="button" className="btn btn-primary btn-large" onClick={() => setQuestions(buildWordsQuiz(items))}>
-          Start the quiz
+          {t('Start the quiz')}
           <Icon name="arrow" />
         </button>
       </div>

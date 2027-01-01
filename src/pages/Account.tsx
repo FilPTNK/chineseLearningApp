@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { plural, t } from '../lib/i18n';
 import { PasswordField, useAction } from '../components/AuthForm';
 import { Icon, type IconName } from '../components/Icon';
 import { Logo } from '../components/Logo';
@@ -24,8 +25,7 @@ export function AccountPage() {
       <ProfilePage
         notice={
           <p className="set-offer">
-            Accounts aren’t set up on this site, so your progress is saved in this browser only. Clearing site data or
-            switching devices starts you over.
+            {t('Accounts aren’t set up on this site, so your progress is saved in this browser only. Clearing site data or switching devices starts you over.')}
           </p>
         }
       />
@@ -39,16 +39,16 @@ export function AccountPage() {
 
 /** What an account adds; everything else works without one. */
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'cloud', title: 'On every device', text: 'Start on your phone, carry on at your computer.' },
-  { icon: 'flame', title: 'A streak that stays', text: 'Clearing your browser won’t wipe your progress.' },
-  { icon: 'trophy', title: 'Weekly leagues', text: 'Earn XP beside other learners, if you choose to join.' },
+  { icon: 'cloud', title: t('On every device'), text: t('Start on your phone, carry on at your computer.') },
+  { icon: 'flame', title: t('A streak that stays'), text: t('Clearing your browser won’t wipe your progress.') },
+  { icon: 'trophy', title: t('Weekly leagues'), text: t('Earn XP beside other learners, if you choose to join.') },
 ];
 
 function AuthPanel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <section className="page auth-page" aria-labelledby="auth-heading">
       <div className="auth-side">
-        <p className="auth-side__title">Keep everything you learn</p>
+        <p className="auth-side__title">{t('Keep everything you learn')}</p>
         <ul>
           {BENEFITS.map((b) => (
             <li key={b.title}>
@@ -117,7 +117,7 @@ function AuthPage() {
     if (mode === 'signup') {
       const problem =
         nameProblem(name) ??
-        (password.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters for your password.` : null);
+        (password.length < MIN_PASSWORD ? t('Use at least {0} characters for your password.', MIN_PASSWORD) : null);
       if (problem) {
         setError(problem);
         return;
@@ -131,7 +131,7 @@ function AuthPage() {
         if (confirmEmail) {
           setNotice(
             <>
-              Almost done. We sent a confirmation link to <strong>{address}</strong>. Open it, then log in here.
+              {t('Almost done. We sent a confirmation link to {0}. Open it, then log in here.', <strong>{address}</strong>)}
             </>,
           );
           setPassword('');
@@ -141,22 +141,22 @@ function AuthPage() {
         await sync.sendPasswordReset(address);
         setNotice(
           <>
-            If an account exists for <strong>{address}</strong>, we’ve emailed a link to reset the password.
+            {t('If an account exists for {0}, we’ve emailed a link to reset the password.', <strong>{address}</strong>)}
           </>,
         );
       }
     });
   };
 
-  const title = mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create an account' : 'Reset your password';
+  const title = mode === 'login' ? t('Log in') : mode === 'signup' ? t('Create an account') : t('Reset your password');
   const description = mode === 'forgot'
-    ? 'Enter your email to get a link to reset your password.'
-    : 'Save your progress and continue on any device.';
+    ? t('Enter your email to get a link to reset your password.')
+    : t('Save your progress and continue on any device.');
 
   return (
     <AuthPanel title={title} description={description}>
       {mode !== 'forgot' && (
-        <div className="auth-tabs" role="tablist" aria-label="Account" onKeyDown={moveTab}>
+        <div className="auth-tabs" role="tablist" aria-label={t('Account')} onKeyDown={moveTab}>
           {(['login', 'signup'] as const).map((tab) => (
             <button
               key={tab}
@@ -168,7 +168,7 @@ function AuthPage() {
               tabIndex={mode === tab ? 0 : -1}
               onClick={() => switchTo(tab)}
             >
-              {tab === 'login' ? 'Log in' : 'Sign up'}
+              {tab === 'login' ? t('Log in') : t('Sign up')}
             </button>
           ))}
         </div>
@@ -188,7 +188,7 @@ function AuthPage() {
         <form className="auth-form" onSubmit={submit}>
           {mode === 'signup' && (
             <label className="auth-form__field">
-              <span>Display name</span>
+              <span>{t('Display name')}</span>
               <input
                 type="text"
                 required
@@ -201,7 +201,7 @@ function AuthPage() {
           )}
 
           <label className="auth-form__field">
-            <span>Email</span>
+            <span>{t('Email')}</span>
             <input
               type="email"
               required
@@ -213,11 +213,11 @@ function AuthPage() {
 
           {mode !== 'forgot' && (
             <PasswordField
-              label="Password"
+              label={t('Password')}
               value={password}
               onChange={setPassword}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              hint={mode === 'signup' ? 'At least ' + MIN_PASSWORD + ' characters.' : undefined}
+              hint={mode === 'signup' ? t('At least {0} characters.', MIN_PASSWORD) : undefined}
             />
           )}
 
@@ -228,24 +228,22 @@ function AuthPage() {
           )}
 
           <button className="btn btn-primary auth-form__submit" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : 'Send reset link'}
+            {busy ? t('Please wait…') : mode === 'login' ? t('Log in') : mode === 'signup' ? t('Create account') : t('Send reset link')}
           </button>
 
           {mode === 'signup' && (
             <small className="muted">
-              By creating an account you agree to the{' '}
-              <a href={`${import.meta.env.BASE_URL}terms`} target="_blank" rel="noreferrer">Terms</a> and{' '}
-              <a href={`${import.meta.env.BASE_URL}privacy`} target="_blank" rel="noreferrer">Privacy policy</a>.
+              {t('By creating an account you agree to the {0} and {1}.', <a href={`${import.meta.env.BASE_URL}terms`} target="_blank" rel="noreferrer">{t('Terms')}</a>, <a href={`${import.meta.env.BASE_URL}privacy`} target="_blank" rel="noreferrer">{t('Privacy policy')}</a>)}
             </small>
           )}
           {mode === 'login' && (
             <button type="button" className="link-button" onClick={() => switchTo('forgot')}>
-              Forgot your password?
+              {t('Forgot your password?')}
             </button>
           )}
           {mode === 'forgot' && (
             <button type="button" className="link-button" onClick={() => switchTo('login')}>
-              ← Back to log in
+              {t('← Back to log in')}
             </button>
           )}
         </form>
@@ -263,21 +261,21 @@ function NewPasswordPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (password.length < MIN_PASSWORD) {
-      setError(`Use at least ${MIN_PASSWORD} characters for your password.`);
+      setError(t('Use at least {0} characters for your password.', MIN_PASSWORD));
       return;
     }
     run(() => sync.updatePassword(password));
   };
 
   return (
-    <AuthPanel title="Choose a new password">
+    <AuthPanel title={t('Choose a new password')}>
       <form className="auth-form" onSubmit={submit}>
         <PasswordField
-          label="New password"
+          label={t('New password')}
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
-          hint={`At least ${MIN_PASSWORD} characters.`}
+          hint={t('At least {0} characters.', MIN_PASSWORD)}
         />
         {error && (
           <p className="error" role="alert">
@@ -285,29 +283,28 @@ function NewPasswordPage() {
           </p>
         )}
         <button className="btn btn-primary auth-form__submit" type="submit" disabled={busy}>
-          {busy ? 'Saving…' : 'Save new password'}
+          {busy ? t('Saving…') : t('Save new password')}
         </button>
       </form>
     </AuthPanel>
   );
 }
 
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 /** Asked, never automatic: on a shared device the guest may be somebody else. */
 function GuestOffer() {
   const { guest, addGuestProgress, keepGuestSeparate } = useSync();
   const [added, setAdded] = useState(false);
-  if (added) return <p className="auth-notice" role="status">Progress added to your account.</p>;
+  if (added) return <p className="auth-notice" role="status">{t('Progress added to your account.')}</p>;
   if (!guest) return null;
-  const parts = [guest.words && count(guest.words, 'word'), guest.decks && count(guest.decks, 'custom deck')];
+  const parts = [guest.words && plural(guest.words, 'word'), guest.decks && plural(guest.decks, 'custom deck')];
   return (
     <section className="set-offer" aria-labelledby="guest-heading">
       <span className="set-row__icon" aria-hidden="true"><Icon name="plus" /></span>
       <div className="set-offer__text">
-      <h2 id="guest-heading">Add this progress to your account?</h2>
+      <h2 id="guest-heading">{t('Add this progress to your account?')}</h2>
       <p>
-        {parts.filter(Boolean).join(' and ')} studied on this device before you logged in.
+        {t('{0} studied on this device before you logged in.', parts.filter(Boolean).join(t(' and ')))}
       </p>
       </div>
       <div className="button-row">
@@ -318,10 +315,10 @@ function GuestOffer() {
             setAdded(true);
           }}
         >
-          Add to my account
+          {t('Add to my account')}
         </button>
         <button className="btn btn-ghost" onClick={keepGuestSeparate}>
-          Not mine
+          {t('Not mine')}
         </button>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import HanziWriter from 'hanzi-writer';
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { t } from '../lib/i18n';
 import { charDataLoader } from '../lib/hanzi';
 import { isPenOnly, notePenUsed } from '../lib/pen';
 import { getTheme, useTheme } from '../lib/theme';
@@ -132,7 +133,7 @@ export function CharacterCanvas({
       className={`char-canvas${interactive ? ' is-interactive' : ''}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={interactive ? 'Drawing area: draw the character with Apple Pencil, your finger or a mouse' : `Character ${char}`}
+      aria-label={interactive ? t('Drawing area: draw the character with Apple Pencil, your finger or a mouse') : t('Character {0}', char)}
     >
       {showGrid && <GridLines size={size} />}
       <div ref={targetRef} className="char-canvas__target" />
@@ -144,7 +145,7 @@ export function CharacterCanvas({
           aria-hidden="true"
         />
       )}
-      {error && <div className="char-canvas__error">Couldn’t load stroke data for {char}</div>}
+      {error && <div className="char-canvas__error">{t('Couldn’t load stroke data for {0}', char)}</div>}
     </div>
   );
 }

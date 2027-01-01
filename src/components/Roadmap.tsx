@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { allStops, doneStops, laneX, levelToOpen, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
 import { GreatWall } from './GreatWall';
 import { Icon } from './Icon';
@@ -28,7 +29,7 @@ export function Roadmap({ units, lang }: RoadmapProps) {
                 <b>
                   {done}/{unit.stops.length}
                 </b>{' '}
-                done
+                {t('done')}
               </p>
             </header>
             <ol className="road__stops">
@@ -75,7 +76,7 @@ function Stop({ stop, index, mirrored, last, lang }: StopProps) {
           <span className="road__sub" lang={lang}>
             {stop.sub}
           </span>
-          {stop.state === 'done' && <span className="visually-hidden">Done</span>}
+          {stop.state === 'done' && <span className="visually-hidden">{t('Done')}</span>}
           {stop.state === 'next' && <span className="road__start">{stop.action}</span>}
         </span>
       </Link>
@@ -138,14 +139,14 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
           >
             {l.tab}
             <span className="level-tab__meta">
-              {doneStops(l.units)}/{allStops(l.units)} done
+              {doneStops(l.units)}{t('/{0} done', allStops(l.units))}
             </span>
           </button>
         ))}
         {later && (
           <button role="tab" aria-selected={false} className="level-tab" disabled>
             {later}
-            <span className="level-tab__meta">Coming later</span>
+            <span className="level-tab__meta">{t('Coming later')}</span>
           </button>
         )}
       </div>

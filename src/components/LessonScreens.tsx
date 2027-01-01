@@ -1,8 +1,9 @@
 
+import { t } from '../lib/i18n';
 import type { CourseLesson, CourseWord, Line } from '../lib/course';
 import type { Language } from '../lib/language';
 import { speak, useVoice } from '../lib/speech';
-import { markNewWords, wordNote } from '../lib/wordScenes';
+import { markNewWords } from '../lib/wordScenes';
 import { Icon } from './Icon';
 
 /** Study screens shared by the whole-lesson flow and the one in parts. */
@@ -23,15 +24,12 @@ function LineGlossary({ line, words, lang }: { line: Line; words: CourseWord[]; 
   const used = [...new Set(markNewWords(line, words).flatMap((s) => (s.word ? [s.word] : [])))];
   if (!used.length) return null;
   return (
-    <ul className="dialogue__glossary" aria-label="New words in this line">
-      {used.map((w) => {
-        const vi = wordNote(w.text)?.vi;
-        return (
-          <li key={w.text}>
-            <b lang={lang}>{w.text}</b> {w.roman} · <span lang={vi ? 'vi' : undefined}>{vi ?? w.en}</span>
-          </li>
-        );
-      })}
+    <ul className="dialogue__glossary" aria-label={t('New words in this line')}>
+      {used.map((w) => (
+        <li key={w.text}>
+          <b lang={lang}>{w.text}</b> {w.roman} · <span lang={w.also && 'vi'}>{w.en}</span>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -56,15 +54,15 @@ export function DialogueScreen({ lesson, lang, language, markNew, view, onView }
   return (
     <>
       <div className="study__head">
-        <h2>Dialogue</h2>
+        <h2>{t('Dialogue')}</h2>
         <div className="study__toggles">
           {lesson.dialogue.some((l) => l.roman) && (
             <button type="button" className="btn btn-ghost btn-small" onClick={() => onView({ ...view, pinyin: !showPinyin })} aria-pressed={!showPinyin}>
-              {showPinyin ? 'Hide pinyin' : 'Show pinyin'}
+              {showPinyin ? t('Hide pinyin') : t('Show pinyin')}
             </button>
           )}
           <button type="button" className="btn btn-ghost btn-small" onClick={() => onView({ ...view, english: !showEnglish })} aria-pressed={!showEnglish}>
-            {showEnglish ? 'Hide' : 'Show'} {markNew ? 'meaning' : 'English'}
+            {showEnglish ? t('Hide') : t('Show')} {markNew ? t('meaning') : t('English')}
           </button>
         </div>
       </div>
@@ -119,7 +117,7 @@ export function GrammarScreen({ lesson, lang, language }: Pick<DialogueProps, 'l
           ))}
         </tbody>
       </table>
-      <h3>Examples</h3>
+      <h3>{t('Examples')}</h3>
       <ul className="examples">
         {lesson.examples.map((ex) => (
           <li key={ex.text}>

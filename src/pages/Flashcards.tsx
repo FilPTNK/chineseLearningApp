@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { plural, t } from '../lib/i18n';
 import { FinishScreen } from '../components/FinishScreen';
 import { Loading } from '../components/Loading';
 import { vocabItem } from '../lib/vocabItem';
@@ -42,13 +43,13 @@ interface Run {
 const COPY: Record<Language, { title: string; empty: string; fronts: Record<FlashcardFront, string> }> = {
   zh: {
     title: '字卡',
-    empty: 'any HSK words',
-    fronts: { hanzi: 'Characters → meaning', english: 'Meaning → characters' },
+    empty: t('any HSK words'),
+    fronts: { hanzi: t('Characters → meaning'), english: t('Meaning → characters') },
   },
   ko: {
     title: '단어 카드',
-    empty: 'any words from your lessons or TOPIK 1–6',
-    fronts: { hanzi: 'Hangul → meaning', english: 'Meaning → Hangul' },
+    empty: t('any words from your lessons or TOPIK 1–6'),
+    fronts: { hanzi: t('Hangul → meaning'), english: t('Meaning → Hangul') },
   },
 };
 
@@ -71,11 +72,11 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
 
   const begin = (name: string, wordIds: string[], set: string | undefined, missedOnly = false) => {
     const unpaid = !set
-      ? `Decks you make yourself don’t earn XP.${sets.length ? ' The ready-made sets do.' : ''}`
+      ? t('Decks you make yourself don’t earn XP.') + (sets.length ? t(' The ready-made sets do.') : '')
       : missedOnly
-        ? 'Only the whole set earns XP.'
+        ? t('Only the whole set earns XP.')
         : setPaid(game, set, new Date())
-          ? 'This set has earned its XP for today. It earns again tomorrow.'
+          ? t('This set has earned its XP for today. It earns again tomorrow.')
           : undefined;
     const ids = wordIds.filter((id) => levelOf(id) !== undefined);
     setRun((prev) => ({ id: (prev?.id ?? 0) + 1, name, session: startSession(ids, { shuffle: shuffled }), missedOnly, set, unpaid }));
@@ -100,10 +101,10 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
     <section className="page flashcards flashcards--list">
       <header className="flashcards__head">
         <h1>
-          Flashcards<span className="h-zh" lang={lang} aria-hidden="true">{copy.title}</span>
+          {t('Flashcards')}<span className="h-zh" lang={lang} aria-hidden="true">{copy.title}</span>
         </h1>
         <div className="flashcards__options">
-          <div className="segmented" role="radiogroup" aria-label="Side shown first">
+          <div className="segmented" role="radiogroup" aria-label={t('Side shown first')}>
             {(Object.keys(copy.fronts) as FlashcardFront[]).map((value) => (
               <button
                 key={value}
@@ -118,14 +119,14 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
           </div>
           <label className="checkbox">
             <input type="checkbox" checked={shuffled} onChange={(e) => setShuffled(e.target.checked)} />
-            Shuffle cards
+            {t('Shuffle cards')}
           </label>
         </div>
       </header>
 
       {sets.length > 0 && (
         <section aria-labelledby="ready-made">
-          <h2 id="ready-made">Ready-made sets</h2>
+          <h2 id="ready-made">{t('Ready-made sets')}</h2>
           <ul className="set-list">
             {sets.map((s) => {
               const paid = setPaid(game, s.id, new Date());
@@ -138,11 +139,11 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
                     <span className="set-card__text">
                       <b>{s.name}</b>
                       <span className="muted">
-                        {vocab.levelName(s.level)} · {s.wordIds.length} words
+                        {t('{0} · {1} words', vocab.levelName(s.level), s.wordIds.length)}
                       </span>
                       <span className={`set-card__xp${paid ? ' is-done' : ''}`}>
                         <Icon name={paid ? 'check' : 'bolt'} />
-                        {paid ? 'Earned today' : `Up to ${xpFor(s.wordIds.length, s.wordIds.length)} XP`}
+                        {paid ? t('Earned today') : t('Up to {0} XP', xpFor(s.wordIds.length, s.wordIds.length))}
                       </span>
                     </span>
                   </button>
@@ -154,10 +155,10 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
       )}
 
       <section aria-labelledby="own-decks">
-        <h2 id="own-decks">Your decks</h2>
+        <h2 id="own-decks">{t('Your decks')}</h2>
         <p className="muted flashcards__note">
-          {decks.length === 0 && `No decks yet. Make one by picking ${copy.empty}. `}
-          {sets.length > 0 && 'Decks you make yourself don’t earn XP.'}
+          {decks.length === 0 && t('No decks yet. Make one by picking {0}. ', copy.empty)}
+          {sets.length > 0 && t('Decks you make yourself don’t earn XP.')}
         </p>
         <ul className="own-decks">
           {decks.map(([id, d]) => (
@@ -169,11 +170,11 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
                 <span className="own-deck__text">
                   <b>{d.name}</b>
                   <span className="muted">
-                    {d.wordIds.length} word{d.wordIds.length === 1 ? '' : 's'}
+                    {plural(d.wordIds.length, 'word')}
                   </span>
                 </span>
               </button>
-              <Link to={`${path}/decks/${id}`} className="icon-button" aria-label={`Edit ${d.name}`} title="Edit">
+              <Link to={`${path}/decks/${id}`} className="icon-button" aria-label={t('Edit {0}', d.name)} title={t('Edit')}>
                 <Icon name="pen" />
               </Link>
             </li>
@@ -183,7 +184,7 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
               <span className="own-deck__icon" aria-hidden="true">
                 <Icon name="plus" />
               </span>
-              <b>New deck</b>
+              <b>{t('New deck')}</b>
             </Link>
           </li>
         </ul>
@@ -203,7 +204,7 @@ interface RunProps {
 
 function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunProps) {
   const { session } = run;
-  const title = run.missedOnly ? `${run.name} · missed` : run.name;
+  const title = run.missedOnly ? t('{0} · missed', run.name) : run.name;
   const { words, error } = useWords(session.deck, vocab);
   const wordId = currentCard(session);
   const word = wordId ? words?.[wordId] : undefined;
@@ -216,7 +217,7 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
         kind="cards"
         set={run.set}
         unpaid={run.unpaid}
-        title="Deck complete"
+        title={t('Deck complete')}
         score={{ correct: firstTry, total: session.deck.length }}
         words={session.deck.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
         lang={LANGUAGE_INFO[vocab.language].lang}
@@ -224,17 +225,17 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
           <>
             {session.missed.length > 0 && (
               <button className="btn btn-primary" onClick={() => onRestart(session.missed, true)}>
-                Review {session.missed.length} missed
+                {t('Review {0} missed', session.missed.length)}
               </button>
             )}
             <button
               className={`btn${session.missed.length ? '' : ' btn-primary'}`}
               onClick={() => onRestart(session.deck, run.missedOnly)}
             >
-              Go again
+              {t('Go again')}
             </button>
             <button className="btn btn-ghost" onClick={onExit}>
-              Choose another deck
+              {t('Choose another deck')}
             </button>
           </>
         }
@@ -242,14 +243,14 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
     );
   }
 
-  if (!word && !error) return <Loading label="Loading cards…" />;
+  if (!word && !error) return <Loading label={t('Loading cards…')} />;
   if (!word) {
     return (
       <section className="page empty-state">
-        <h1>Couldn’t load words</h1>
-        <p className="muted">Check your connection and try again.</p>
+        <h1>{t('Couldn’t load words')}</h1>
+        <p className="muted">{t('Check your connection and try again.')}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
-          Retry
+          {t('Retry')}
         </button>
       </section>
     );
@@ -260,7 +261,7 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
       <header className="practice__header">
         <h1>{title}</h1>
         <p className="muted" aria-live="polite">
-          {known} / {session.deck.length} known
+          {t('{0} / {1} known', known, session.deck.length)}
         </p>
       </header>
       <div className="progress" aria-hidden="true">
@@ -278,7 +279,7 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
 
       <div className="button-row">
         <button className="btn btn-ghost" onClick={onExit}>
-          End session
+          {t('End session')}
         </button>
       </div>
     </section>
@@ -344,7 +345,7 @@ function FlashcardTurn({ word, language, front, onAnswer }: TurnProps) {
                 </span>
               </>
             )}
-            <span className="flashcard__tap">Tap or press Space to flip</span>
+            <span className="flashcard__tap">{t('Tap or press Space to flip')}</span>
           </span>
           <span className="flashcard__face flashcard__face--back" aria-hidden={!flipped}>
             {revealed && (
@@ -366,22 +367,22 @@ function FlashcardTurn({ word, language, front, onAnswer }: TurnProps) {
         <>
           <div className="button-row">
             <button className="btn flashcard__again" onClick={() => onAnswer(false)}>
-              ✗ Again
+              {t('✗ Again')}
             </button>
             <button className="btn btn-primary" onClick={() => onAnswer(true)}>
-              ✓ Got it
+              {t('✓ Got it')}
             </button>
           </div>
           <div className="button-row">
             {language === 'zh' && (
               <button className="btn btn-ghost" onClick={() => setShowStrokes((s) => !s)} aria-expanded={showStrokes}>
-                {showStrokes ? 'Hide strokes' : 'Stroke order'}
+                {showStrokes ? t('Hide strokes') : t('Stroke order')}
               </button>
             )}
             {voice && (
               <button className="btn btn-ghost" onClick={() => speak(word.hanzi, language)}>
                 <Icon name="sound" />
-                Listen
+                {t('Listen')}
               </button>
             )}
           </div>
@@ -390,7 +391,7 @@ function FlashcardTurn({ word, language, front, onAnswer }: TurnProps) {
       ) : (
         <div className="button-row">
           <button className="btn btn-primary" onClick={flip}>
-            Show answer
+            {t('Show answer')}
           </button>
         </div>
       )}

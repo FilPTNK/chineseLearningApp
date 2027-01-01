@@ -1,17 +1,19 @@
+import { t } from '../lib/i18n';
 import { APP_NAME } from '../lib/brand';
 
 export function AboutPage() {
   const base = import.meta.env.BASE_URL;
   return (
     <section className="page about">
-      <h1>About</h1>
+      <h1>{t('About')}</h1>
       <p>
-        {APP_NAME} helps you learn new scripts. In Chinese, each word is taught stroke by stroke, then practiced from
-        memory. In Korean, you learn to read Hangul letter by letter, then whole words. Both use a spaced-repetition
-        schedule: what you miss comes back sooner, what you know comes back less often.
+        {t(
+          '{0} helps you learn new scripts. In Chinese, each word is taught stroke by stroke, then practiced from memory. In Korean, you learn to read Hangul letter by letter, then whole words. Both use a spaced-repetition schedule: what you miss comes back sooner, what you know comes back less often.',
+          APP_NAME,
+        )}
       </p>
 
-      <h2>Credits</h2>
+      <h2>{t('Credits')}</h2>
       <p>Semantic and phonetic component records are adapted from <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a> for the HSK vocabulary. <a href={`${base}HANZI-DICTIONARY-LICENSE.txt`}>Attribution</a> · <a href={`${base}HANZI-DICTIONARY-LGPL.txt`}>Data license</a>.</p>
       <ul>
         <li>
@@ -73,11 +75,12 @@ export function AboutPage() {
         </li>
       </ul>
 
-      <h2>Privacy</h2>
+      <h2>{t('Privacy')}</h2>
       <p>
-        Your progress is stored in your browser. If you sign in, it is also stored in your account so it can sync
-        between devices. The account holds only your email address, display name and learning progress. If anonymous page analytics or
-        error reporting are switched on for this site, they don’t use cookies or collect your progress. Read the full <a href={`${base}privacy`}>privacy policy</a>.
+        {t(
+          'Your progress is stored in your browser. If you sign in, it is also stored in your account so it can sync between devices. The account holds only your email address, display name and learning progress. If anonymous page analytics or error reporting are switched on for this site, they don’t use cookies or collect your progress. Read the full {0}.',
+          <a href={`${base}privacy`}>{t('privacy policy')}</a>,
+        )}
       </p>
     </section>
   );

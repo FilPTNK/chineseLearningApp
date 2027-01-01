@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { plural, t } from '../lib/i18n';
 import { searchWords } from '../lib/decks';
 import type { Word } from '../lib/types';
 import { LANGUAGE_INFO, textOfId, type Language } from '../lib/language';
@@ -10,8 +11,8 @@ import { useProgress } from '../state/ProgressContext';
 const MAX_SHOWN = 100;
 
 const COPY: Record<Language, { search: string; all: string; level: string }> = {
-  zh: { search: 'Search characters, pinyin or English', all: 'Type to search every HSK level, or pick a level or lesson to browse.', level: 'HSK level' },
-  ko: { search: 'Search Hangul, romanization or English', all: 'Type to search your lessons and TOPIK 1–6, or pick a level or lesson to browse.', level: 'TOPIK level' },
+  zh: { search: t('Search characters, pinyin or English'), all: t('Type to search every HSK level, or pick a level or lesson to browse.'), level: t('HSK level') },
+  ko: { search: t('Search Hangul, romanization or English'), all: t('Type to search your lessons and TOPIK 1–6, or pick a level or lesson to browse.'), level: t('TOPIK level') },
 };
 
 /** Loads every word of the given levels, in order. A word in two lists is kept once. */
@@ -45,9 +46,9 @@ export function DeckEditorPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
   if (deckId && (!existing || existing.deleted)) {
     return (
       <section className="page">
-        <h1>Deck not found</h1>
+        <h1>{t('Deck not found')}</h1>
         <Link to={`/${vocab.language}/flashcards`} className="btn">
-          Back to flashcards
+          {t('Back to flashcards')}
         </Link>
       </section>
     );
@@ -106,41 +107,41 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
   return (
     <section className="page deck-editor">
       <Link to={path} className="back-link">
-        ← Flashcards
+        {t('← Flashcards')}
       </Link>
-      <h1>{deckId ? 'Edit deck' : 'New deck'}</h1>
+      <h1>{deckId ? t('Edit deck') : t('New deck')}</h1>
 
       <label className="deck-editor__name">
-        <span>Deck name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Food words" maxLength={60} />
+        <span>{t('Deck name')}</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Food words')} maxLength={60} />
       </label>
 
       <fieldset className="field">
         <legend>
-          {selected.length} word{selected.length === 1 ? '' : 's'} selected
+          {t('{0} selected', plural(selected.length, 'word'))}
         </legend>
         {selected.length ? (
           <div className="word-chips">
             {selected.map((id) => (
-              <button key={id} className="chip chip--removable" onClick={() => toggle(id)} aria-label={`Remove ${textOfId(id)}`}>
+              <button key={id} className="chip chip--removable" onClick={() => toggle(id)} aria-label={t('Remove {0}', textOfId(id))}>
                 <span lang={lang}>{textOfId(id)}</span> ×
               </button>
             ))}
           </div>
         ) : (
-          <p className="hint">Find words below and tick them to add them to this deck.</p>
+          <p className="hint">{t('Find words below and tick them to add them to this deck.')}</p>
         )}
       </fieldset>
 
       <fieldset className="field">
-        <legend>Find words</legend>
+        <legend>{t('Find words')}</legend>
         <input
           type="search"
           className="deck-editor__search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={copy.search}
-          aria-label="Search words"
+          aria-label={t('Search words')}
         />
         <div className="flashcards__pickers">
           <select
@@ -151,7 +152,7 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
               setLessonId('');
             }}
           >
-            <option value="">All levels</option>
+            <option value="">{t('All levels')}</option>
             {levels.map((l) => (
               <option key={l} value={l}>
                 {levelName(l)}
@@ -159,11 +160,11 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
             ))}
           </select>
           {level !== null && (
-            <select aria-label="Lesson" value={lessonId} onChange={(e) => setLessonId(e.target.value)}>
-              <option value="">All lessons</option>
+            <select aria-label={t('Lesson')} value={lessonId} onChange={(e) => setLessonId(e.target.value)}>
+              <option value="">{t('All lessons')}</option>
               {lessonsForLevel(level).map((l) => (
                 <option key={l.id} value={l.id}>
-                  Lesson {l.number}: {l.wordIds.slice(0, 3).map(textOfId).join(' ')}…
+                  {t('Lesson {0}: {1}…', l.number, l.wordIds.slice(0, 3).map(textOfId).join(' '))}
                 </option>
               ))}
             </select>
@@ -173,19 +174,19 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
         {!browsing ? (
           <p className="hint">{copy.all}</p>
         ) : error ? (
-          <p className="error">Couldn’t load words. Check your connection and try again.</p>
+          <p className="error">{t('Couldn’t load words. Check your connection and try again.')}</p>
         ) : !words ? (
-          <p className="hint">Loading words…</p>
+          <p className="hint">{t('Loading words…')}</p>
         ) : results.length === 0 ? (
-          <p className="hint">No words match “{query.trim()}”.</p>
+          <p className="hint">{t('No words match “{0}”.', query.trim())}</p>
         ) : (
           <>
             <div className="deck-editor__results-bar">
               <span className="muted">
-                {results.length > MAX_SHOWN ? `Showing ${MAX_SHOWN} of ${results.length}` : `${results.length} words`}
+                {results.length > MAX_SHOWN ? t('Showing {0} of {1}', MAX_SHOWN, results.length) : t('{0} words', results.length)}
               </span>
               <button className="btn btn-ghost" onClick={toggleAll}>
-                {allSelected ? 'Deselect all' : `Select all ${results.length}`}
+                {allSelected ? t('Deselect all') : t('Select all {0}', results.length)}
               </button>
             </div>
             <ul className="word-list">
@@ -213,10 +214,10 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
 
       <div className="deck-editor__actions">
         <button className="btn btn-primary" onClick={save} disabled={!trimmedName || selected.length === 0}>
-          Save deck
+          {t('Save deck')}
         </button>
         <Link to={path} className="btn">
-          Cancel
+          {t('Cancel')}
         </Link>
         {deckId &&
           (confirmingDelete ? (
@@ -228,20 +229,20 @@ function DeckForm({ vocab, deckId, initialName, initialWords }: FormProps) {
                   navigate(path);
                 }}
               >
-                Yes, delete deck
+                {t('Yes, delete deck')}
               </button>
               <button className="btn btn-ghost" onClick={() => setConfirmingDelete(false)}>
-                Keep it
+                {t('Keep it')}
               </button>
             </>
           ) : (
             <button className="btn btn-ghost" onClick={() => setConfirmingDelete(true)}>
-              Delete deck
+              {t('Delete deck')}
             </button>
           ))}
       </div>
       {(!trimmedName || selected.length === 0) && (
-        <p className="hint">{!trimmedName ? 'Give the deck a name to save it.' : 'Add at least one word to save the deck.'}</p>
+        <p className="hint">{!trimmedName ? t('Give the deck a name to save it.') : t('Add at least one word to save the deck.')}</p>
       )}
     </section>
   );

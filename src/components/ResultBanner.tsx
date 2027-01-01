@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { plural, t } from '../lib/i18n';
 
 interface Props {
   passed: boolean;
@@ -9,10 +10,10 @@ interface Props {
 }
 
 export function ResultBanner({ passed, mistakes, gaveUp = false, children }: Props) {
-  const title = gaveUp ? 'Here’s how it’s written' : passed ? (mistakes === 0 ? 'Perfect!' : 'Correct!') : 'Keep practicing';
+  const title = gaveUp ? t('Here’s how it’s written') : passed ? (mistakes === 0 ? t('Perfect!') : t('Correct!')) : t('Keep practicing');
   const detail = gaveUp
-    ? 'Watch the strokes. This word will come back soon.'
-    : `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}${passed ? '' : ' · this word will come back soon'}`;
+    ? t('Watch the strokes. This word will come back soon.')
+    : plural(mistakes, 'mistake') + (passed ? '' : t(' · this word will come back soon'));
 
   return (
     <div className={`result-banner ${passed ? 'is-pass' : 'is-fail'}`} role="status">

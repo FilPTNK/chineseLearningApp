@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { FinishScreen } from '../components/FinishScreen';
 import { Icon } from '../components/Icon';
 import { Loading } from '../components/Loading';
@@ -25,10 +26,10 @@ export default function SoundsPage() {
   return (
     <section className="page library sounds">
       <header className="page-head">
-        <h1>Sounds</h1>
-        <p>Tap to hear and compare. When you can tell them apart, try ten questions.</p>
+        <h1>{t('Sounds')}</h1>
+        <p>{t('Tap to hear and compare. When you can tell them apart, try ten questions.')}</p>
       </header>
-      <div className="sounds__sets" role="group" aria-label="Sounds to compare">
+      <div className="sounds__sets" role="group" aria-label={t('Sounds to compare')}>
         {SOUND_SETS.map((s) => (
           <button key={s.id} type="button" className={`btn${s === set ? ' is-active' : ''}`} aria-pressed={s === set} onClick={() => setParams({ set: s.id }, { replace: true })}>
             {s.title}
@@ -41,7 +42,7 @@ export default function SoundsPage() {
           {set.groups.map((group) => (
             <li key={group.join()}>
               {group.map((syllable) => (
-                <button key={syllable} type="button" className={`sound-key${playing?.syllable === syllable ? ' is-active' : ''}`} lang="zh-Latn" aria-label={`Play ${toPinyin(syllable)}`} onClick={() => void play(syllable)}>
+                <button key={syllable} type="button" className={`sound-key${playing?.syllable === syllable ? ' is-active' : ''}`} lang="zh-Latn" aria-label={t('Play {0}', toPinyin(syllable))} onClick={() => void play(syllable)}>
                   {tonesDiffer(group) && <ToneLine syllable={syllable} run={playing?.syllable === syllable ? playing.run : 0} />}
                   {toPinyin(syllable)}
                 </button>
@@ -49,9 +50,9 @@ export default function SoundsPage() {
             </li>
           ))}
         </ul>
-        {failed && <p role="alert">The sound couldn’t be played. Check your connection and try again.</p>}
+        {failed && <p role="alert">{t('The sound couldn’t be played. Check your connection and try again.')}</p>}
         <Link to={`/zh/sounds/${set.id}`} className="btn btn-primary btn-large">
-          Start ten questions
+          {t('Start ten questions')}
           <Icon name="arrow" />
         </Link>
       </article>
@@ -87,32 +88,32 @@ function SoundRound({ set }: { set: SoundSet }) {
     return (
       <FinishScreen
         kind="sounds"
-        title="Listening round complete"
+        title={t('Listening round complete')}
         score={result}
         actions={
           <>
             <button className="btn btn-primary btn-large" onClick={() => setRound(round + 1)}>
-              Another round
+              {t('Another round')}
             </button>
             <Link to={next ? `/zh/sounds?set=${next.id}` : back} className="btn btn-large">
-              {next ? `Next: ${next.title}` : 'Back to sounds'}
+              {next ? t('Next: {0}', next.title) : t('Back to sounds')}
             </Link>
           </>
         }
       />
     );
-  if (!questions) return <Loading label="Loading sounds…" />;
+  if (!questions) return <Loading label={t('Loading sounds…')} />;
   if (!questions.length)
     return (
       <section className="page quiz-page empty-state">
-        <h1>The sounds couldn’t be loaded</h1>
-        <p className="muted">Check your connection and try again.</p>
+        <h1>{t('The sounds couldn’t be loaded')}</h1>
+        <p className="muted">{t('Check your connection and try again.')}</p>
         <div className="button-row">
           <button className="btn btn-primary" onClick={() => setRound(round + 1)}>
-            Try again
+            {t('Try again')}
           </button>
           <Link to={back} className="btn">
-            Back to sounds
+            {t('Back to sounds')}
           </Link>
         </div>
       </section>

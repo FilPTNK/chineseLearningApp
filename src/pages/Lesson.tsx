@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { FinishScreen } from '../components/FinishScreen';
 import { Loading } from '../components/Loading';
 import { PromptCard } from '../components/PromptCard';
@@ -21,10 +22,10 @@ import { useWords } from '../state/useWords';
 type Step = 'intro' | 'strokes' | 'trace' | 'recall';
 
 const STEPS: { key: Step; label: string }[] = [
-  { key: 'intro', label: 'Watch' },
-  { key: 'strokes', label: 'Stroke by stroke' },
-  { key: 'trace', label: 'Trace' },
-  { key: 'recall', label: 'From memory' },
+  { key: 'intro', label: t('Watch') },
+  { key: 'strokes', label: t('Stroke by stroke') },
+  { key: 'trace', label: t('Trace') },
+  { key: 'recall', label: t('From memory') },
 ];
 
 export function LessonPage() {
@@ -33,9 +34,9 @@ export function LessonPage() {
   if (!lesson) {
     return (
       <section className="page">
-        <h1>Lesson not found</h1>
+        <h1>{t('Lesson not found')}</h1>
         <Link to="/zh/dictionary" className="btn">
-          Back to Dictionary
+          {t('Back to Dictionary')}
         </Link>
       </section>
     );
@@ -100,39 +101,38 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
     return (
       <FinishScreen
         kind="writing"
-        title="Lesson complete"
+        title={t('Lesson complete')}
         words={lesson.wordIds.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
         lang={lang}
         actions={
           <>
             <Link to={quizTo ?? `/${language}/practice`} className="btn btn-primary">
-              {quizTo ? 'Take the quiz' : 'Practice now'}
+              {quizTo ? t('Take the quiz') : t('Practice now')}
             </Link>
             {nextLesson && (
               <Link to={`${home}/${textOfId(nextLesson.id)}`} className="btn">
-                Next lesson →
+                {t('Next lesson →')}
               </Link>
             )}
             <Link to={home} className="btn btn-ghost">
-              All lessons
+              {t('All lessons')}
             </Link>
           </>
         }
       >
-        You learned {lesson.wordIds.length} words. They’re now in your review deck, so practice them over the next few days to make them
-        stick.
+        {t('You learned {0} words. They’re now in your review deck, so practice them over the next few days to make them stick.', lesson.wordIds.length)}
       </FinishScreen>
     );
   }
 
-  if (!word && !error) return <Loading label="Loading lesson…" />;
+  if (!word && !error) return <Loading label={t('Loading lesson…')} />;
   if (!word) {
     return (
       <section className="page empty-state">
-        <h1>Couldn’t load this lesson</h1>
-        <p className="muted">Check your connection and try again.</p>
+        <h1>{t('Couldn’t load this lesson')}</h1>
+        <p className="muted">{t('Check your connection and try again.')}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
-          Retry
+          {t('Retry')}
         </button>
       </section>
     );
@@ -144,19 +144,19 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
   return (
     <section className="page lesson">
       <header className="lesson__header">
-        <StudyLink to={`${home}?${language === 'zh' ? 'hsk' : 'level'}=${lesson.hsk}`} back>Dictionary</StudyLink>
-        <h1>{lesson.title}</h1>
+        <StudyLink to={`${home}?${language === 'zh' ? 'hsk' : 'level'}=${lesson.hsk}`} back>{t('Dictionary')}</StudyLink>
+        <h1>{t('{0} · Lesson {1}', vocab.levelName(lesson.hsk), lesson.number)}</h1>
         <p className="muted">
-          Word {wordIndex + 1} of {lesson.wordIds.length}
+          {t('Word {0} of {1}', wordIndex + 1, lesson.wordIds.length)}
         </p>
         {quizTo && (
           <Link to={quizTo} className="btn btn-small">
-            Word list and quiz
+            {t('Word list and quiz')}
           </Link>
         )}
       </header>
 
-      <nav className="word-chips" aria-label="Words in this lesson">
+      <nav className="word-chips" aria-label={t('Words in this lesson')}>
         {lesson.wordIds.map((id, i) => (
           <button
             key={id}
@@ -171,7 +171,7 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
         ))}
       </nav>
 
-      <ol className="steps" aria-label="Learning steps">
+      <ol className="steps" aria-label={t('Learning steps')}>
         {STEPS.map((s, i) => (
           <li key={s.key}>
             <button
@@ -187,18 +187,18 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
 
       <div className="lesson__body">
         <PromptCard word={word} language={language} showHanzi={step !== 'recall' || recallMistakes !== null} />
-        {radicalEntries.length > 0 && <a className="lesson-radical-link" href="#character-radicals">View radicals ↓</a>}
+        {radicalEntries.length > 0 && <a className="lesson-radical-link" href="#character-radicals">{t('View radicals ↓')}</a>}
 
         {step === 'intro' && (
           <>
             <WordWriter key={writerKey} ref={writerRef} hanzi={word.hanzi} mode="animate" showGrid={settings.showGrid} />
-            <p className="hint">Watch the stroke order. Each stroke is drawn in the order you should write it.</p>
+            <p className="hint">{t('Watch the stroke order. Each stroke is drawn in the order you should write it.')}</p>
             <div className="button-row">
               <button className="btn" onClick={() => writerRef.current?.replay()}>
-                ↻ Replay
+                {t('↻ Replay')}
               </button>
               <button className="btn btn-primary" onClick={() => goToStep('strokes')}>
-                Stroke by stroke →
+                {t('Stroke by stroke →')}
               </button>
             </div>
           </>
@@ -218,13 +218,13 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
               leniency={settings.leniency}
               onComplete={() => setTraced(true)}
             />
-            <p className="hint">Trace over the outline. The next stroke lights up if you miss.</p>
+            <p className="hint">{t('Trace over the outline. The next stroke lights up if you miss.')}</p>
             <div className="button-row">
               <button className="btn" onClick={() => goToStep('trace')}>
-                ↻ Again
+                {t('↻ Again')}
               </button>
               <button className={`btn${traced ? ' btn-primary' : ''}`} onClick={() => goToStep('recall')}>
-                Write from memory →
+                {t('Write from memory →')}
               </button>
             </div>
           </>
@@ -244,20 +244,20 @@ export function LessonFlow({ vocab, lesson, quizTo }: { vocab: VocabSource; less
             />
             {recallMistakes === null ? (
               <>
-                <p className="hint">Now write it without the outline.</p>
+                <p className="hint">{t('Now write it without the outline.')}</p>
                 <div className="button-row">
                   <button className="btn btn-ghost" onClick={() => goToStep('strokes')}>
-                    I need another look
+                    {t('I need another look')}
                   </button>
                 </div>
               </>
             ) : (
               <ResultBanner passed={isPass(recallMistakes, [...word.hanzi].filter((c) => c !== ' ').length)} mistakes={recallMistakes}>
                 <button className="btn" onClick={() => goToStep('recall')}>
-                  Try again
+                  {t('Try again')}
                 </button>
                 <button className="btn btn-primary" onClick={nextWord} autoFocus>
-                  {wordIndex + 1 < lesson.wordIds.length ? 'Next word →' : 'Finish lesson'}
+                  {wordIndex + 1 < lesson.wordIds.length ? t('Next word →') : t('Finish lesson')}
                 </button>
               </ResultBanner>
             )}

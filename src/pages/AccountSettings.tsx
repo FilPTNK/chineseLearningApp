@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { PasswordField, useAction } from '../components/AuthForm';
 import { Group, LinkRow, Row } from '../components/SettingsKit';
 import { MIN_PASSWORD } from '../lib/auth';
@@ -9,12 +10,12 @@ import { fetchPictures } from '../sync/pictures';
 import { useSync, type SyncStatus } from '../sync/SyncProvider';
 
 const STATUS_TEXT: Record<SyncStatus, string> = {
-  'local-only': 'Saved in this browser',
-  'signed-out': 'Not logged in',
-  syncing: 'Syncing…',
-  synced: 'All progress synced',
-  offline: 'Offline. Changes will sync when you’re back online.',
-  error: 'Sync failed. We’ll retry automatically.',
+  'local-only': t('Saved in this browser'),
+  'signed-out': t('Not logged in'),
+  syncing: t('Syncing…'),
+  synced: t('All progress synced'),
+  offline: t('Offline. Changes will sync when you’re back online.'),
+  error: t('Sync failed. We’ll retry automatically.'),
 };
 
 /** Logging in, syncing and everything that is kept about the learner. Name and pictures are changed on the profile. */
@@ -24,9 +25,9 @@ export function AccountSettings() {
     return (
       <Group>
         {enabled ? (
-          <LinkRow title="Account" detail="Progress is saved in this browser only. Log in to keep it on every device." to="/account" label="Log in" />
+          <LinkRow title={t('Account')} detail={t('Progress is saved in this browser only. Log in to keep it on every device.')} to="/account" label={t('Log in')} />
         ) : (
-          <Row title="Account" detail="Accounts aren’t set up on this site, so your progress is saved in this browser only." />
+          <Row title={t('Account')} detail={t('Accounts aren’t set up on this site, so your progress is saved in this browser only.')} />
         )}
         <ResetRow />
       </Group>
@@ -35,11 +36,11 @@ export function AccountSettings() {
   return (
     <>
       <Group>
-        <Row title="Email" detail={email} />
+        <Row title={t('Email')} detail={email} />
         <PasswordRow />
         <LogOutRow />
       </Group>
-      <h3 className="set-title">Your data</h3>
+      <h3 className="set-title">{t('Your data')}</h3>
       <Group>
         <SyncRow />
         <DownloadRow />
@@ -47,7 +48,7 @@ export function AccountSettings() {
         <DeleteRow />
       </Group>
       <p className="muted small">
-        How we handle it: <Link to="/privacy">Privacy policy</Link>
+        {t('How we handle it:')}{' '}<Link to="/privacy">{t('Privacy policy')}</Link>
       </p>
     </>
   );
@@ -55,17 +56,17 @@ export function AccountSettings() {
 
 function SyncRow() {
   const sync = useSync();
-  const time = sync.lastSyncedAt && new Date(sync.lastSyncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const time = sync.lastSyncedAt && new Date(sync.lastSyncedAt).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
   return (
     <Row
-      title="Sync"
+      title={t('Sync')}
       detail={
         <span className={`sync-status is-${sync.status}`} aria-live="polite">
           {STATUS_TEXT[sync.status]}
           {time && sync.status === 'synced' && <span className="muted"> · {time}</span>}
         </span>
       }
-      action={{ label: 'Sync now', onClick: sync.syncNow, disabled: sync.status === 'syncing' }}
+      action={{ label: t('Sync now'), onClick: sync.syncNow, disabled: sync.status === 'syncing' }}
     />
   );
 }
@@ -75,9 +76,9 @@ function LogOutRow() {
   const { busy, error, run } = useAction();
   return (
     <Row
-      title="Log out"
-      detail={error ? <span className="error" role="alert">{error}</span> : 'Your progress stays in your account.'}
-      action={{ label: busy ? 'Logging out…' : 'Log out', onClick: () => void run(sync.signOut), disabled: busy }}
+      title={t('Log out')}
+      detail={error ? <span className="error" role="alert">{error}</span> : t('Your progress stays in your account.')}
+      action={{ label: busy ? t('Logging out…') : t('Log out'), onClick: () => void run(sync.signOut), disabled: busy }}
     />
   );
 }
@@ -98,9 +99,9 @@ function DownloadRow() {
     });
   return (
     <Row
-      title="Download your data"
-      detail={error ? <span className="error" role="alert">{error}</span> : 'Progress, decks, settings and photos.'}
-      action={{ label: 'Download', name: 'Download my data', onClick: () => void download(), disabled: busy }}
+      title={t('Download your data')}
+      detail={error ? <span className="error" role="alert">{error}</span> : t('Progress, decks, settings and photos.')}
+      action={{ label: t('Download'), name: t('Download my data'), onClick: () => void download(), disabled: busy }}
     />
   );
 }
@@ -112,17 +113,17 @@ function ResetRow() {
   return (
     <Row
       danger
-      title="Reset progress"
+      title={t('Reset progress')}
       detail={
         step === 'done' ? (
-          <span className="set-row__saved" role="status">Progress erased.</span>
+          <span className="set-row__saved" role="status">{t('Progress erased.')}</span>
         ) : email ? (
-          'Starts you over on all your devices. Your account stays.'
+          t('Starts you over on all your devices. Your account stays.')
         ) : (
-          'Erases everything you have studied in this browser.'
+          t('Erases everything you have studied in this browser.')
         )
       }
-      action={{ label: 'Reset', name: 'Reset progress…', onClick: () => setStep('asking') }}
+      action={{ label: t('Reset'), name: t('Reset progress…'), onClick: () => setStep('asking') }}
     >
       {step === 'asking' && (
         <div className="button-row auth-form__actions">
@@ -133,10 +134,10 @@ function ResetRow() {
               setStep('done');
             }}
           >
-            Yes, erase all progress
+            {t('Yes, erase all progress')}
           </button>
           <button className="btn btn-ghost" autoFocus onClick={() => setStep(null)}>
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       )}
@@ -155,11 +156,11 @@ function DeleteRow() {
   return (
     <Row
       danger
-      title="Delete account"
-      detail="Erases your account and all its progress on every device. It can’t be undone."
+      title={t('Delete account')}
+      detail={t('Erases your account and all its progress on every device. It can’t be undone.')}
       action={{
-        label: 'Delete',
-        name: 'Delete account…',
+        label: t('Delete'),
+        name: t('Delete account…'),
         onClick: () => {
           setTyped('');
           setError(null);
@@ -176,7 +177,7 @@ function DeleteRow() {
           }}
         >
           <label className="auth-form__field">
-            <span>Type {CONFIRM_WORD} to confirm</span>
+            <span>{t('Type {0} to confirm', CONFIRM_WORD)}</span>
             <input type="text" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
           </label>
           {error && (
@@ -186,10 +187,10 @@ function DeleteRow() {
           )}
           <div className="button-row auth-form__actions">
             <button className="btn btn-danger" type="submit" disabled={busy || typed.trim() !== CONFIRM_WORD}>
-              {busy ? 'Deleting…' : 'Delete my account'}
+              {busy ? t('Deleting…') : t('Delete my account')}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setDeleting(false)} disabled={busy}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>
@@ -208,7 +209,7 @@ function PasswordRow() {
   const changePassword = (e: FormEvent) => {
     e.preventDefault();
     if (password.length < MIN_PASSWORD) {
-      setError(`Use at least ${MIN_PASSWORD} characters for your password.`);
+      setError(t('Use at least {0} characters for your password.', MIN_PASSWORD));
       return;
     }
     run(async () => {
@@ -220,11 +221,11 @@ function PasswordRow() {
 
   return (
     <Row
-      title="Password"
-      detail={saved && !changing ? <span className="set-row__saved" role="status">Password updated.</span> : 'Used to log in on any device.'}
+      title={t('Password')}
+      detail={saved && !changing ? <span className="set-row__saved" role="status">{t('Password updated.')}</span> : t('Used to log in on any device.')}
       action={{
-        label: 'Change',
-        name: 'Change password',
+        label: t('Change'),
+        name: t('Change password'),
         onClick: () => {
           setPassword('');
           setError(null);
@@ -236,12 +237,12 @@ function PasswordRow() {
       {changing && (
         <form className="auth-form" onSubmit={changePassword}>
           <PasswordField
-            label="New password"
+            label={t('New password')}
             value={password}
             onChange={setPassword}
             autoComplete="new-password"
             autoFocus
-            hint={`At least ${MIN_PASSWORD} characters.`}
+            hint={t('At least {0} characters.', MIN_PASSWORD)}
           />
           {error && (
             <p className="error" role="alert">
@@ -250,10 +251,10 @@ function PasswordRow() {
           )}
           <div className="button-row auth-form__actions">
             <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Save password'}
+              {busy ? t('Saving…') : t('Save password')}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setChanging(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </form>

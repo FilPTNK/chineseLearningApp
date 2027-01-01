@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { t } from './lib/i18n';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Icon, type IconName } from './components/Icon';
 import { Loading } from './components/Loading';
@@ -56,23 +57,23 @@ interface Destination {
   also?: string[];
 }
 
-const REWARDS: Destination = { path: '/rewards', label: 'Rewards', icon: 'trophy', due: 'rewards' };
+const REWARDS: Destination = { path: '/rewards', label: t('Rewards'), icon: 'trophy', due: 'rewards' };
 
 const NAV: Record<Language, Destination[]> = {
   zh: [
-    { path: '/zh', label: 'Home', icon: 'home', end: true, narrow: true },
-    { path: '/zh/plan', label: 'Plan', icon: 'calendar', wide: true },
-    { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review', '/zh/sounds'] },
-    { path: '/zh/dictionary', label: 'Dictionary', icon: 'search', due: 'writing', also: ['/zh/practice'] },
-    { path: '/zh/flashcards', label: 'Flashcards', icon: 'cards' },
+    { path: '/zh', label: t('Home'), icon: 'home', end: true, narrow: true },
+    { path: '/zh/plan', label: t('Plan'), icon: 'calendar', wide: true },
+    { path: '/zh/lessons', label: t('Lessons'), icon: 'book', due: 'course', also: ['/zh/review', '/zh/sounds'] },
+    { path: '/zh/dictionary', label: t('Dictionary'), icon: 'search', due: 'writing', also: ['/zh/practice'] },
+    { path: '/zh/flashcards', label: t('Flashcards'), icon: 'cards' },
     REWARDS,
   ],
   ko: [
-    { path: '/ko', label: 'Home', icon: 'home', end: true, narrow: true },
-    { path: '/ko/plan', label: 'Plan', icon: 'calendar', wide: true },
-    { path: '/ko/lessons', label: 'Lessons', icon: 'book', due: 'ko', also: ['/ko/review'] },
-    { path: '/ko/dictionary', label: 'Dictionary', icon: 'search', also: ['/ko/practice'] },
-    { path: '/ko/flashcards', label: 'Flashcards', icon: 'cards' },
+    { path: '/ko', label: t('Home'), icon: 'home', end: true, narrow: true },
+    { path: '/ko/plan', label: t('Plan'), icon: 'calendar', wide: true },
+    { path: '/ko/lessons', label: t('Lessons'), icon: 'book', due: 'ko', also: ['/ko/review'] },
+    { path: '/ko/dictionary', label: t('Dictionary'), icon: 'search', also: ['/ko/practice'] },
+    { path: '/ko/flashcards', label: t('Flashcards'), icon: 'cards' },
     REWARDS,
   ],
 };
@@ -105,7 +106,7 @@ function ScrollToTop() {
 /** Sun/moon button that flips between light and dark. */
 function ThemeToggle() {
   const dark = useTheme() === 'dark';
-  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  const label = dark ? t('Switch to light mode') : t('Switch to dark mode');
   return (
     <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
       {/* Shows the mode you'd switch to: a sun at night, a crescent moon by day. */}
@@ -116,7 +117,7 @@ function ThemeToggle() {
 
 function LanguageSwitch({ current }: { current: Language }) {
   return (
-    <nav className="lang-switch" aria-label="Choose a language">
+    <nav className="lang-switch" aria-label={t('Choose a language')}>
       {LANGUAGES.map((lang) => {
         const info = LANGUAGE_INFO[lang];
         return (
@@ -133,7 +134,7 @@ function LanguageSwitch({ current }: { current: Language }) {
 }
 
 function Lazy({ children, label }: { children: ReactNode; label: string }) {
-  return <Suspense fallback={<Loading label={`Loading ${label}…`} />}>{children}</Suspense>;
+  return <Suspense fallback={<Loading label={t('Loading {0}…', label)} />}>{children}</Suspense>;
 }
 
 /** The first visit shows the language picker; after that the root opens the language used last. */
@@ -181,14 +182,14 @@ export function App() {
     <div className={`app app--${language}${immersive ? ' is-immersive' : ''}`}>
       <ScrollToTop />
       <header className="topbar">
-        <Link to={showNav ? `/${language}` : '/'} className="brand" title={showNav ? 'Home' : undefined} aria-current={showNav && pathname === `/${language}` ? 'page' : undefined}>
+        <Link to={showNav ? `/${language}` : '/'} className="brand" title={showNav ? t('Home') : undefined} aria-current={showNav && pathname === `/${language}` ? 'page' : undefined}>
           <span className="brand__seal">
             <Logo />
           </span>
           <span className="brand__name">{APP_NAME}</span>
         </Link>
         {showNav && (
-          <nav className="nav" aria-label="Learning">
+          <nav className="nav" aria-label={t('Learning')}>
             {NAV[language].map(({ path, label, icon, end, due: deck, also, wide, narrow }) => {
               const due = deck ? dueCounts[deck] : 0;
               const content = (
@@ -213,17 +214,17 @@ export function App() {
         )}
         <div className="topbar__end">
           {showNav && <LanguageSwitch current={language} />}
-          <nav className="topbar__tools" aria-label="Personal">
+          <nav className="topbar__tools" aria-label={t('Personal')}>
             <ThemeToggle />
-            <NavLink to="/settings" className="topbar__link topbar__link--icon" aria-label="Settings" title="Settings">
+            <NavLink to="/settings" className="topbar__link topbar__link--icon" aria-label={t('Settings')} title={t('Settings')}>
               <Icon name="gear" />
             </NavLink>
             {sync.enabled && (
               <NavLink
                 to="/account"
                 className="topbar__link topbar__account"
-                aria-label={sync.email ? 'Account' : 'Log in'}
-                title={sync.displayName ?? sync.email ?? 'Log in'}
+                aria-label={sync.email ? t('Account') : t('Log in')}
+                title={sync.displayName ?? sync.email ?? t('Log in')}
               >
                 <Icon name="user" />
               </NavLink>
@@ -237,14 +238,14 @@ export function App() {
             <Route path="/" element={<RootRoute />} />
 
             <Route path="/zh" element={<HomePage />} />
-            <Route path="/zh/lessons" element={<Lazy label="lessons"><LessonsPage /></Lazy>} />
-            <Route path="/zh/lessons/:slug" element={<Lazy label="lesson"><ChineseLessonPage /></Lazy>} />
-            <Route path="/zh/plan" element={<Lazy label="your plan"><StudyPlanPage key="zh" language="zh" /></Lazy>} />
-            <Route path="/zh/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage key="zh" language="zh" /></Lazy>} />
-            <Route path="/zh/review" element={<Lazy label="review"><LessonReviewPage /></Lazy>} />
-            <Route path="/zh/sounds" element={<Lazy label="sounds"><SoundsPage /></Lazy>} />
-            <Route path="/zh/sounds/:set" element={<Lazy label="sounds"><SoundRoundPage /></Lazy>} />
-            <Route path="/zh/dictionary/:lessonId" element={<Lazy label="lesson"><LessonPage /></Lazy>} />
+            <Route path="/zh/lessons" element={<Lazy label={t('lessons')}><LessonsPage /></Lazy>} />
+            <Route path="/zh/lessons/:slug" element={<Lazy label={t('lesson')}><ChineseLessonPage /></Lazy>} />
+            <Route path="/zh/plan" element={<Lazy label={t('your plan')}><StudyPlanPage key="zh" language="zh" /></Lazy>} />
+            <Route path="/zh/plan/settings" element={<Lazy label={t('your plan')}><StudyPlanSettingsPage key="zh" language="zh" /></Lazy>} />
+            <Route path="/zh/review" element={<Lazy label={t('review')}><LessonReviewPage /></Lazy>} />
+            <Route path="/zh/sounds" element={<Lazy label={t('sounds')}><SoundsPage /></Lazy>} />
+            <Route path="/zh/sounds/:set" element={<Lazy label={t('sounds')}><SoundRoundPage /></Lazy>} />
+            <Route path="/zh/dictionary/:lessonId" element={<Lazy label={t('lesson')}><LessonPage /></Lazy>} />
             <Route path="/zh/dictionary" element={<DictionaryPage />} />
             {/* Vocabulary and Radicals became the Dictionary. */}
             <Route path="/zh/vocabulary/*" element={<DictionaryRedirect />} />
@@ -256,22 +257,22 @@ export function App() {
             <Route path="/zh/flashcards/decks/new" element={<DeckEditorPage />} />
             <Route path="/zh/flashcards/decks/:deckId" element={<DeckEditorPage />} />
 
-            <Route path="/ko" element={<Lazy label="home page"><KoreanHomePage /></Lazy>} />
-            <Route path="/ko/lessons" element={<Lazy label="lessons"><KoreanLessonsPage /></Lazy>} />
-            <Route path="/ko/lessons/:slug" element={<Lazy label="lesson"><KoreanUnitPage /></Lazy>} />
-            <Route path="/ko/review" element={<Lazy label="review"><KoreanReviewPage /></Lazy>} />
-            <Route path="/ko/plan" element={<Lazy label="your plan"><StudyPlanPage key="ko" language="ko" /></Lazy>} />
-            <Route path="/ko/plan/settings" element={<Lazy label="your plan"><StudyPlanSettingsPage key="ko" language="ko" /></Lazy>} />
-            <Route path="/ko/practice" element={<Lazy label="practice"><KoreanPracticePage /></Lazy>} />
-            <Route path="/ko/dictionary" element={<Lazy label="dictionary"><KoreanDictionaryPage /></Lazy>} />
+            <Route path="/ko" element={<Lazy label={t('home page')}><KoreanHomePage /></Lazy>} />
+            <Route path="/ko/lessons" element={<Lazy label={t('lessons')}><KoreanLessonsPage /></Lazy>} />
+            <Route path="/ko/lessons/:slug" element={<Lazy label={t('lesson')}><KoreanUnitPage /></Lazy>} />
+            <Route path="/ko/review" element={<Lazy label={t('review')}><KoreanReviewPage /></Lazy>} />
+            <Route path="/ko/plan" element={<Lazy label={t('your plan')}><StudyPlanPage key="ko" language="ko" /></Lazy>} />
+            <Route path="/ko/plan/settings" element={<Lazy label={t('your plan')}><StudyPlanSettingsPage key="ko" language="ko" /></Lazy>} />
+            <Route path="/ko/practice" element={<Lazy label={t('practice')}><KoreanPracticePage /></Lazy>} />
+            <Route path="/ko/dictionary" element={<Lazy label={t('dictionary')}><KoreanDictionaryPage /></Lazy>} />
             <Route path="/ko/vocabulary/*" element={<DictionaryRedirect />} />
-            <Route path="/ko/dictionary/:lessonId" element={<Lazy label="words"><KoreanWordsPage /></Lazy>} />
-            <Route path="/ko/flashcards/*" element={<Lazy label="flashcards"><KoreanFlashcardsPage /></Lazy>} />
+            <Route path="/ko/dictionary/:lessonId" element={<Lazy label={t('words')}><KoreanWordsPage /></Lazy>} />
+            <Route path="/ko/flashcards/*" element={<Lazy label={t('flashcards')}><KoreanFlashcardsPage /></Lazy>} />
             {/* The chart is now the first tab of the Dictionary. */}
             <Route path="/ko/chart" element={<Navigate to="/ko/dictionary" replace />} />
 
-            <Route path="/rewards" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
-            <Route path="/rewards/:tab" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
+            <Route path="/rewards" element={<Lazy label={t('rewards')}><RewardsPage /></Lazy>} />
+            <Route path="/rewards/:tab" element={<Lazy label={t('rewards')}><RewardsPage /></Lazy>} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings/:section" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />
@@ -286,9 +287,9 @@ export function App() {
         </ErrorBoundary>
       </main>
       <footer className="footer">
-        <Link to="/about">About &amp; credits</Link>
-        <Link to="/privacy">Privacy</Link>
-        <Link to="/terms">Terms</Link>
+        <Link to="/about">{t('About & credits')}</Link>
+        <Link to="/privacy">{t('Privacy')}</Link>
+        <Link to="/terms">{t('Terms')}</Link>
       </footer>
     </div>
   );

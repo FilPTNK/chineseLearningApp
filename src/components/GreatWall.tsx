@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { laneX, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
 import { Lightstick, Stage } from './Concert';
 import { LessonTower } from './LessonTower';
@@ -38,7 +39,7 @@ export function GreatWall({ units, lang, concert = false }: Props) {
                     <b>
                       {done}/{unit.stops.length}
                     </b>{' '}
-                    done
+                    {t('done')}
                   </p>
                 </div>
               </div>
@@ -112,10 +113,10 @@ function Stop({ stop, x, lang, concert }: { stop: RoadmapStop; x: number; lang: 
           <span className="road__sub" lang={lang}>
             {stop.sub}
           </span>
-          {stop.state === 'done' && <span className="visually-hidden">Done</span>}
+          {stop.state === 'done' && <span className="visually-hidden">{t('Done')}</span>}
           {stop.state !== 'done' && stop.parts && stop.parts.done > 0 && (
             <span className="wall__parts">
-              {stop.parts.done} of {stop.parts.total} parts done
+              {t('{0} of {1} parts done', stop.parts.done, stop.parts.total)}
             </span>
           )}
           {stop.state === 'next' && <span className="road__start">{stop.action}</span>}

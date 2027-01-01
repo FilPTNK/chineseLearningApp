@@ -1,5 +1,6 @@
 import type { CharacterJson } from 'hanzi-writer';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { t } from '../lib/i18n';
 import type { CharPart } from '../data/chinese/characters';
 import type { CourseWord } from '../lib/course';
 import { loadCharData, loadedCharData } from '../lib/hanzi';
@@ -88,17 +89,14 @@ function PartCards({ scene }: { scene: Extract<Scene, { kind: 'part' | 'merge' |
   );
 }
 
-/** Pinyin, then the meaning in Vietnamese and, for a whole word, in English. */
-function Meaning({ roman, vi, en }: { roman: string; vi?: string; en?: string }) {
+/** Pinyin, then the meaning. Characters inside a word are explained in Vietnamese only. */
+function Meaning({ roman, text, vi }: { roman: string; text: string; vi: boolean }) {
   return (
     <div className="player__info">
       <p className="player__pinyin">{roman}</p>
-      {vi && (
-        <p className="player__meaning" lang="vi">
-          {vi}
-        </p>
-      )}
-      {en && <p className={vi ? 'muted' : 'player__meaning'}>{en}</p>}
+      <p className="player__meaning" lang={vi ? 'vi' : undefined}>
+        {text}
+      </p>
     </div>
   );
 }
@@ -110,7 +108,7 @@ function WordCard({ word }: { word: CourseWord }) {
       <p className="player__hanzi" lang="zh-Hans">
         {word.text}
       </p>
-      <Meaning roman={word.roman} vi={note?.vi} en={word.en} />
+      <Meaning roman={word.roman} text={word.en} vi={Boolean(word.also)} />
       {note?.sum && (
         <p className="player__sum" lang="vi">
           {note.sum}
@@ -160,9 +158,9 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
       </div>
       <div className="player__notes">
         {single && (scene.kind === 'write' || scene.kind === 'recall') ? (
-          <Meaning roman={word.roman} vi={wordNote(word.text)?.vi} en={word.en} />
+          <Meaning roman={word.roman} text={word.en} vi={Boolean(word.also)} />
         ) : (
-          scene.kind === 'write' && scene.note && <Meaning roman={scene.note.pinyin} vi={scene.note.meaning} />
+          scene.kind === 'write' && scene.note && <Meaning roman={scene.note.pinyin} text={scene.note.meaning} vi />
         )}
         {(scene.kind === 'part' || scene.kind === 'merge' || scene.kind === 'recall') && <PartCards scene={scene} />}
         <p className={`player__caption${scene.caption.includes('\n') ? ' is-long' : ''}`} lang="vi" aria-live="polite">
@@ -173,7 +171,7 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
       <PlayerControls playback={playback} say={word.text} />
       {recalled && (
         <button type="button" className="btn btn-ghost btn-small player__full" onClick={() => { setFull(true); replay(); }}>
-          Show the full breakdown
+          {t('Show the full breakdown')}
         </button>
       )}
       {more && <MoreAbout key={scene.char} char={scene.char} more={more} playback={playback} />}

@@ -1,6 +1,7 @@
 // Small hand-rolled SVG charts for the dashboard. Colors come from the --chart-*
 // tokens in global.css (validated for light and dark), never from data order.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { locale, t } from '../lib/i18n';
 
 /** Tracks an element's content width so charts can lay out in real pixels. */
 function useWidth<T extends HTMLElement>(fallback = 320): [RefObject<T | null>, number] {
@@ -60,7 +61,7 @@ export function ChartCard({ title, subtitle, table, className = '', children }: 
       {children}
       {table && (
         <details className="chart-card__table">
-          <summary>View as table</summary>
+          <summary>{t('View as table')}</summary>
           <table>
             <thead>
               <tr>
@@ -73,7 +74,7 @@ export function ChartCard({ title, subtitle, table, className = '', children }: 
               {table.rows.map((row, i) => (
                 <tr key={i}>
                   {row.map((cell, j) => (
-                    <td key={j}>{typeof cell === 'number' ? cell.toLocaleString() : cell}</td>
+                    <td key={j}>{typeof cell === 'number' ? cell.toLocaleString(locale()) : cell}</td>
                   ))}
                 </tr>
               ))}
@@ -140,7 +141,7 @@ export function ColumnChart({ data, unit, goal, height = 170, ariaLabel }: Colum
       : {
           x: Math.min(Math.max(xCenter(active), 60), width - 60),
           y: y(data[active].value) - 8,
-          value: `${data[active].value.toLocaleString()} ${data[active].value === 1 ? unit.replace(/s$/, '') : unit}`,
+          value: `${data[active].value.toLocaleString(locale())} ${data[active].value === 1 ? t(unit.replace(/s$/, '')) : t(unit)}`,
           label: data[active].label,
         };
 
@@ -168,7 +169,7 @@ export function ColumnChart({ data, unit, goal, height = 170, ariaLabel }: Colum
           <g key={t}>
             <line className={t === 0 ? 'chart-axis' : 'chart-grid'} x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} />
             <text className="chart-tick" x={M.left - 6} y={y(t)} dy="0.32em" textAnchor="end">
-              {t.toLocaleString()}
+              {t.toLocaleString(locale())}
             </text>
           </g>
         ))}
@@ -274,14 +275,14 @@ export function DonutChart({ segments, centerLabel }: { segments: Segment[]; cen
         <div className="donut__center" aria-hidden="true">
           {shown ? (
             <>
-              <strong>{shown.value.toLocaleString()}</strong>
+              <strong>{shown.value.toLocaleString(locale())}</strong>
               <span>
                 {shown.label} · {pct(shown.value)}%
               </span>
             </>
           ) : (
             <>
-              <strong>{total.toLocaleString()}</strong>
+              <strong>{total.toLocaleString(locale())}</strong>
               <span>{centerLabel}</span>
             </>
           )}
@@ -301,7 +302,7 @@ export function DonutChart({ segments, centerLabel }: { segments: Segment[]; cen
               {s.note && <span className="legend__note">{s.note}</span>}
             </span>
             <span className="legend__value">
-              {s.value.toLocaleString()} <span className="legend__pct">{pct(s.value)}%</span>
+              {s.value.toLocaleString(locale())} <span className="legend__pct">{pct(s.value)}%</span>
             </span>
           </li>
         ))}
@@ -331,7 +332,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
         ))}
         <li>
           <span className="legend__swatch legend__swatch--track" />
-          Not started
+          {t('Not started')}
         </li>
       </ul>
       <ul className="progress-rows">
@@ -344,7 +345,7 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
               <span
                 className="progress-row__bar"
                 role="img"
-                aria-label={`${row.label}: ${done} of ${row.total} words (${summary})`}
+                aria-label={t('{0}: {1} of {2} words ({3})', row.label, done, row.total, summary)}
               >
                 {row.parts.map((p) =>
                   p.value > 0 ? (
@@ -352,13 +353,13 @@ export function ProgressBars({ rows }: { rows: ProgressRow[] }) {
                       key={p.label}
                       className="progress-row__part"
                       style={{ width: `${(p.value / row.total) * 100}%`, background: p.color }}
-                      title={`${p.label}: ${p.value.toLocaleString()}`}
+                      title={`${p.label}: ${p.value.toLocaleString(locale())}`}
                     />
                   ) : null,
                 )}
               </span>
               <span className="progress-row__value">
-                {done.toLocaleString()} <span className="muted">/ {row.total.toLocaleString()}</span>
+                {done.toLocaleString(locale())} <span className="muted">/ {row.total.toLocaleString(locale())}</span>
               </span>
             </li>
           );
@@ -377,7 +378,7 @@ export interface HeatCell {
 }
 
 const CELL_GAP = 3;
-const WEEKDAYS = ['Mon', '', 'Wed', '', 'Fri', '', ''];
+const WEEKDAYS = [t('Mon'), '', t('Wed'), '', t('Fri'), '', ''];
 
 /** Calendar heatmap: one column per week, Monday at the top. */
 export function Heatmap({
@@ -431,7 +432,7 @@ export function Heatmap({
                   setTip({
                     x: Math.min(Math.max(left + w * (CELL + CELL_GAP) + CELL / 2, 60), width - 60),
                     y: top + d * (CELL + CELL_GAP) - 4,
-                    value: `${cell.value.toLocaleString()} ${cell.value === 1 ? unit.replace(/s$/, '') : unit}`,
+                    value: `${cell.value.toLocaleString(locale())} ${cell.value === 1 ? t(unit.replace(/s$/, '')) : t(unit)}`,
                     label: cell.label,
                   })
                 }

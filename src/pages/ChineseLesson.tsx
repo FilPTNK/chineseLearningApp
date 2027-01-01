@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { CourseLessonFlow } from '../components/CourseLesson';
 import { Loading } from '../components/Loading';
 import { PartLessonFlow } from '../components/PartLesson';
@@ -35,15 +36,15 @@ export default function ChineseLessonPage() {
     const Flow = SPLIT_LEVELS.has(unitOfLesson(course, lesson).level) ? PartLessonFlow : CourseLessonFlow;
     return <Flow key={lesson.id} course={course} lesson={lesson} />;
   }
-  if (!failed) return <Loading label="Loading lesson…" />;
+  if (!failed) return <Loading label={t('Loading lesson…')} />;
   return (
     <section className="page quiz-page">
       <Link to="/zh/lessons" className="back-link">
-        ← All lessons
+        {t('← All lessons')}
       </Link>
-      <p role="alert">This lesson couldn’t be loaded. Check your connection and try again.</p>
+      <p role="alert">{t('This lesson couldn’t be loaded. Check your connection and try again.')}</p>
       <button className="btn btn-primary" onClick={() => setTries((t) => t + 1)}>
-        Try again
+        {t('Try again')}
       </button>
     </section>
   );

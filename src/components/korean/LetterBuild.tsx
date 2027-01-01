@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { t } from '../../lib/i18n';
 import { JAMO } from '../../lib/jamo';
 import { Icon } from '../Icon';
 
@@ -30,12 +31,12 @@ function Glyph({ text, accent = [], animate = [], size = 'large' }: { text: stri
 /** Describes the build for screen readers, e.g. "ㅑ is ㅏ with one more stroke." */
 function description(text: string): string {
   const shape = JAMO[text];
-  if (!shape?.from) return `How to write ${text}, stroke by stroke.`;
-  if (shape.how === 'combine') return `${text} is ${shape.from} and ${shape.with} side by side.`;
-  if (shape.how === 'double') return `${text} is ${shape.from} written twice.`;
-  if (shape.how === 'pair') return `${text} is the aspirated partner of ${shape.from}.`;
+  if (!shape?.from) return t('How to write {0}, stroke by stroke.', text);
+  if (shape.how === 'combine') return t('{0} is {1} and {2} side by side.', text, shape.from, shape.with);
+  if (shape.how === 'double') return t('{0} is {1} written twice.', text, shape.from);
+  if (shape.how === 'pair') return t('{0} is the aspirated partner of {1}.', text, shape.from);
   const added = shape.added?.length ?? 0;
-  return `${text} is ${shape.from} with ${added === 1 ? 'one more stroke' : `${added} more strokes`}.`;
+  return t('{0} is {1} with {2}.', text, shape.from, added === 1 ? t('one more stroke') : t('{0} more strokes', added));
 }
 
 /**
@@ -74,7 +75,7 @@ export function LetterBuild({ text }: { text: string }) {
       {shape.note && <figcaption className="letter-build__note">{shape.note}</figcaption>}
       <button type="button" className="btn btn-soft letter-build__replay" onClick={() => setRun(run + 1)}>
         <Icon name="pen" />
-        Watch again
+        {t('Watch again')}
       </button>
     </figure>
   );

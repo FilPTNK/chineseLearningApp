@@ -17,6 +17,8 @@ export interface HangulItem {
   say: string;
   /** What a word means, for syllable and word units. */
   meaning?: string;
+  /** The English meaning, when `meaning` is Vietnamese. */
+  also?: string;
   /** A real word with this letter or block in it: what its sound button plays. `ahead` when it has letters not taught yet, so it is never asked. */
   example?: { word: string; roman: string; meaning: string; ahead?: boolean };
 }

@@ -98,7 +98,6 @@ test('writes with Apple Pencil while a palm rests on the screen', async ({ page,
   await expect(page.getByRole('status')).toContainText('Perfect!');
 
   await page.goto('/settings/learning');
-  await page.getByText('Advanced writing options').click();
   await expect(page.getByRole('checkbox', { name: 'Write with Apple Pencil only' })).toBeChecked();
 });
 
@@ -111,15 +110,13 @@ test('keeps what is chosen in Settings', async ({ page, isMobile }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   if (isMobile) await page.locator('.set-back').click();
   await page.getByRole('link', { name: /^Learning/ }).click();
-  await page.getByRole('radio', { name: '20 a day' }).check();
-  await page.getByText('Advanced writing options').click();
+  await page.getByRole('radio', { name: 'Strict' }).check();
   await page.getByRole('radio', { name: 'After 2 misses' }).press('ArrowRight');
   // The whole line is the switch, not only the small control (its label lies over the text, hence force).
   await page.getByText('Guide lines in the writing box.').click({ force: true });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('radio', { name: '20 a day' })).toBeChecked();
-  await page.getByText('Advanced writing options').click();
+  await expect(page.getByRole('radio', { name: 'Strict' })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'After 3 misses' })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Practice grid' })).not.toBeChecked();
 
@@ -681,20 +678,24 @@ test('keeps the story of 对 closed until it is opened, and waits while it is re
 });
 
 test('takes a character apart like a short video', async ({ page }) => {
+  // The app and the meanings follow the language chosen in Settings.
+  await page.goto('/settings/general');
+  await page.getByRole('radio', { name: 'Tiếng Việt' }).click();
+  await expect(page.getByRole('heading', { name: 'Chung' })).toBeVisible();
   await page.goto('/zh/lessons/to-be');
-  while (!(await page.getByText('Word 3 of 3').isVisible())) await page.getByRole('button', { name: /^Next (word|radical)$/ }).click();
+  while (!(await page.getByText('Từ 3 / 3').isVisible())) await page.getByRole('button', { name: /^(Từ|Bộ thủ) tiếp theo$/ }).click();
 
   // 他 plays by itself: writing with its meaning, then each part in red.
   await expect(page.locator('.player__meaning')).toHaveText('anh ấy, ông ấy');
   await expect(page.getByText(/Bộ rén \(亻\): phần gợi nghĩa/)).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.player__stroke.is-lit')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Next scene' }).click();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  await page.getByRole('button', { name: 'Cảnh sau' }).click();
   await expect(page.locator('.player__stroke.is-lit')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Next scene' }).click();
+  await page.getByRole('button', { name: 'Cảnh sau' }).click();
   await expect(page.locator('.player__piece')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: 'Next scene' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Watch again' }).click();
+  await expect(page.getByRole('button', { name: 'Cảnh sau' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Xem lại' }).click();
   await expect(page.locator('.player__meaning')).toHaveText('anh ấy, ông ấy');
 });
 

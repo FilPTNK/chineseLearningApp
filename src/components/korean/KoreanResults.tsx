@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { plural, t } from '../../lib/i18n';
 import { loadKoreanDictionary, searchKorean, searchLetters, topikLessonOf, unitOfLetter } from '../../lib/koreanDictionary';
 import { KOREAN_VOCAB } from '../../lib/koreanVocab';
 import { textOfId } from '../../lib/language';
@@ -7,7 +8,6 @@ import type { Word } from '../../lib/types';
 import { WordRow } from '../DictionaryResults';
 
 const SHOWN = 30;
-const count = (n: number, one: string) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`;
 
 /** Words and letters that match a search. */
 export function KoreanResults({ query }: { query: string }) {
@@ -32,11 +32,11 @@ export function KoreanResults({ query }: { query: string }) {
   return (
     <div className="dictionary__results">
       <p className="muted" role="status">
-        {words ? `${count(found.length, 'word')} and ${count(letters.length, 'letter')}` : error ? count(letters.length, 'letter') : 'Searching…'}
+        {words ? t('{0} and {1}', plural(found.length, 'word'), plural(letters.length, 'letter')) : error ? plural(letters.length, 'letter') : t('Searching…')}
       </p>
       {letters.length > 0 && (
-        <section aria-label="Letters">
-          <h2>Letters</h2>
+        <section aria-label={t('Letters')}>
+          <h2>{t('Letters')}</h2>
           <ul className="word-rows">
             {letters.map((l) => (
               <li key={l.id} className="word-row">
@@ -49,7 +49,7 @@ export function KoreanResults({ query }: { query: string }) {
                 </div>
                 <div className="word-row__actions">
                   <Link className="btn btn-ghost" to={`/ko/lessons/${unitOfLetter(l.id)!.slug}`}>
-                    Learn it
+                    {t('Learn it')}
                   </Link>
                 </div>
               </li>
@@ -59,15 +59,15 @@ export function KoreanResults({ query }: { query: string }) {
       )}
       {error && (
         <div role="alert">
-          <p>Couldn’t load the words. Check your connection.</p>
+          <p>{t('Couldn’t load the words. Check your connection.')}</p>
           <button type="button" className="btn" onClick={() => setAttempt(attempt + 1)}>
-            Try again
+            {t('Try again')}
           </button>
         </div>
       )}
       {found.length > 0 && (
-        <section aria-label="Words">
-          <h2>Words</h2>
+        <section aria-label={t('Words')}>
+          <h2>{t('Words')}</h2>
           <ul className="word-rows">
             {found.slice(0, shown.words).map((w) => {
               const lesson = topikLessonOf(w.id);
@@ -84,12 +84,12 @@ export function KoreanResults({ query }: { query: string }) {
           </ul>
           {found.length > shown.words && (
             <button type="button" className="btn" onClick={() => setShown({ ...shown, words: shown.words + SHOWN })}>
-              Show more words
+              {t('Show more words')}
             </button>
           )}
         </section>
       )}
-      {words && !found.length && !letters.length && <p>Nothing matches “{query}”. Try Hangul, how it sounds, or a meaning in English.</p>}
+      {words && !found.length && !letters.length && <p>{t('Nothing matches “{0}”. Try Hangul, how it sounds, or a meaning in English.', query)}</p>}
     </div>
   );
 }

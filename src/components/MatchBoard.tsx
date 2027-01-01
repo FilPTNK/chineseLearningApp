@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '../lib/i18n';
 import type { MatchPair } from '../lib/hangulQuiz';
 import { playSfx } from '../lib/sfx';
 
@@ -64,7 +65,7 @@ export function MatchBoard({ pairs, meanings, lang, onDone }: Props) {
   });
 
   const column = (side: Side, labels: string[]) => (
-    <div className="match__column" role="group" aria-label={side === 'word' ? 'Words' : 'Meanings'}>
+    <div className="match__column" role="group" aria-label={side === 'word' ? t('Words') : t('Meanings')}>
       {labels.map((label, at) => {
         const done = isFound({ side, at });
         const isChosen = chosen?.side === side && chosen.at === at;
@@ -81,7 +82,7 @@ export function MatchBoard({ pairs, meanings, lang, onDone }: Props) {
           >
             <kbd aria-hidden="true">{side === 'word' ? at + 1 : pairs.length + at + 1}</kbd>
             {label}
-            {done && <span className="visually-hidden">matched</span>}
+            {done && <span className="visually-hidden">{t('matched')}</span>}
           </button>
         );
       })}
@@ -97,7 +98,7 @@ export function MatchBoard({ pairs, meanings, lang, onDone }: Props) {
       </div>
       {!allFound && (
         <p className="quiz__hint match__status" role="status">
-          {wrong ? 'Not a pair. Try again.' : found.length ? `${found.length} of ${pairs.length} matched` : 'Pick a word, then its meaning.'}
+          {wrong ? t('Not a pair. Try again.') : found.length ? t('{0} of {1} matched', found.length, pairs.length) : t('Pick a word, then its meaning.')}
         </p>
       )}
     </>

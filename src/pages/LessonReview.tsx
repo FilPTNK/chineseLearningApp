@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { Loading } from '../components/Loading';
 import { REVIEW_SIZE, ReviewRound } from '../components/ReviewRound';
 import { loadCards } from '../lib/chineseCourse';
@@ -49,12 +50,12 @@ export default function LessonReviewPage() {
   }, [round]);
 
   if (!questions) {
-    if (!failed) return <Loading label="Loading review…" />;
+    if (!failed) return <Loading label={t('Loading review…')} />;
     return (
       <section className="page quiz-page">
-        <p role="alert">Your review couldn’t be loaded. Check your connection and try again.</p>
+        <p role="alert">{t('Your review couldn’t be loaded. Check your connection and try again.')}</p>
         <button className="btn btn-primary" onClick={() => setRound((r) => r + 1)}>
-          Try again
+          {t('Try again')}
         </button>
       </section>
     );
@@ -65,7 +66,7 @@ export default function LessonReviewPage() {
       language="zh"
       questions={questions}
       hasCards={Object.keys(cards).length > 0}
-      emptyHint="Finish a lesson to add its words and pattern to your review deck."
+      emptyHint={t('Finish a lesson to add its words and pattern to your review deck.')}
       exitTo={plan ? '/zh/plan' : '/zh/lessons'}
       checkpoint={checkpoint}
       onDone={(r) => logStudy({ kind: checkpoint ? 'checkpoint' : 'review', words: r.total, score: (r.correct / r.total) * 100 })}

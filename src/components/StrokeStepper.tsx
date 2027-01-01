@@ -1,5 +1,6 @@
 import HanziWriter, { type CharacterJson } from 'hanzi-writer';
 import { useEffect, useId, useState } from 'react';
+import { t } from '../lib/i18n';
 import { isHangul } from '../lib/hangulStrokes';
 import { loadCharData, medianLength, medianToPath, toScreen } from '../lib/hanzi';
 import { GridLines } from './CharacterCanvas';
@@ -46,16 +47,16 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
     };
   }, [hanzi]);
 
-  if (error) return <p className="error">Couldn’t load stroke data for {hanzi}.</p>;
+  if (error) return <p className="error">{t('Couldn’t load stroke data for {0}.', hanzi)}</p>;
   if (!data) return <div className="char-canvas is-loading" style={{ width: size, height: size }} />;
 
   const steps: Step[] = data.flatMap((d, charIndex) => d.strokes.map((_, strokeIndex) => ({ charIndex, strokeIndex })));
   const step = steps[Math.min(stepIndex, steps.length - 1)];
   const char = data[step.charIndex];
   const median = char.medians[step.strokeIndex];
-  const t = HanziWriter.getScalingTransform(size, size, Math.round(size * 0.05));
+  const fit = HanziWriter.getScalingTransform(size, size, Math.round(size * 0.05));
   const length = medianLength(median) + 120;
-  const [startX, startY] = toScreen(t, size, median[0]);
+  const [startX, startY] = toScreen(fit, size, median[0]);
   const isLast = stepIndex >= steps.length - 1;
 
   const goTo = (i: number) => {
@@ -66,7 +67,7 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
   return (
     <div className="stroke-stepper">
       {chars.length > 1 && (
-        <div className="stroke-stepper__chars" role="tablist" aria-label="Characters">
+        <div className="stroke-stepper__chars" role="tablist" aria-label={t('Characters')}>
           {chars.map((c, i) => (
             <button
               key={i}
@@ -83,13 +84,13 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
 
       <div className="char-canvas" style={{ width: size, height: size }}>
         {showGrid && <GridLines size={size} />}
-        <svg width={size} height={size} className="stroke-stepper__svg" aria-label={`Stroke ${step.strokeIndex + 1} of ${chars[step.charIndex]}`} role="img">
+        <svg width={size} height={size} className="stroke-stepper__svg" aria-label={t('Stroke {0} of {1}', step.strokeIndex + 1, chars[step.charIndex])} role="img">
           <defs>
             <clipPath id={clipId}>
-              <path d={char.strokes[step.strokeIndex]} transform={t.transform} />
+              <path d={char.strokes[step.strokeIndex]} transform={fit.transform} />
             </clipPath>
           </defs>
-          <g transform={t.transform}>
+          <g transform={fit.transform}>
             {char.strokes.map((d, i) => (
               <path
                 key={i}
@@ -102,7 +103,7 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
             <path
               key={`${stepIndex}-${replay}`}
               d={medianToPath(median)}
-              transform={t.transform}
+              transform={fit.transform}
               className="stroke-current"
               style={{ strokeDasharray: length, strokeDashoffset: length, ['--len' as string]: length }}
             />
@@ -112,24 +113,24 @@ export function StrokeStepper({ hanzi, size: sizeProp, showGrid = true, onFinish
       </div>
 
       <p className="stroke-stepper__label" aria-live="polite">
-        {chars.length > 1 && <>{isHangul(chars[0]) ? 'Syllable' : 'Character'} {step.charIndex + 1} of {chars.length} · </>}
-        Stroke {step.strokeIndex + 1} of {char.strokes.length}
+        {chars.length > 1 && <>{t('{0} {1} of {2} ·', isHangul(chars[0]) ? t('Syllable') : t('Character'), step.charIndex + 1, chars.length)}{' '}</>}
+        {t('Stroke {0} of {1}', step.strokeIndex + 1, char.strokes.length)}
       </p>
 
       <div className="button-row">
         <button className="btn" onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0}>
-          ← Previous
+          {t('← Previous')}
         </button>
         <button className="btn" onClick={() => setReplay((r) => r + 1)}>
-          ↻ Replay
+          {t('↻ Replay')}
         </button>
         {isLast ? (
           <button className="btn btn-primary" onClick={onFinished}>
-            Start tracing →
+            {t('Start tracing →')}
           </button>
         ) : (
           <button className="btn btn-primary" onClick={() => goTo(stepIndex + 1)}>
-            Next stroke →
+            {t('Next stroke →')}
           </button>
         )}
       </div>

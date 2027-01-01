@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { HANGUL_UNITS, type HangulUnit } from '../../lib/hangul';
 import { Icon } from '../Icon';
 
@@ -30,16 +31,16 @@ export function UnitList({ cards }: { cards: Cards }) {
               </span>
               <div className="unit__body">
                 <h3>
-                  <span className="visually-hidden">Unit {i + 1}: </span>
+                  <span className="visually-hidden">{t('Unit {0}:', i + 1)}{' '}</span>
                   {unit.title}
                 </h3>
                 <p>{unit.summary}</p>
-                {unit === current && <span className="pill">{learned > 0 ? 'In progress' : 'Up next'}</span>}
+                {unit === current && <span className="pill">{learned > 0 ? t('In progress') : t('Up next')}</span>}
               </div>
               {done && (
                 <span className="unit__state">
                   <Icon name="check" />
-                  <span className="visually-hidden">Done</span>
+                  <span className="visually-hidden">{t('Done')}</span>
                 </span>
               )}
             </Link>

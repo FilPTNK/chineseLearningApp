@@ -7,7 +7,8 @@ Cập nhật: 2027-01-02. File này giữ lại context của các phiên làm v
 - **Người dùng yêu cầu** cấu trúc lại toàn bộ, không chỉ đổi màu: Account thành trang cá nhân giống Facebook và Duolingo, Settings không còn thẻ tài khoản bên trái, bỏ nút chuyển Settings / Account.
 - **Account:** ảnh bìa, ảnh đại diện, tên (bấm bút để sửa), tháng tham gia, ngôn ngữ đang học; bên dưới là thống kê, huy hiệu, hoạt động gần đây, tiến độ khoá học và lịch streak. Chỉ chủ tài khoản xem được; trang công khai và theo dõi bạn bè để sau.
 - **Ảnh:** có 8 con vật và 6 ảnh bìa tự vẽ, hoặc tải ảnh riêng lên. Ảnh riêng nằm trong bảng `profile_pictures`, chỉ chủ đọc được. `20270102000000_profile_pictures.sql` đã chạy trên Supabase thật ngày 2027-01-02; project Supabase khác phải tự chạy file đó.
-- **Settings:** ba mục General, Learning, Account and data. Thêm chọn ngôn ngữ và lối vào Study plan; ba cài đặt viết ít dùng nằm trong phần đóng "Advanced writing options". Người dùng muốn đơn giản, đừng thêm nhiều mục. Đề xuất ban đầu có mục Sound và Writing riêng, nhưng mỗi mục chỉ còn một dòng nên đã gộp.
+- **Settings:** ba mục General, Learning, Account and data. Người dùng muốn đơn giản: đã bỏ Daily goal, Study plan và phần "Advanced"; Learning chỉ còn bốn cài đặt viết.
+- **Language (Tiếng Việt / English)** là ngôn ngữ dùng để học, không phải ngôn ngữ đang học. Đổi toàn bộ giao diện (nút, menu, thông báo, câu hỏi quiz; bản dịch ở `src/data/vi.json`) và nghĩa của từ trong khoá tiếng Trung. **Chưa dịch:** tên unit và tên bài, ngữ pháp, câu ví dụ, tình huống trong quiz, trang Privacy, Terms và phần ghi nguồn sang tiếng Việt; chuyện chữ Hán và bộ thủ sang tiếng Anh; từ tiếng Hàn.
 
 ## Chữ 关 và 没关系 (2027-01-01)
 

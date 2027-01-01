@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { VoiceNote } from './SoundButton';
 import { getHangulUnit, type HangulItem } from '../../lib/hangul';
 import { speakKorean, useKoreanVoice } from '../../lib/speech';
@@ -5,10 +6,10 @@ import { useProgress } from '../../state/ProgressContext';
 
 /** The 40 letters in four groups, each gathered from the units that teach them. */
 const SECTIONS = [
-  { id: 'vowels', title: 'Basic vowels', units: ['basic-vowels', 'y-vowels'] },
-  { id: 'consonants', title: 'Basic consonants', units: ['first-consonants', 'more-consonants', 'aspirated-consonants'] },
-  { id: 'compound', title: 'Compound vowels', units: ['vowels-with-i', 'combined-vowels'] },
-  { id: 'tense', title: 'Tense consonants', units: ['tense-consonants'] },
+  { id: 'vowels', title: t('Basic vowels'), units: ['basic-vowels', 'y-vowels'] },
+  { id: 'consonants', title: t('Basic consonants'), units: ['first-consonants', 'more-consonants', 'aspirated-consonants'] },
+  { id: 'compound', title: t('Compound vowels'), units: ['vowels-with-i', 'combined-vowels'] },
+  { id: 'tense', title: t('Tense consonants'), units: ['tense-consonants'] },
 ];
 
 export function HangulChart() {
@@ -28,12 +29,12 @@ export function HangulChart() {
             {item.example!.word}
           </span>
         )}
-        {learned && <span className="visually-hidden">(learned)</span>}
+        {learned && <span className="visually-hidden">{t('(learned)')}</span>}
       </>
     );
     const className = `jamo${learned ? ' is-learned' : ''}`;
     return voice ? (
-      <button type="button" className={className} onClick={() => speakKorean(item.example!.word)} aria-label={`${item.text}, ${item.roman}. Play ${item.example!.word}`}>
+      <button type="button" className={className} onClick={() => speakKorean(item.example!.word)} aria-label={t('{0}, {1}. Play {2}', item.text, item.roman, item.example!.word)}>
         {content}
       </button>
     ) : (
@@ -44,7 +45,7 @@ export function HangulChart() {
   return (
     <>
       <p className="muted">
-        All 40 letters with how they are read.{voice ? ' Tap a letter to hear it in the word below it.' : ''} Letters you have learned are green.
+        {t('All 40 letters with how they are read.{0} Letters you have learned are green.', voice ? t(' Tap a letter to hear it in the word below it.') : '')}
       </p>
       <VoiceNote />
       {SECTIONS.map((section) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { locale, t } from '../lib/i18n';
 import { useAction } from '../components/AuthForm';
 import { BadgeMedal } from '../components/BadgeMedal';
 import { Icon, type IconName } from '../components/Icon';
@@ -68,15 +69,15 @@ function ProfileHead({ learning }: { learning: Language[] }) {
   const { avatar, cover } = state.settings;
   const [photos, setPhotos] = usePhotos(avatar === PHOTO || cover === PHOTO);
   const [editing, setEditing] = useState<PictureKind | 'name' | null>(null);
-  const name = displayName ?? email ?? 'Guest';
+  const name = displayName ?? email ?? t('Guest');
   const letter = [...name][0]?.toUpperCase();
-  const joined = joinedAt && new Date(joinedAt).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+  const joined = joinedAt && new Date(joinedAt).toLocaleDateString(locale('en'), { month: 'long', year: 'numeric' });
   const toggle = (what: PictureKind) => setEditing(editing === what ? null : what);
   return (
     <header className="card profile-head">
       <div className="profile-head__cover">
         {cover === PHOTO && photos.cover ? <img src={photos.cover} alt="" /> : <CoverScene name={coverOf(cover)} />}
-        <button type="button" className="profile-pen" aria-label="Change cover" aria-expanded={editing === 'cover'} onClick={() => toggle('cover')}>
+        <button type="button" className="profile-pen" aria-label={t('Change cover')} aria-expanded={editing === 'cover'} onClick={() => toggle('cover')}>
           <Icon name="pen" />
         </button>
       </div>
@@ -85,7 +86,7 @@ function ProfileHead({ learning }: { learning: Language[] }) {
           <span className="profile-avatar">
             {avatar === PHOTO && photos.avatar ? <img src={photos.avatar} alt="" /> : isAvatar(avatar) ? <AnimalFace name={avatar} /> : <span aria-hidden="true">{letter}</span>}
           </span>
-          <button type="button" className="profile-pen" aria-label="Change picture" aria-expanded={editing === 'avatar'} onClick={() => toggle('avatar')}>
+          <button type="button" className="profile-pen" aria-label={t('Change picture')} aria-expanded={editing === 'avatar'} onClick={() => toggle('avatar')}>
             <Icon name="pen" />
           </button>
         </div>
@@ -96,7 +97,7 @@ function ProfileHead({ learning }: { learning: Language[] }) {
             <h1>
               {name}
               {email && (
-                <button type="button" className="profile-pen profile-pen--plain" aria-label="Change display name" onClick={() => setEditing('name')}>
+                <button type="button" className="profile-pen profile-pen--plain" aria-label={t('Change display name')} onClick={() => setEditing('name')}>
                   <Icon name="pen" />
                 </button>
               )}
@@ -106,12 +107,12 @@ function ProfileHead({ learning }: { learning: Language[] }) {
             {joined && (
               <li>
                 <Icon name="calendar" />
-                Joined {joined}
+                {t('Joined {0}', joined)}
               </li>
             )}
             <li>
               <Icon name="book" />
-              Learning {learning.map((l) => LANGUAGE_INFO[l].name).join(' and ')}
+              {t('Learning {0}', learning.map((l) => LANGUAGE_INFO[l].name).join(t(' and ')))}
             </li>
           </ul>
         </div>
@@ -146,13 +147,13 @@ function NameForm({ onClose }: { onClose: () => void }) {
   return (
     <form className="auth-form profile-name" onSubmit={save} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <label className="auth-form__field">
-        <span>Display name</span>
+        <span>{t('Display name')}</span>
         <input type="text" required autoFocus maxLength={MAX_NAME} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="button-row auth-form__actions">
-        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save name'}</button>
-        <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? t('Saving…') : t('Save name')}</button>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>{t('Cancel')}</button>
       </div>
     </form>
   );
@@ -182,15 +183,15 @@ function PicturePicker({ kind, letter, photo, onPhoto, onClose }: { kind: Pictur
       if (chosen === PHOTO) updateSettings({ [kind]: undefined });
     });
   return (
-    <section className={`picker picker--${kind}`} aria-label={kind === 'avatar' ? 'Choose a picture' : 'Choose a cover'}>
+    <section className={`picker picker--${kind}`} aria-label={kind === 'avatar' ? t('Choose a picture') : t('Choose a cover')}>
       <div className="picker__choices">
         {names.map((name) => (
-          <button key={name ?? 'letter'} type="button" aria-pressed={isOn(name)} aria-label={name ? capital(name) : 'First letter of your name'} onClick={() => updateSettings({ [kind]: name })}>
+          <button key={name ?? 'letter'} type="button" aria-pressed={isOn(name)} aria-label={name ? t(capital(name)) : t('First letter of your name')} onClick={() => updateSettings({ [kind]: name })}>
             {kind === 'cover' ? <CoverScene name={coverOf(name)} /> : isAvatar(name) ? <AnimalFace name={name} /> : <span aria-hidden="true">{letter}</span>}
           </button>
         ))}
         {photo && (
-          <button type="button" aria-pressed={chosen === PHOTO} aria-label="Your photo" onClick={() => updateSettings({ [kind]: PHOTO })}>
+          <button type="button" aria-pressed={chosen === PHOTO} aria-label={t('Your photo')} onClick={() => updateSettings({ [kind]: PHOTO })}>
             <img src={photo} alt="" />
           </button>
         )}
@@ -200,7 +201,7 @@ function PicturePicker({ kind, letter, photo, onPhoto, onClose }: { kind: Pictur
         {email && (
           <label className={`btn${busy ? ' is-busy' : ''}`}>
             <Icon name="image" />
-            {busy ? 'Please wait…' : photo ? 'Change photo' : 'Upload a photo'}
+            {busy ? t('Please wait…') : photo ? t('Change photo') : t('Upload a photo')}
             <input
               type="file"
               accept="image/*"
@@ -214,8 +215,8 @@ function PicturePicker({ kind, letter, photo, onPhoto, onClose }: { kind: Pictur
             />
           </label>
         )}
-        {photo && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void remove()}>Delete photo</button>}
-        <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
+        {photo && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void remove()}>{t('Delete photo')}</button>}
+        <button type="button" className="btn btn-primary" onClick={onClose}>{t('Done')}</button>
       </div>
     </section>
   );
@@ -227,14 +228,14 @@ function Statistics() {
   const words = Object.keys(state.srs).filter((id) => !/^(zh|ko):lesson:/.test(id)).length;
   const league = Math.max(0, ...game.leagues.map((l) => l.tier));
   const stats: { art: ReactNode; value: string; label: string }[] = [
-    { art: <Flame color={flame} off={streak.current === 0} />, value: String(streak.current), label: `Day streak · best ${streak.best}` },
-    { art: <Bolt />, value: game.xp.toLocaleString('en'), label: 'Total XP' },
-    { art: <span className="profile-stat__icon"><Icon name="cards" /></span>, value: words.toLocaleString('en'), label: words === 1 ? 'Word learned' : 'Words learned' },
-    { art: <LeagueGlobe tier={league || 1} off={!league} />, value: league ? LEAGUES[league - 1] : 'None yet', label: 'Best league' },
+    { art: <Flame color={flame} off={streak.current === 0} />, value: String(streak.current), label: t('Day streak · best {0}', streak.best) },
+    { art: <Bolt />, value: game.xp.toLocaleString(locale('en')), label: t('Total XP') },
+    { art: <span className="profile-stat__icon"><Icon name="cards" /></span>, value: words.toLocaleString(locale('en')), label: words === 1 ? t('Word learned') : t('Words learned') },
+    { art: <LeagueGlobe tier={league || 1} off={!league} />, value: league ? LEAGUES[league - 1] : t('None yet'), label: t('Best league') },
   ];
   return (
     <section aria-labelledby="stats-title">
-      <h2 id="stats-title">Statistics</h2>
+      <h2 id="stats-title">{t('Statistics')}</h2>
       <dl className="profile-stats">
         {stats.map((s) => (
           <div key={s.label} className="card profile-stat">
@@ -259,8 +260,8 @@ function TopBadges() {
   return (
     <section aria-labelledby="badges-title">
       <div className="section-head">
-        <h2 id="badges-title">Achievements</h2>
-        <Link to="/rewards/badges" className="text-link">See all {all.length}</Link>
+        <h2 id="badges-title">{t('Achievements')}</h2>
+        <Link to="/rewards/badges" className="text-link">{t('See all {0}', all.length)}</Link>
       </div>
       <ul className="card profile-list profile-badges">
         {top.map((badge) => (
@@ -269,11 +270,11 @@ function TopBadges() {
             <div>
               <h3>
                 {badge.title}
-                <span className="muted small">{badge.level ? `Level ${badge.level}` : 'Not earned yet'}</span>
+                <span className="muted small">{badge.level ? t('Level {0}', badge.level) : t('Not earned yet')}</span>
               </h3>
               <Bar value={badge.value} goal={badge.goal} label={badge.title} />
               <p className="muted small">
-                {badge.level === badge.levels ? 'Every level reached' : `${badge.ask} · ${badge.value.toLocaleString('en')}/${badge.goal.toLocaleString('en')}`}
+                {badge.level === badge.levels ? t('Every level reached') : `${badge.ask} · ${badge.value.toLocaleString(locale('en'))}/${badge.goal.toLocaleString(locale('en'))}`}
               </p>
             </div>
           </li>
@@ -284,11 +285,11 @@ function TopBadges() {
 }
 
 const KINDS: Record<RoundKind, { icon: IconName; label: string }> = {
-  lesson: { icon: 'book', label: 'lessons' },
-  review: { icon: 'replay', label: 'reviews' },
-  writing: { icon: 'pen', label: 'writing' },
-  cards: { icon: 'cards', label: 'flashcards' },
-  sounds: { icon: 'sound', label: 'listening' },
+  lesson: { icon: 'book', label: t('lessons') },
+  review: { icon: 'replay', label: t('reviews') },
+  writing: { icon: 'pen', label: t('writing') },
+  cards: { icon: 'cards', label: t('flashcards') },
+  sounds: { icon: 'sound', label: t('listening') },
 };
 const SHOWN_DAYS = 6;
 
@@ -307,7 +308,7 @@ export function recentActivity(rounds: Round[], now: Date) {
   const yesterday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
   return [...lines].map(([key, line]) => {
     const [y, m, d] = line.day.split('-').map(Number);
-    const when = line.day === dayKey(now) ? 'Today' : line.day === yesterday ? 'Yesterday' : new Date(y, m - 1, d).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+    const when = line.day === dayKey(now) ? t('Today') : line.day === yesterday ? t('Yesterday') : new Date(y, m - 1, d).toLocaleDateString(locale('en'), { month: 'short', day: 'numeric' });
     return { key, when, ...line };
   });
 }
@@ -317,15 +318,15 @@ function Activity({ language }: { language: Language }) {
   const lines = recentActivity(game.rounds, now);
   return (
     <section aria-labelledby="activity-title">
-      <h2 id="activity-title">Recent activity</h2>
+      <h2 id="activity-title">{t('Recent activity')}</h2>
       {lines.length ? (
         <ul className="card profile-list">
           {lines.map((line) => (
             <li key={line.key}>
               <span className="profile-list__icon"><Icon name={KINDS[line.kind].icon} /></span>
               <div>
-                <h3>{LANGUAGE_INFO[line.language].name} {KINDS[line.kind].label}</h3>
-                <p className="muted small">{line.when} · {line.rounds} {line.rounds === 1 ? 'round' : 'rounds'}</p>
+                <h3>{t('{0} {1}|activity', LANGUAGE_INFO[line.language].name, KINDS[line.kind].label)}</h3>
+                <p className="muted small">{line.when} · {line.rounds} {line.rounds === 1 ? t('round') : t('rounds')}</p>
               </div>
               <span className="profile-list__xp">+{line.xp} XP</span>
             </li>
@@ -333,8 +334,8 @@ function Activity({ language }: { language: Language }) {
         </ul>
       ) : (
         <div className="card profile-empty">
-          <p className="muted">Finish your first round and it shows here.</p>
-          <Link to={`/${language}/lessons`} className="btn btn-primary">Start learning</Link>
+          <p className="muted">{t('Finish your first round and it shows here.')}</p>
+          <Link to={`/${language}/lessons`} className="btn btn-primary">{t('Start learning')}</Link>
         </div>
       )}
     </section>
@@ -345,7 +346,7 @@ function Courses({ learning }: { learning: Language[] }) {
   const { state } = useProgress();
   return (
     <section aria-labelledby="courses-title">
-      <h2 id="courses-title">Courses</h2>
+      <h2 id="courses-title">{t('Courses')}</h2>
       <ul className="card profile-list">
         {learning.map((language) => {
           const course = PLAN_COURSE[language];
@@ -362,9 +363,9 @@ function Courses({ learning }: { learning: Language[] }) {
                   {info.name}
                   <span className="muted small">{level.name}</span>
                 </h3>
-                <Bar value={done} goal={total} label={`${level.name} lessons`} />
-                <p className="muted small">{done} of {total} lessons in {level.name}</p>
-                <Link to={`/${language}/lessons`} className="text-link" aria-label={`Continue ${info.name}`}>Continue</Link>
+                <Bar value={done} goal={total} label={t('{0} lessons', level.name)} />
+                <p className="muted small">{t('{0} of {1} lessons in {2}', done, total, level.name)}</p>
+                <Link to={`/${language}/lessons`} className="text-link" aria-label={t('Continue {0}', info.name)}>{t('Continue')}</Link>
               </div>
             </li>
           );

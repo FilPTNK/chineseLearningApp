@@ -2,6 +2,7 @@ import outline from '../data/chinese-outline.json';
 import type { CharNote } from '../data/chinese/characters';
 import type { WordNote } from '../data/chinese/words';
 import { createCourse, type Course, type CourseUnit, type LessonHead, type Outline } from './course';
+import { getTeachIn } from './teachIn';
 import { registerNotes } from './wordScenes';
 
 /**
@@ -64,6 +65,15 @@ function load<T>(name: string): Promise<T> {
   return file as Promise<T>;
 }
 
+/** The unit with its words' meanings in Vietnamese. */
+const inVietnamese = ({ unit, words }: UnitFile): CourseUnit => ({
+  ...unit,
+  lessons: unit.lessons.map((lesson) => ({
+    ...lesson,
+    words: lesson.words.map((w) => (words[w.text]?.vi ? { ...w, en: words[w.text].vi, also: w.en } : w)),
+  })),
+});
+
 /** A course with only the given units, ready for lessons and quizzes. */
 export async function loadUnits(numbers: number[]): Promise<Course> {
   const loaded = await Promise.all([...new Set(numbers)].sort((a, b) => a - b).map((n) => load<UnitFile>(`u${n}`)));
@@ -73,7 +83,7 @@ export async function loadUnits(numbers: number[]): Promise<Course> {
     lang: 'zh-Hans',
     path: CHINESE_OUTLINE.path,
     reviewPath: CHINESE_OUTLINE.reviewPath,
-    units: loaded.map((l) => l.unit),
+    units: loaded.map((l) => (getTeachIn() === 'vi' ? inVietnamese(l) : l.unit)),
     wordId,
     wordByWord: true,
     after: (lesson) => {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 import '../styles/listening.css';
 
-const speeds = [{ rate: 0.7, name: 'Slow' }, { rate: 1, name: 'Normal' }, { rate: 1.25, name: 'Fast' }];
+const speeds = [{ rate: 0.7, name: t('Slow') }, { rate: 1, name: t('Normal') }, { rate: 1.25, name: t('Fast') }];
 interface RecordingProps {
   src: string;
   label: string;
@@ -28,7 +29,7 @@ export function MandarinRecording({ src, label, wordStarts, onWordChange }: Reco
     async function load() {
       try {
         const response = await fetch(src, { signal: controller.signal });
-        if (!response.ok) throw new Error('Audio unavailable');
+        if (!response.ok) throw new Error(t('Audio unavailable'));
         const blob = await response.blob();
         if (controller.signal.aborted) return;
         objectUrl = URL.createObjectURL(blob);
@@ -85,12 +86,12 @@ export function MandarinRecording({ src, label, wordStarts, onWordChange }: Reco
   if (failed) {
     return (
       <div>
-        <p role="status">Couldn’t load the recording. Check your connection and try again.</p>
-        <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Retry audio</button>
+        <p role="status">{t('Couldn’t load the recording. Check your connection and try again.')}</p>
+        <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>{t('Retry audio')}</button>
       </div>
     );
   }
-  if (!clip) return <p className="muted" role="status">Loading audio…</p>;
+  if (!clip) return <p className="muted" role="status">{t('Loading audio…')}</p>;
   return (
     <div className="listening-player">
       <audio
@@ -104,7 +105,7 @@ export function MandarinRecording({ src, label, wordStarts, onWordChange }: Reco
         onRateChange={event => setRate(event.currentTarget.playbackRate)}
         onError={() => setFailed(true)}
       />
-      <div className="listening-speeds" role="group" aria-label="Playback speed">
+      <div className="listening-speeds" role="group" aria-label={t('Playback speed')}>
         {speeds.map(speed => <button key={speed.rate} type="button" aria-pressed={rate === speed.rate}
           onClick={() => {
             const audio = audioRef.current;
@@ -117,7 +118,7 @@ export function MandarinRecording({ src, label, wordStarts, onWordChange }: Reco
           {speed.name} <small>{speed.rate}×</small>
         </button>)}
       </div>
-      {playError && <p role="status">Press play on the audio player to start listening.</p>}
+      {playError && <p role="status">{t('Press play on the audio player to start listening.')}</p>}
     </div>
   );
 }

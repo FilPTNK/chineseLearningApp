@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { t } from '../lib/i18n';
 import { leftOver, loadIme, type Candidate, type Ime } from '../lib/pinyinIme';
 import { Icon } from './Icon';
 
@@ -99,11 +100,11 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
   };
 
   const check = () => {
-    if (!/[^\s\p{P}]/u.test(text.value)) return setProblem('Type your answer first.');
+    if (!/[^\s\p{P}]/u.test(text.value)) return setProblem(t('Type your answer first.'));
     // Without the dictionary nobody can turn letters into characters, so they may stay.
     if (!failed && /[a-zü]/i.test(text.value)) {
       setQuiet(false);
-      return setProblem('Some of it is still in letters. Press Space or tap the characters you want.');
+      return setProblem(t('Some of it is still in letters. Press Space or tap the characters you want.'));
     }
     onAnswer(text.value.trim());
   };
@@ -125,14 +126,14 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
     }
   };
 
-  const note = problem || (failed ? 'The pinyin keyboard couldn’t be loaded. You can still use a Chinese keyboard of your own.' : '');
+  const note = problem || (failed ? t('The pinyin keyboard couldn’t be loaded. You can still use a Chinese keyboard of your own.') : '');
   // Tapping a candidate must not close the phone's keyboard.
   const hold = (event: SyntheticEvent) => event.preventDefault();
 
   return (
     <div className="typing">
       <label className="visually-hidden" htmlFor={id}>
-        Your answer
+        {t('Your answer')}
       </label>
       <input
         ref={input}
@@ -147,7 +148,7 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
           if (caret !== null && caret === end && caret !== text.caret && event.currentTarget.value === text.value) setText({ ...text, caret });
         }}
         onKeyDown={key}
-        placeholder="Type pinyin, for example nihao"
+        placeholder={t('Type pinyin, for example nihao')}
         aria-describedby={note ? `${id}-help` : undefined}
         aria-invalid={Boolean(problem)}
         autoComplete="off"
@@ -159,7 +160,7 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
       />
       {!answered && (
         <>
-          <div className="typing__bar" role="group" aria-label="Characters for your pinyin">
+          <div className="typing__bar" role="group" aria-label={t('Characters for your pinyin')}>
             {shown.map((candidate, i) => (
               <button
                 key={candidate.text}
@@ -176,10 +177,10 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
             ))}
             {list.length > PAGE && (
               <span className="typing__pages">
-                <button type="button" className="icon-button" aria-label="Previous characters" disabled={page === 0} onPointerDown={hold} onMouseDown={hold} onClick={() => turn(-1)}>
+                <button type="button" className="icon-button" aria-label={t('Previous characters')} disabled={page === 0} onPointerDown={hold} onMouseDown={hold} onClick={() => turn(-1)}>
                   <Icon name="back" />
                 </button>
-                <button type="button" className="icon-button" aria-label="More characters" disabled={(page + 1) * PAGE >= list.length} onPointerDown={hold} onMouseDown={hold} onClick={() => turn(1)}>
+                <button type="button" className="icon-button" aria-label={t('More characters')} disabled={(page + 1) * PAGE >= list.length} onPointerDown={hold} onMouseDown={hold} onClick={() => turn(1)}>
                   <Icon name="arrow" />
                 </button>
               </span>
@@ -191,7 +192,7 @@ export default function TypeAnswer({ answered, onAnswer }: Props) {
             </p>
           )}
           <button type="button" className="btn btn-primary btn-large typing__check" onClick={check}>
-            Check
+            {t('Check')}
           </button>
         </>
       )}

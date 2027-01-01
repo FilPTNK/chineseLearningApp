@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { Outline } from './course';
 import { lessonUpNext, partProgress } from './lessonParts';
 import type { AppState } from './storage';
@@ -34,7 +35,7 @@ export function courseRoad(course: Outline, level: string, progress: Pick<AppSta
   const next = lessonUpNext(units, progress);
   return units.map((unit) => ({
     id: unit.slug,
-    label: `Unit ${course.units.indexOf(unit) + 1}`,
+    label: t('Unit {0}', course.units.indexOf(unit) + 1),
     title: unit.title,
     summary: unit.summary,
     stops: unit.lessons.map((lesson, i) => {
@@ -47,7 +48,7 @@ export function courseRoad(course: Outline, level: string, progress: Pick<AppSta
         title: lesson.title,
         sub: lesson.pattern,
         state: done ? 'done' : lesson === next ? 'next' : 'open',
-        action: parts?.done ? 'Continue' : 'Start',
+        action: parts?.done ? t('Continue') : t('Start'),
         parts,
       };
     }),

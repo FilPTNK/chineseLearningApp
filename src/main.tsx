@@ -1,9 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { App } from './App';
+import { loadMessages } from './lib/i18n';
 import { initMonitoring } from './lib/monitoring';
-import { SyncProvider } from './sync/SyncProvider';
 // Self-hosted fonts (cached offline by the service worker). CJK fonts are split by unicode-range,
 // so the browser downloads only the slices for characters actually on screen.
 // Both skins: Inter + Outfit, with LXGW WenKai for Chinese characters and Noto Sans KR for Hangul.
@@ -21,15 +20,19 @@ import './styles/global.css';
 
 initMonitoring();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <SyncProvider>
-        <App />
-      </SyncProvider>
-    </BrowserRouter>
-  </StrictMode>,
-);
+// The app is imported after its texts: many of them are read as soon as its files load.
+void loadMessages().then(async () => {
+  const [{ App }, { SyncProvider }] = await Promise.all([import('./App'), import('./sync/SyncProvider')]);
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <SyncProvider>
+          <App />
+        </SyncProvider>
+      </BrowserRouter>
+    </StrictMode>,
+  );
+});
 
 // Offline support and "install app" (production only, so dev reloads stay fresh).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

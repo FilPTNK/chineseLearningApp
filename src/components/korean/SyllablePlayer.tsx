@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type CSSProperties } from 'react';
+import { t } from '../../lib/i18n';
 import type { CourseWord } from '../../lib/course';
 import type { HangulItem } from '../../lib/hangul';
 import { blockSound, hangulData, hangulParts, isHangul, letterSound } from '../../lib/hangulStrokes';
@@ -21,7 +22,7 @@ export function syllableScenes(word: string, letters: boolean): Scene[] {
   return [...word].length > 1 ? [...scenes, { kind: 'word' }] : scenes;
 }
 
-const ROLE = { initial: 'first sound', vowel: 'vowel', final: 'at the end' };
+const ROLE = { initial: t('first sound'), vowel: t('vowel'), final: t('at the end') };
 
 function duration(scene: Scene): number {
   if (scene.kind === 'word') return 3200;
@@ -97,14 +98,14 @@ export function SyllablePlayer({ word, letters = false, example }: { word: Cours
                   {part.letter}
                 </span>
                 <span>
-                  <b>{letterSound(part) || 'silent'}</b>
+                  <b>{letterSound(part) || t('silent')}</b>
                   <span className="muted small">{ROLE[part.role]}</span>
                 </span>
               </li>
             ))}
           </ul>
         )}
-        {scene.kind === 'word' && changes && <p className="player__caption">Read together, some sounds change: {word.roman}.</p>}
+        {scene.kind === 'word' && changes && <p className="player__caption">{t('Read together, some sounds change: {0}.', word.roman)}</p>}
         {example && (
           <p className="muted">
             Example: <span lang="ko">{example.word}</span> · {example.roman} · {example.meaning}

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { t } from '../lib/i18n';
 import { reportError } from '../lib/monitoring';
 
 interface State {
@@ -21,10 +22,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     if (!this.state.failed) return this.props.children;
     return (
       <section className="page empty-state">
-        <h1>Something went wrong</h1>
-        <p className="muted">Your progress is saved. Reloading usually fixes this.</p>
+        <h1>{t('Something went wrong')}</h1>
+        <p className="muted">{t('Your progress is saved. Reloading usually fixes this.')}</p>
         <button className="btn btn-primary" onClick={() => window.location.reload()}>
-          Reload
+          {t('Reload')}
         </button>
       </section>
     );

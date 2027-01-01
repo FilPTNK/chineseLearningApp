@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useState } from 'react';
 import glosses from '../data/context-glosses.json';
 import contexts from '../data/word-contexts.json';
@@ -15,7 +16,7 @@ export function WordContextNotes({ word }: { word: string }) {
 
   return (
     <details className="study-disclosure context-notes" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Words in context</summary>
+      <summary>{t('Words in context')}</summary>
       {open && (
         <div className="context-notes__body">
           <p className="context-notes__meaning">
@@ -23,7 +24,7 @@ export function WordContextNotes({ word }: { word: string }) {
           </p>
           {examples.length > 1 ? (
             <label className="context-notes__choose">
-              Example
+              {t('Example')}
               <select value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
                 {examples.map((entry, index) => (
                   <option key={entry.id} value={index}>{entry.kind} · {entry.title}</option>

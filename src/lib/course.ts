@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { TypingTask } from './typing';
 import type { Radical } from './radicalScenes';
 import type { HangulItem } from './hangul';
@@ -27,7 +28,10 @@ export interface CourseWord {
   text: string;
   /** Romanization: Revised Romanization by syllable, or pinyin. */
   roman: string;
+  /** What it means, in the language the learner reads (lib/teachIn.ts). */
   en: string;
+  /** The English meaning, when `en` is not English. */
+  also?: string;
   note?: string;
 }
 
@@ -143,6 +147,7 @@ export const wordItem = (wordId: (text: string) => string, word: CourseWord): Ha
   sound: word.note ?? '',
   say: word.text,
   meaning: word.en,
+  ...(word.also && { also: word.also }),
 });
 
 /** What lists of lessons need: titles without the lessons themselves. */
@@ -158,7 +163,7 @@ export const unitOfLesson = <L extends LessonHead>(course: Outline<L>, lesson: L
 /** Where a lesson sits in the course, for headings: "Unit 2 · Lesson 3". */
 export function lessonLabel<L extends LessonHead>(course: Outline<L>, lesson: L) {
   const unit = unitOfLesson(course, lesson);
-  return `Unit ${unit.number ?? course.units.indexOf(unit) + 1} · Lesson ${unit.lessons.indexOf(lesson) + 1}`;
+  return t('Unit {0} · Lesson {1}', unit.number ?? course.units.indexOf(unit) + 1, unit.lessons.indexOf(lesson) + 1);
 }
 
 /** A lesson counts as done once its pattern has a review card. */

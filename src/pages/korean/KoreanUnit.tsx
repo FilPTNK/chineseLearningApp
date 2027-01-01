@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { HangulLesson } from '../../components/korean/HangulLesson';
 import { PartLessonFlow } from '../../components/PartLesson';
 import { getHangulUnit } from '../../lib/hangul';
@@ -13,9 +14,9 @@ export default function KoreanUnitPage() {
   if (lesson) return <PartLessonFlow key={lesson.id} course={KOREAN_COURSE} lesson={lesson} />;
   return (
     <section className="page empty-state">
-      <h1>Lesson not found</h1>
+      <h1>{t('Lesson not found')}</h1>
       <Link to="/ko/lessons" className="btn btn-primary">
-        See all lessons
+        {t('See all lessons')}
       </Link>
     </section>
   );

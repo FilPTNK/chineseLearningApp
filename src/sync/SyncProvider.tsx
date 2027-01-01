@@ -1,5 +1,6 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { t } from '../lib/i18n';
 import { addGuest, clearGuest, guestProgressFor, guestSummary, keepGuestSeparate } from '../lib/guestProgress';
 import { useLastLanguage } from '../lib/language';
 import { forgetAccount, type AppState } from '../lib/storage';
@@ -97,7 +98,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [finishRecovery]);
 
   // The opening screen in index.html still covers the page here.
-  if (session === undefined) return <main className="visually-hidden" role="status">Loading your progress…</main>;
+  if (session === undefined) return <main className="visually-hidden" role="status">{t('Loading your progress…')}</main>;
 
   const userId = session?.user.id ?? null;
   return (
@@ -234,7 +235,7 @@ function AccountSync({
   }, [client, userId, loaded, language]);
 
   const requireClient = useCallback(() => {
-    if (!client) throw new Error('Accounts aren’t available right now. Try again in a moment.');
+    if (!client) throw new Error(t('Accounts aren’t available right now. Try again in a moment.'));
     return client;
   }, [client]);
 

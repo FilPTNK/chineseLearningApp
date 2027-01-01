@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { loadCards } from '../lib/chineseCourse';
 import { unitOfLesson, type Course, type CourseLesson } from '../lib/course';
 import type { HangulItem } from '../lib/hangul';
@@ -129,7 +130,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
   // Back to this lesson's tower on the map, or to the study plan it was opened from.
   const Piece = language === 'ko' ? Lightstick : LessonTower;
   const map = params.has('plan') ? `/${language}/plan` : `${path}?level=${unitOfLesson(course, lesson).level.replace(/\D+/, '')}#${lesson.id}`;
-  const partLabel = review ? 'Review' : `Part ${part.number} of ${parts.length}`;
+  const partLabel = review ? t('Review') : t('Part {0} of {1}', part.number, parts.length);
   const label = `${lesson.title} · ${partLabel}`;
 
   const save = () => {
@@ -174,7 +175,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         />
       );
     }
-    return <Loading label="Loading questions…" />;
+    return <Loading label={t('Loading questions…')} />;
   }
 
   if (step === 'done' && outcome) {
@@ -183,7 +184,7 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     return (
       <FinishScreen
         kind="lesson"
-        title={complete ? 'Lesson complete' : `${partLabel} done`}
+        title={complete ? t('Lesson complete') : t('{0} done', partLabel)}
         score={outcome}
         art={
           <Piece
@@ -198,19 +199,19 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         actions={
           <>
             <Link ref={mainLink} to={map} className="btn btn-primary btn-large">
-              Continue
+              {t('Continue')}
               <Icon name="arrow" />
             </Link>
             <button className="btn btn-large" onClick={again}>
-              {review ? 'Review again' : 'Do this part again'}
+              {review ? t('Review again') : t('Do this part again')}
             </button>
           </>
         }
       >
-        {!complete && !outcome.repeat && <span className="visually-hidden">{`${done.size} of ${parts.length} parts done. `}</span>}
+        {!complete && !outcome.repeat && <span className="visually-hidden">{t('{0} of {1} parts done. ', done.size, parts.length)}</span>}
         {complete && (
           <>
-            The <span lang={lang}>{lesson.pattern}</span> pattern is now in your review deck.
+            {t('The {0} pattern is now in your review deck.', <span lang={lang}>{lesson.pattern}</span>)}
           </>
         )}
       </FinishScreen>
@@ -222,16 +223,16 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
   const isLastScreen = cardAt >= screens - 1;
   const total = screens + 1;
   const now = inDialogue ? total : cardAt + 1;
-  const heading = inDialogue ? 'Dialogue' : writing ? 'Writing' : !card ? 'Grammar' : card.radical ? 'New radical' : `Word ${card.word - part.from + 1} of ${part.to - part.from}`;
+  const heading = inDialogue ? t('Dialogue') : writing ? t('Writing') : !card ? t('Grammar') : card.radical ? t('New radical') : t('Word {0} of {1}', card.word - part.from + 1, part.to - part.from);
   const forward = () => (inDialogue ? save() : isLastScreen ? setStep('quiz') : setCardAt(cardAt + 1));
 
   return (
     <section className="page quiz-page">
       <div className="quiz-bar">
-        <Link to={map} className="icon-button" aria-label="Leave">
+        <Link to={map} className="icon-button" aria-label={t('Leave')}>
           <Icon name="x" />
         </Link>
-        <span className="progress" role="progressbar" aria-label="Part progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={now}>
+        <span className="progress" role="progressbar" aria-label={t('Part progress')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={now}>
           <span className="progress__bar" style={{ width: `${(now / total) * 100}%` }} />
         </span>
         <span className="quiz-bar__count">{heading}</span>
@@ -260,23 +261,23 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
         ) : cardAt > 0 ? (
           <button className="btn" onClick={() => setCardAt(cardAt - 1)}>
             <Icon name="back" />
-            Back
+            {t('Back')}
           </button>
         ) : (
           <Link to={map} className="btn">
             <Icon name="back" />
-            Back
+            {t('Back')}
           </Link>
         )}
         <button ref={mainButton} className="btn btn-primary btn-large" onClick={forward}>
-          {inDialogue ? 'Finish' : isLastScreen ? 'Start the quiz' : hasWriting && cardAt + 1 === cards.length ? 'Write' : !cards[cardAt + 1] ? 'Grammar' : cards[cardAt + 1].radical ? 'Next radical' : 'Next word'}
+          {inDialogue ? t('Finish') : isLastScreen ? t('Start the quiz') : hasWriting && cardAt + 1 === cards.length ? t('Write') : !cards[cardAt + 1] ? t('Grammar') : cards[cardAt + 1].radical ? t('Next radical') : t('Next word')}
           <Icon name="arrow" />
         </button>
       </div>
       {!inDialogue && !isLastScreen && (
         <p className="skip-row">
           <button className="btn btn-ghost" onClick={() => setStep('quiz')}>
-            Skip to the quiz
+            {t('Skip to the quiz')}
           </button>
         </p>
       )}

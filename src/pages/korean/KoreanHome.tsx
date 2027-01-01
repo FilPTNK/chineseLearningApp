@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../../lib/i18n';
 import { Dashboard, TodayPlan } from '../../components/Dashboard';
 import { GoalCard, greeting, Tiles } from '../../components/HomeParts';
 import { Icon } from '../../components/Icon';
@@ -48,10 +49,10 @@ export function KoreanHomePage() {
       <header className="hello">
         <div>
           <p className="hello__eyebrow">{greeting(now)}</p>
-          <h1>{isNew ? 'Learn to read and write Korean' : due > 0 ? 'Time for a quick review' : 'Keep your streak going'}</h1>
+          <h1>{isNew ? t('Learn to read and write Korean') : due > 0 ? t('Time for a quick review') : t('Keep your streak going')}</h1>
           {isNew && (
             <p className="hello__lead">
-              Start with the alphabet. In {HANGUL_UNITS.length} short units you go from single letters to reading real words.
+              {t('Start with the alphabet. In {0} short units you go from single letters to reading real words.', HANGUL_UNITS.length)}
             </p>
           )}
         </div>
@@ -65,12 +66,12 @@ export function KoreanHomePage() {
           <article className="card continue">
             <Tiles chars={unit.items.map((i) => i.text)} lang="ko" />
             <div className="continue__body">
-              <p className="eyebrow">Hangul · Unit {unitNumber}</p>
+              <p className="eyebrow">{t('Hangul · Unit {0}', unitNumber)}</p>
               <h2>{unit.title}</h2>
               <span
                 className="progress"
                 role="progressbar"
-                aria-label="Unit progress"
+                aria-label={t('Unit progress')}
                 aria-valuemin={0}
                 aria-valuemax={unit.items.length}
                 aria-valuenow={learned}
@@ -78,10 +79,10 @@ export function KoreanHomePage() {
                 <span className="progress__bar" style={{ width: `${(learned / unit.items.length) * 100}%` }} />
               </span>
               <p className="muted small">
-                {learned} of {unit.items.length} learned · about {minutesFor(unit.items.length - learned)} minutes
+                {t('{0} of {1} learned · about {2} minutes', learned, unit.items.length, minutesFor(unit.items.length - learned))}
               </p>
               <Link to={`/ko/lessons/${unit.slug}`} className="btn btn-primary btn-large">
-                {learned > 0 ? 'Continue unit' : unitNumber === 1 ? 'Start the first unit' : 'Start unit'}
+                {learned > 0 ? t('Continue unit') : unitNumber === 1 ? t('Start the first unit') : t('Start unit')}
                 <Icon name="arrow" />
               </Link>
             </div>
@@ -97,16 +98,16 @@ export function KoreanHomePage() {
               </p>
               {lessonParts && (
                 <>
-                  <span className="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={lessonParts.total} aria-valuenow={lessonParts.done}>
+                  <span className="progress" role="progressbar" aria-label={t('Lesson progress')} aria-valuemin={0} aria-valuemax={lessonParts.total} aria-valuenow={lessonParts.done}>
                     <span className="progress__bar" style={{ width: `${(lessonParts.done / lessonParts.total) * 100}%` }} />
                   </span>
                   <p className="muted small">
-                    {lessonParts.done} of {lessonParts.total} parts done
+                    {t('{0} of {1} parts done', lessonParts.done, lessonParts.total)}
                   </p>
                 </>
               )}
               <Link to={`/ko/lessons/${lesson.slug}`} className="btn btn-primary btn-large">
-                {COURSE_LESSONS.indexOf(lesson) === 0 && !lessonParts?.done ? 'Start speaking Korean' : lessonParts?.done ? 'Continue lesson' : 'Start lesson'}
+                {COURSE_LESSONS.indexOf(lesson) === 0 && !lessonParts?.done ? t('Start speaking Korean') : lessonParts?.done ? t('Continue lesson') : t('Start lesson')}
                 <Icon name="arrow" />
               </Link>
             </div>
@@ -114,10 +115,10 @@ export function KoreanHomePage() {
         ) : (
           <article className="card continue">
             <div className="continue__body">
-              <h2>TOPIK 1 to 6 are done</h2>
-              <p className="muted">You have finished every lesson. Keep the words and patterns fresh with short reviews.</p>
+              <h2>{t('TOPIK 1 to 6 are done')}</h2>
+              <p className="muted">{t('You have finished every lesson. Keep the words and patterns fresh with short reviews.')}</p>
               <Link to="/ko/review" className="btn btn-primary btn-large">
-                Review now
+                {t('Review now')}
               </Link>
             </div>
           </article>
@@ -133,44 +134,43 @@ export function KoreanHomePage() {
       <div className="stats">
         <Link to="/ko/review" className="card stat">
           <b>{due}</b>
-          Due for review
+          {t('Due for review')}
         </Link>
         <Link to="/ko/dictionary" className="card stat">
           <b>{cards.length}</b>
-          Letters and words learned
+          {t('Letters and words learned')}
         </Link>
         <Link to="/ko/lessons" className="card stat">
           <b>
             {finished}/{total}
           </b>
-          Lessons finished
+          {t('Lessons finished')}
         </Link>
       </div>
 
       <DailyQuests more />
 
       <div className="section-head">
-        <h2>{unit ? 'Hangul course' : `Korean · ${currentUnit.level}`}</h2>
+        <h2>{unit ? t('Hangul course') : t('Korean · {0}', currentUnit.level)}</h2>
         <Link to="/ko/lessons" className="text-link">
-          See all lessons
+          {t('See all lessons')}
         </Link>
       </div>
       {unit ? <UnitList cards={state.srs} /> : <Roadmap units={currentRoad} lang="ko" />}
 
       {sync.enabled && sync.status === 'signed-out' && !isNew && (
         <p className="hint">
-          Your progress is saved in this browser only. <Link to="/account">Log in or create an account</Link> to keep it
-          safe and use it on other devices.
+          {t('Your progress is saved in this browser only. {0} to keep it safe and use it on other devices.', <Link to="/account">{t('Log in or create an account')}</Link>)}
         </p>
       )}
 
       <div className="section-head">
-        <h2>Your progress</h2>
+        <h2>{t('Your progress')}</h2>
       </div>
       {isNew ? (
-        <p className="dash-empty">Finish your first lesson to see your progress charts here.</p>
+        <p className="dash-empty">{t('Finish your first lesson to see your progress charts here.')}</p>
       ) : (
-        <Dashboard cards={korean} vocab={KOREAN_VOCAB} levels={TOPIK_LEVELS} levelsTitle="TOPIK levels" />
+        <Dashboard cards={korean} vocab={KOREAN_VOCAB} levels={TOPIK_LEVELS} levelsTitle={t('TOPIK levels')} />
       )}
     </section>
   );
