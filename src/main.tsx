@@ -5,13 +5,13 @@ import { loadMessages } from './lib/i18n';
 import { initMonitoring } from './lib/monitoring';
 // Self-hosted fonts (cached offline by the service worker). CJK fonts are split by unicode-range,
 // so the browser downloads only the slices for characters actually on screen.
-// Both skins: Inter + Outfit, with LXGW WenKai for Chinese characters and Noto Sans KR for Hangul.
+// Both skins: Inter + Be Vietnam Pro (both have every Vietnamese letter), with LXGW WenKai for Chinese characters and Noto Sans KR for Hangul.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/600.css';
-import '@fontsource/outfit/700.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource/noto-sans-kr/400.css';
 import '@fontsource/noto-sans-kr/500.css';
 import '@fontsource/noto-sans-kr/700.css';

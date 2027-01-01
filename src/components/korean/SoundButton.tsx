@@ -20,7 +20,7 @@ export function SoundButton({ text, label = t('Play sound'), className = 'btn bt
 export function VoiceNote({ language = 'ko' }: { language?: Language }) {
   const voice = useVoice(language);
   // Inside a sentence Vietnamese writes it small: tiếng Trung.
-  const name = locale() ? LANGUAGE_INFO[language].name.toLowerCase() : LANGUAGE_INFO[language].name;
+  const name = locale() ? LANGUAGE_INFO[language].name.replace('T', 't') : LANGUAGE_INFO[language].name;
   if (voice) return null;
   return (
     <p className="voice-note" role="note">

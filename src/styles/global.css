@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ */
 /* Tokens                                                              */
 /* Both languages share one layout ("style B": icon rail, large       */
-/* rounded cards, Inter + Outfit) and differ only in color. Chinese    */
+/* rounded cards, Inter + Be Vietnam Pro) and differ only in color. Chinese    */
 /* (the default) is warm: cream paper, ink text, a burnt-orange        */
 /* accent. Korean (data-lang="ko") is soft mint. Text pairs are        */
 /* checked for WCAG AA (4.5:1) against --bg, --surface and --surface-2 */
@@ -79,7 +79,7 @@
   --shadow-sm: 0 2px 8px rgb(42 37 32 / 0.08);
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --font-display: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
   --display-weight: 600;
   --font-han: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', serif;
   --font-ko: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;

@@ -45,7 +45,7 @@ export function AboutPage() {
         </li>
         <li>
           Fonts: <a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a>, Noto Sans KR, Inter and
-          Outfit, all under the SIL Open Font License.
+          Be Vietnam Pro, all under the SIL Open Font License.
         </li>
         <li>
           Vocabulary lists: <a href="https://github.com/drkameleon/complete-hsk-vocabulary">complete-hsk-vocabulary</a>{' '}
