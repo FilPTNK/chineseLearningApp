@@ -66,9 +66,8 @@ async function withOldWords(course: Course, lesson: CourseLesson, cards: Record<
 
 type Step = 'study' | 'quiz' | 'dialogue' | 'done';
 interface Outcome extends QuizResult {
-  /** The words asked, and the ids of those that will come back soon. */
+  /** The words asked. */
   words: HangulItem[];
-  missed: string[];
   /** The lesson was already complete before this round. */
   repeat: boolean;
   /** This part was not done before, so its lamp lights up now. */
@@ -138,14 +137,12 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
     const newWordIds = part.kind === 'words' ? taught : [];
     const grades = gradePart(answers.current, lesson, (id) => newWordIds.includes(id) && !state.srs[id]);
     const result: PartResult = { lessonId: lesson.id, part: part.number, partCount: parts.length, newWordIds, ...grades };
-    const failed = new Set(grades.results.filter((r) => !r.passed && (state.srs[r.id] || newWordIds.includes(r.id))).map((r) => r.id));
     const words = new Map(answers.current.filter((a) => askedWord(a.question)).map((a) => [a.question.item.id, a.question.item]));
     const before = doneParts(state, lesson.id, parts.length);
     setOutcome({
       correct: answers.current.filter((a) => a.correct).length,
       total: answers.current.length,
       words: [...words.values()],
-      missed: [...failed],
       repeat: before.size === parts.length,
       lights: !before.has(part.number),
     });
@@ -197,7 +194,6 @@ function PartRun({ course, lesson, parts, part, review }: Props & { parts: Lesso
           />
         }
         words={outcome.words}
-        missed={new Set(outcome.missed)}
         lang={lang}
         actions={
           <>

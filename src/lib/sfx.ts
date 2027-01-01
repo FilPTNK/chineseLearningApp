@@ -59,11 +59,12 @@ function audio(): AudioContext | null {
 }
 
 /** One soft note: a quick attack and an exponential fade, so it never clicks. */
-function note(ctx: AudioContext, { freq, start, length, type, volume }: { freq: number; start: number; length: number; type: OscillatorType; volume: number }) {
+function note(ctx: AudioContext, { freq, to, start, length, type, volume }: { freq: number; /** Slides here over the note. */ to?: number; start: number; length: number; type: OscillatorType; volume: number }) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, start);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, start + length * 0.6);
   gain.gain.setValueAtTime(0.0001, start);
   gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
@@ -72,10 +73,16 @@ function note(ctx: AudioContext, { freq, start, length, type, volume }: { freq: 
   osc.stop(start + length + 0.02);
 }
 
-export type Sfx = 'correct' | 'wrong' | 'done';
+export type Sfx = 'correct' | 'wrong' | 'done' | 'collect' | 'pickup' | 'tick' | 'stat1' | 'stat2' | 'stat3';
 
-/** Plays a feedback sound, unless sounds are off or the browser has no Web Audio. Returns whether it played. */
-export function playSfx(kind: Sfx): boolean {
+/** The three results at the end of a round, each higher than the one before: E, G, C. */
+const STATS = { stat1: 659.25, stat2: 783.99, stat3: 1046.5 };
+
+/** Notes a run of pickups climbs through (C major pentatonic), so many in a row never clash. */
+const PICKUPS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+/** Plays a feedback sound, unless sounds are off or the browser has no Web Audio. Returns whether it played. `step` is how far into a run of pickups this one is, from 0 to 1. */
+export function playSfx(kind: Sfx, step = 0): boolean {
   if (!enabled) return false;
   const ctx = audio();
   if (!ctx) return false;
@@ -85,6 +92,23 @@ export function playSfx(kind: Sfx): boolean {
     // A bright rising pair, about 0.25 s.
     note(ctx, { freq: 659.25, start: t, length: 0.12, type: 'sine', volume: 0.16 });
     note(ctx, { freq: 987.77, start: t + 0.09, length: 0.17, type: 'sine', volume: 0.14 });
+  } else if (kind === 'collect') {
+    // A small fanfare for a reward, about 1.3 s: a quick run up, then a held chord with coins dropping over it.
+    [523.25, 659.25, 783.99].forEach((freq, i) => note(ctx, { freq, start: t + i * 0.09, length: 0.16, type: 'triangle', volume: 0.13 }));
+    [523.25, 783.99, 1046.5, 1318.51].forEach((freq) => note(ctx, { freq, start: t + 0.28, length: 0.85, type: 'sine', volume: 0.07 }));
+    [2093, 2637.02, 3135.96, 4186.01].forEach((freq, i) => note(ctx, { freq, start: t + 0.42 + i * 0.1, length: 0.3, type: 'sine', volume: 0.035 }));
+  } else if (kind === 'pickup') {
+    // Picking something up in a game: a soft bubble that slides up, about 0.1 s. Many come in a row, each a little higher.
+    const freq = PICKUPS[Math.round(step * (PICKUPS.length - 1))];
+    note(ctx, { freq: freq * 0.6, to: freq * 1.25, start: t, length: 0.11, type: 'sine', volume: 0.15 });
+    note(ctx, { freq: freq * 1.2, to: freq * 2.5, start: t + 0.01, length: 0.06, type: 'triangle', volume: 0.03 });
+  } else if (kind === 'tick') {
+    // A tiny click while a number rolls. Quiet, since many come in a row.
+    note(ctx, { freq: 1800, start: t, length: 0.03, type: 'triangle', volume: 0.035 });
+  } else if (kind === 'stat1' || kind === 'stat2' || kind === 'stat3') {
+    // A round pop with its octave on top, about 0.3 s.
+    note(ctx, { freq: STATS[kind], start: t, length: 0.28, type: 'sine', volume: 0.16 });
+    note(ctx, { freq: STATS[kind] * 2, start: t + 0.02, length: 0.16, type: 'sine', volume: 0.05 });
   } else if (kind === 'done') {
     // Three rising notes at the end of a round, about 0.6 s.
     note(ctx, { freq: 523.25, start: t, length: 0.16, type: 'sine', volume: 0.13 });

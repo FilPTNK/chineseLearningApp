@@ -186,8 +186,22 @@ export const CHARACTERS: Record<string, CharNote> = {
     ['Cách viết giản thể (对)', 'Khi Trung Quốc giản lược chữ Hán, họ thay phần bên trái nhiều nét (丵) bằng bộ 又 (hựu - cũng có hình dạng bàn tay) để viết cho nhanh, tạo thành chữ 对 gồm hai bàn tay/thước đo hướng vào nhau như trong hình.'],
   ),
   起: c('qǐ', 'dậy, lên', 'Muốn đi thì phải đứng dậy.', [m('走'), p('己', 'Chữ Kỷ', 'jǐ', 3)]),
-  没: c('méi', 'không có', 'Bàn tay chìm dưới xoáy nước: chìm mất rồi, nên không còn nữa.', [m('氵'), f('殳', 'Phần phải', 'chữ cổ vẽ xoáy nước ở trên, bàn tay ở dưới. Xoáy nước nay viết thành 几, bàn tay là 又', 4)]),
-  关: c('guān', 'đóng; liên quan'),
+  没: c('méi', 'không có', 'Bàn tay (又) lặn sâu xuống xoáy nước (氵 + 几) để mò tìm vật bị rơi. Từ đó, chữ này mang nghĩa gốc là chìm nghỉm, lặn mất tăm (đọc là mò, như trong từ chénmò 沉没 – chìm đắm, mòshōu 没收 – tịch thu). Chìm mất rồi thì không còn nữa, nên đọc là méi thì nghĩa là không có.', [m('氵'), f('殳', 'Phần phải', 'chữ cổ vẽ xoáy nước ở trên, bàn tay ở dưới. Xoáy nước nay viết thành 几, bàn tay là 又', 4)]),
+  // The user's own words, like 对 above.
+  关: {
+    ...c('guān', 'chốt cửa, then cài cửa'),
+    more: [
+      { title: 'Nghĩa gốc', text: 'Cái chốt cửa, then cài cửa.' },
+      {
+        title: 'Cấu tạo và quá trình giản thể',
+        points: [
+          'Trong chữ Phồn thể gốc (關), bên ngoài là cánh cửa hai cánh (門), bên trong là những sợi dây/thanh ngang dùng để chốt chặt cửa lại.',
+          'Khi giản thể hóa thành 关, người ta lược bỏ hoàn toàn bộ 門 (cánh cửa) bên ngoài, chỉ giữ lại phần lõi bên trong (gồm hai dấu chấm ở trên như chốt cài và chữ 天 ở dưới).',
+        ],
+      },
+      { title: 'Chuyển nghĩa', text: 'Từ hành động đóng then cài cửa (như guānmén 关门 – đóng cửa), nó mở rộng ra chỉ mấu chốt, điểm kết nối (như guānjiàn 关键 – then chốt).' },
+    ],
+  },
   系: c('xì', 'buộc, liên hệ', 'Tay buộc các sợi tơ lại, tức là liên hệ.', [f('丿', 'Nét phẩy trên cùng', 'bàn tay, nét đã biến đổi', 1), m('糸')]),
   一: c('yī', 'một', 'Một nét ngang là số một.'),
   请: c('qǐng', 'mời, xin', 'Dùng lời nói để mời, để xin.', [m('讠'), p('青', 'Chữ Thanh', 'qīng', 8)]),

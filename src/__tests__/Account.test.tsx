@@ -1,10 +1,16 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { AccountPage, authMessage } from '../pages/Account';
+import { fireEvent, render as renderBare, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { authMessage } from '../lib/auth';
+import { AccountPage } from '../pages/Account';
+import { AccountSettings } from '../pages/AccountSettings';
+import { createInitialState } from '../lib/storage';
 
 const sync = {
   enabled: true,
   email: null as string | null,
   displayName: null as string | null,
+  joinedAt: '2026-12-15T12:00:00Z',
   status: 'signed-out',
   lastSyncedAt: null,
   recovering: false,
@@ -23,8 +29,10 @@ const sync = {
 };
 
 vi.mock('../sync/SyncProvider', () => ({ useSync: () => sync }));
-vi.mock('../state/ProgressContext', () => ({ useProgress: () => ({ state: { activity: { '2026-01-01': 4, '2026-01-02': 0 }, settings: {}, lessons: {} } }) }));
+const progress = { state: createInitialState(), updateSettings: vi.fn(), resetProgress: vi.fn(), play: vi.fn() };
+vi.mock('../state/ProgressContext', () => ({ useProgress: () => progress }));
 
+const render = (page: ReactNode) => renderBare(<MemoryRouter>{page}</MemoryRouter>);
 const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -130,21 +138,34 @@ describe('AccountPage', () => {
     sync.displayName = 'Mei';
     sync.updateDisplayName.mockResolvedValue(undefined);
     render(<AccountPage />);
-    expect(within(screen.getByRole('complementary', { name: 'Profile' })).getByText('me@example.com')).toBeInTheDocument();
-    expect(screen.getByText('Day studied').nextSibling).toHaveTextContent('1');
-    fireEvent.click(screen.getByRole('button', { name: 'Change display name' }));
+    expect(screen.getByText('Mei', { selector: 'h1' })).toBeInTheDocument();
+    expect(screen.getByText('Joined December 2026')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Change display name'));
     expect(screen.getByLabelText('Display name')).toHaveValue('Mei');
     type('Display name', ' Mei Lin ');
-    fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
-    expect(await screen.findByText('Display name updated.')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save name'));
+    expect(await screen.findByLabelText('Change display name')).toBeInTheDocument();
     expect(sync.updateDisplayName).toHaveBeenCalledWith('Mei Lin');
+  });
+
+  it('changes the picture and cover with the pens', () => {
+    sync.email = 'me@example.com';
+    render(<AccountPage />);
+    fireEvent.click(screen.getByLabelText('Change picture'));
+    expect(screen.getByLabelText('First letter of your name')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByLabelText('Panda'));
+    expect(progress.updateSettings).toHaveBeenCalledWith({ avatar: 'panda' });
+    fireEvent.click(screen.getByLabelText('Change cover'));
+    fireEvent.click(screen.getByLabelText('Lanterns'));
+    expect(progress.updateSettings).toHaveBeenCalledWith({ cover: 'lanterns' });
+    expect(screen.getByLabelText('Upload a photo')).toHaveAttribute('type', 'file');
   });
 
   it('shows the account and lets a logged-in user change their password', async () => {
     sync.email = 'me@example.com';
     sync.updatePassword.mockResolvedValue(undefined);
-    render(<AccountPage />);
-    expect(screen.getAllByText('me@example.com')).toHaveLength(2);
+    render(<AccountSettings />);
+    expect(screen.getByText('me@example.com')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
     type(/^New password/, 'another-pass');
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
@@ -183,7 +204,7 @@ describe('authMessage', () => {
   it('deletes the account only after the word is typed', () => {
     sync.email = 'me@example.com';
     sync.deleteAccount.mockResolvedValue(undefined);
-    render(<AccountPage />);
+    render(<AccountSettings />);
     fireEvent.click(screen.getByRole('button', { name: 'Delete account…' }));
     const confirm = screen.getByRole('button', { name: 'Delete my account' });
     expect(confirm).toBeDisabled();

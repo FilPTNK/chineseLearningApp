@@ -174,8 +174,8 @@ test('plays letters inside a word, and never asks for one by ear', async ({ page
 });
 
 test('turns answer sounds off in Settings', async ({ page }) => {
-  await page.goto('/settings');
-  const toggle = page.getByRole('checkbox', { name: 'Play a sound for right and wrong answers' });
+  await page.goto('/settings/general');
+  const toggle = page.getByRole('checkbox', { name: 'Sound effects' });
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
   await page.reload();
@@ -322,7 +322,7 @@ test('learns TOPIK words, then builds a flashcard deck from them', async ({ page
   await page.goto('/ko/vocabulary');
   await expect(page).toHaveURL(/\/ko\/dictionary$/);
   const learning = page.getByRole('navigation', { name: 'Learning', exact: true });
-  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
+  await expect(learning.getByRole('link')).toHaveText([isMobile ? 'Home' : 'Plan', 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
   const search = page.getByRole('searchbox', { name: 'Search words and letters' });
   await search.fill('namu');
   await expect(page.locator('.word-row').first()).toContainText('tree');
@@ -341,8 +341,7 @@ test('learns TOPIK words, then builds a flashcard deck from them', async ({ page
   await page.getByRole('button', { name: 'Select all 10' }).click();
   await page.getByRole('button', { name: 'Save deck' }).click();
   await expect(page).toHaveURL(/\/ko\/flashcards\?deck=/);
-  await expect(page.getByRole('radio', { name: /My words/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Start · 10 cards' }).click();
+  await page.getByRole('button', { name: 'My words 10 words' }).click();
   await expect(page.locator('.flashcard')).toBeVisible();
 
   // Korean decks stay out of the Chinese page.

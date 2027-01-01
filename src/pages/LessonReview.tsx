@@ -39,7 +39,7 @@ export default function LessonReviewPage() {
     setQuestions(null);
     setFailed(false);
     loadCards(ids).then(
-      (course) => active && setQuestions(buildCourseReview(course, ids, { listen: voice })),
+      (course) => active && setQuestions(buildCourseReview(course, ids, { listen: voice, learned: (id) => Boolean(cards[id]) })),
       () => active && setFailed(true),
     );
     return () => {

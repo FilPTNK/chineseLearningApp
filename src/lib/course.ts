@@ -1,3 +1,4 @@
+import type { TypingTask } from './typing';
 import type { Radical } from './radicalScenes';
 import type { HangulItem } from './hangul';
 import type { Ending } from './koreanGrammar';
@@ -86,6 +87,8 @@ export interface CourseLesson {
   practice: Exercise[];
   /** Questions that use the lesson's words. Chinese HSK 1 only. */
   uses?: WordUse[];
+  /** Sentences to type in pinyin. Chinese HSK 1 only. */
+  typing?: TypingTask[];
   /** Characters or syllables of the new words that earlier lessons explained. */
   known?: string;
   /** Radicals to teach with a picture, each right before the word at that index. Chinese only. */

@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
+import { BadgeMedal } from '../components/BadgeMedal';
 import { Icon, type IconName } from '../components/Icon';
-import { Bolt, Flame, Pearl, Shield } from '../components/RewardArt';
+import { Bolt, Flame, MonthArt, Coin, Shield } from '../components/RewardArt';
 import { Bar, CollectButton, DailyQuests, RewardBar } from '../components/Rewards';
-import { badgesOf, buy, buyProblem, collectBadge, FLAMES, MAX_SHIELDS, MONTH_GOAL, owns, PRICES, questMonths, type Badge, type FlameColor, type ShopItem } from '../lib/rewards';
+import { StreakMonth } from '../components/StreakMonth';
+import { badgesOf, buy, buyProblem, collectBadge, FLAMES, MAX_SHIELDS, MONTH_GOAL, owns, PRICES, questMonths, type FlameColor, type ShopItem } from '../lib/rewards';
 import { playSfx } from '../lib/sfx';
 import { dayKey } from '../lib/streak';
 import { useProgress } from '../state/ProgressContext';
 import { useGame } from '../state/useGame';
 import { League } from './League';
 
-const TABS = [
-  { id: '', title: 'Quests', page: Quests },
-  { id: 'league', title: 'League', page: League },
-  { id: 'badges', title: 'Badges', page: Badges },
-  { id: 'streak', title: 'Streak', page: StreakTab },
-  { id: 'shop', title: 'Shop', page: Shop },
+const TABS: { id: string; title: string; icon: IconName; page: () => ReactNode }[] = [
+  { id: '', title: 'Quests', icon: 'target', page: Quests },
+  { id: 'league', title: 'League', icon: 'trophy', page: League },
+  { id: 'badges', title: 'Badges', icon: 'medal', page: Badges },
+  { id: 'streak', title: 'Streak', icon: 'flame', page: StreakTab },
+  { id: 'shop', title: 'Shop', icon: 'bag', page: Shop },
 ];
 
 /** Quests, leagues, badges, streak and shop, shared by both languages. */
@@ -32,6 +34,7 @@ export default function RewardsPage() {
       <nav className="level-tabs" aria-label="Rewards sections">
         {TABS.map((t) => (
           <NavLink key={t.id} to={t.id ? `/rewards/${t.id}` : '/rewards'} end className={({ isActive }) => `level-tab${isActive ? ' is-active' : ''}`}>
+            <Icon name={t.icon} />
             {t.title}
           </NavLink>
         ))}
@@ -49,7 +52,7 @@ function Quests() {
     <>
       <DailyQuests />
       <article className="card month">
-        <Icon name="calendar" />
+        <MonthArt />
         <div>
           <h2>{month} challenge</h2>
           <p className="muted small">{done >= MONTH_GOAL ? `Done. You collected ${done} quests this month.` : `Collect ${MONTH_GOAL} daily quests this month.`}</p>
@@ -66,23 +69,21 @@ function Quests() {
         <ul>
           <li>
             <Bolt />
-            Every round of a lesson, review, deck or writing gives 5 to 20 XP, and 5 more when it is perfect.
+            <p>Every round of a lesson, review or writing gives 5 to 20 XP, and 5 more when it is perfect. Ready-made flashcard sets pay once a day; your own decks don’t.</p>
           </li>
           <li>
-            <Pearl />
-            Quests, badges and leagues give pearls to spend in the shop.
+            <Coin />
+            <p>Quests, badges and leagues give coins to spend in the shop.</p>
           </li>
           <li>
             <Flame />
-            One round a day keeps your streak.
+            <p>One round a day keeps your streak.</p>
           </li>
         </ul>
       </article>
     </>
   );
 }
-
-const BADGE_ICONS: Record<Badge['icon'], IconName> = { flame: 'flame', bolt: 'bolt', book: 'book', cards: 'cards', target: 'target', gift: 'gift', sound: 'sound', globe: 'globe', trophy: 'trophy' };
 
 function Badges() {
   const { state, play } = useProgress();
@@ -91,9 +92,7 @@ function Badges() {
     <ul className="badges">
       {badgesOf(state, game, streak).map((badge) => (
         <li key={badge.id} className="card badge-card">
-          <span className={`medal${badge.level ? ' is-earned' : ''}`} aria-hidden="true">
-            <Icon name={BADGE_ICONS[badge.icon]} />
-          </span>
+          <BadgeMedal badge={badge} />
           <div className="badge-card__body">
             <h2>{badge.title}</h2>
             <p className="muted small">
@@ -109,27 +108,20 @@ function Badges() {
               </div>
             )}
           </div>
-          {badge.ready && <CollectButton pearls={badge.ready.pearls} label={`${badge.title}, level ${badge.ready.level}`} onClick={() => play((s, now) => collectBadge(s, badge.id, now))} />}
+          {badge.ready && <CollectButton coins={badge.ready.coins} label={`${badge.title}, level ${badge.ready.level}`} onClick={() => play((s, now) => collectBadge(s, badge.id, now))} />}
         </li>
       ))}
     </ul>
   );
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 function StreakTab() {
   const { state } = useProgress();
   const { streak, flame, now } = useGame();
-  const [back, setBack] = useState(0);
-  const first = new Date(now.getFullYear(), now.getMonth() - back, 1);
-  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const blanks = (first.getDay() + 6) % 7;
-  const title = first.toLocaleDateString('en', { month: 'long', year: 'numeric' });
   const studiedToday = state.activity[dayKey(now)] > 0;
   return (
     <div className="streak-tab">
-      <article className="card streak-hero">
+      <article className={`card streak-hero${streak.current ? ' is-lit' : ''}`}>
         <Flame color={flame} off={streak.current === 0} className="flame--big" />
         <div>
           <p className="streak-hero__count">{streak.current}</p>
@@ -149,37 +141,7 @@ function StreakTab() {
           </div>
         </dl>
       </article>
-      <article className="card streak-month">
-        <div className="streak-month__head">
-          <button type="button" className="btn btn-ghost" aria-label="Previous month" onClick={() => setBack(back + 1)}>
-            <Icon name="back" />
-          </button>
-          <h2 aria-live="polite">{title}</h2>
-          <button type="button" className="btn btn-ghost" aria-label="Next month" disabled={back === 0} onClick={() => setBack(back - 1)}>
-            <Icon name="arrow" />
-          </button>
-        </div>
-        <ol className="streak-days">
-          {WEEKDAYS.map((day) => (
-            <li key={day} className="streak-days__name" aria-hidden="true">
-              {day}
-            </li>
-          ))}
-          {Array.from({ length: days }, (_, i) => {
-            const key = dayKey(new Date(first.getFullYear(), first.getMonth(), i + 1));
-            const mark = state.activity[key] > 0 ? 'is-done' : streak.saved.has(key) ? 'is-saved' : '';
-            return (
-              <li key={key} className={`${mark}${key === dayKey(now) ? ' is-today' : ''}`.trim()} style={i === 0 ? { gridColumnStart: blanks + 1 } : undefined}>
-                {i + 1}
-                {mark && <span className="visually-hidden">{mark === 'is-done' ? ', studied' : ', saved by a shield'}</span>}
-              </li>
-            );
-          })}
-        </ol>
-        <p className="streak-key muted small">
-          <span className="is-done" aria-hidden="true" /> Studied <span className="is-saved" aria-hidden="true" /> Saved by a shield
-        </p>
-      </article>
+      <StreakMonth />
     </div>
   );
 }
@@ -202,14 +164,14 @@ function Shop() {
   const { boost } = useGame();
   const minutes = Math.max(1, Math.ceil((boost - now.getTime()) / 60_000));
   const button = (item: ShopItem, name: string) => (
-    <BuyButton item={item} name={name} short={problem(item) === 'pearls'} missing={PRICES[item] - game.pearls} onBuy={() => play((s, at) => buy(s, item, at))} />
+    <BuyButton item={item} name={name} short={problem(item) === 'coins'} missing={PRICES[item] - game.coins} onBuy={() => play((s, at) => buy(s, item, at))} />
   );
   return (
     <>
       <h2 className="rewards__title">Power-ups</h2>
       <ul className="shop">
         <li className="card shop__item">
-          <Shield />
+          <span className="shop__art shop__art--shield"><Shield /></span>
           <div>
             <h3>Streak shield</h3>
             <p className="muted small">Saves your streak when you miss a day. It works by itself. You can hold {MAX_SHIELDS}.</p>
@@ -220,7 +182,7 @@ function Shop() {
           {problem('shield') === 'full' ? <span className="prize is-done">Full</span> : button('shield', 'Streak shield')}
         </li>
         <li className="card shop__item">
-          <Bolt />
+          <span className="shop__art shop__art--bolt"><Bolt /></span>
           <div>
             <h3>Double XP</h3>
             <p className="muted small">Every round you finish in the next 15 minutes gives twice the XP.</p>
@@ -229,9 +191,9 @@ function Shop() {
         </li>
       </ul>
       <h2 className="rewards__title">Flame colors</h2>
-      <ul className="shop">
+      <ul className="shop shop--flames">
         <li className="card shop__item">
-          <Flame />
+          <span className="shop__art shop__art--flame"><Flame /></span>
           <div>
             <h3>Classic flame</h3>
             <p className="muted small">The one you start with.</p>
@@ -240,7 +202,9 @@ function Shop() {
         </li>
         {FLAMES.map((color) => (
           <li key={color} className="card shop__item">
-            <Flame color={color} />
+            <span className={`shop__art shop__art--flame flame--${color}`}>
+              <Flame color={color} />
+            </span>
             <div>
               <h3>{FLAME_NAMES[color]}</h3>
               <p className="muted small">Changes the color of your streak flame.</p>
@@ -253,7 +217,7 @@ function Shop() {
           </li>
         ))}
       </ul>
-      <p className="muted small">Pearls are only earned by learning. They can’t be bought with money.</p>
+      <p className="muted small">Coins are only earned by learning. They can’t be bought with money.</p>
     </>
   );
 }
@@ -265,13 +229,13 @@ function BuyButton({ item, name, short, missing, onBuy }: { item: ShopItem; name
         type="button"
         className="btn btn-primary"
         disabled={short}
-        aria-label={`Buy ${name} for ${PRICES[item]} pearls`}
+        aria-label={`Buy ${name} for ${PRICES[item]} coins`}
         onClick={() => {
           playSfx('correct');
           onBuy();
         }}
       >
-        <Pearl />
+        <Coin />
         {PRICES[item]}
       </button>
       {short && <span className="muted small">{missing} more needed</span>}

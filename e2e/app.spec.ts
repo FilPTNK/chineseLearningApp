@@ -34,7 +34,7 @@ test('learns a word in a lesson, then reviews it', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Perfect!');
 
   // The learned word is now due for review; Home links to it.
-  await page.getByRole('navigation', { name: 'Learning', exact: true }).getByRole('link', { name: 'Home' }).click();
+  await page.locator('.brand').click();
   await page.getByRole('link', { name: /1\s*Due for review/ }).click();
   await expect(page).toHaveURL(/\/zh\/practice$/);
   await expect(page.getByRole('navigation', { name: 'Learning', exact: true }).getByRole('link', { name: /Dictionary/ })).toHaveAttribute('aria-current', 'page');
@@ -97,8 +97,37 @@ test('writes with Apple Pencil while a palm rests on the screen', async ({ page,
   await palm('touchEnd');
   await expect(page.getByRole('status')).toContainText('Perfect!');
 
-  await page.goto('/settings');
+  await page.goto('/settings/learning');
+  await page.getByText('Advanced writing options').click();
   await expect(page.getByRole('checkbox', { name: 'Write with Apple Pencil only' })).toBeChecked();
+});
+
+test('keeps what is chosen in Settings', async ({ page, isMobile }) => {
+  await page.goto('/settings');
+  // A phone shows the list of sections first.
+  if (isMobile) await expect(page.getByRole('radio', { name: 'Dark' })).toBeHidden();
+  await page.getByRole('link', { name: /^General/ }).click();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  if (isMobile) await page.locator('.set-back').click();
+  await page.getByRole('link', { name: /^Learning/ }).click();
+  await page.getByRole('radio', { name: '20 a day' }).check();
+  await page.getByText('Advanced writing options').click();
+  await page.getByRole('radio', { name: 'After 2 misses' }).press('ArrowRight');
+  // The whole line is the switch, not only the small control (its label lies over the text, hence force).
+  await page.getByText('Guide lines in the writing box.').click({ force: true });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('radio', { name: '20 a day' })).toBeChecked();
+  await page.getByText('Advanced writing options').click();
+  await expect(page.getByRole('radio', { name: 'After 3 misses' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Practice grid' })).not.toBeChecked();
+
+  await page.goto('/settings/account');
+  await page.getByRole('button', { name: 'Reset progress…' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Reset progress…' })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test('walks through a word stroke by stroke', async ({ page }) => {
@@ -186,7 +215,7 @@ test('shows the Chinese links and opens settings from the gear', async ({ page, 
   const header = page.getByRole('banner');
   const learning = header.getByRole('navigation', { name: 'Learning', exact: true });
   // Phones have room for five; the plan is reached from Home there.
-  await expect(learning.getByRole('link')).toHaveText(['Home', ...(isMobile ? [] : ['Plan']), 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
+  await expect(learning.getByRole('link')).toHaveText([isMobile ? 'Home' : 'Plan', 'Lessons', 'Dictionary', 'Flashcards', 'Rewards']);
   await expect(learning.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'page');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
@@ -203,7 +232,7 @@ test('shows the Chinese links and opens settings from the gear', async ({ page, 
 test('keeps the HSK word lessons in the Dictionary', async ({ page }) => {
   await page.goto('/zh/lessons');
   await expect(page.locator('.lesson-card')).toHaveCount(0);
-  await page.getByRole('main').getByRole('link', { name: 'Dictionary' }).click();
+  await page.getByRole('navigation', { name: 'Learning' }).getByRole('link', { name: 'Dictionary' }).click();
   await expect(page.getByRole('heading', { name: /^Dictionary/ })).toBeVisible();
   await page.getByRole('link', { name: /Lesson 1\b/ }).first().click();
   await expect(page).toHaveURL(/\/zh\/dictionary\/hsk1-1$/);
@@ -261,13 +290,24 @@ const muteVoices = (page: Page) => page.addInitScript(() => Object.definePropert
 /** Picks an option for "Which word means this?" and "Fill in the blank" from the meaning or the sentence shown. */
 type Choose = (shown: string, options: string[]) => string | undefined;
 
+/** Types letters into the pinyin keyboard and takes its first candidate. */
+async function typePinyin(page: Page, letters: string) {
+  await page.getByLabel('Your answer').focus();
+  await page.keyboard.type(letters);
+  await expect(page.getByRole('group', { name: 'Characters for your pinyin' }).getByRole('button').first()).toBeVisible();
+  await page.keyboard.press('Space');
+}
+
 /** Answers the question on screen with the keyboard only, with the first option unless `choose` knows better. */
 async function answerByKeys(page: Page, choose?: Choose) {
   // Questions answered by hand have their own test; here they become ones to tap.
   const cannotWrite = page.getByRole('button', { name: 'Can’t write now' });
-  if (/^Write /.test(await page.getByRole('heading', { level: 1 }).innerText())) await cannotWrite.click();
+  if (/^Write (?!this in Chinese)/.test(await page.getByRole('heading', { level: 1 }).innerText())) await cannotWrite.click();
   const heading = await page.getByRole('heading', { level: 1 }).innerText();
-  if (heading.startsWith('Match')) {
+  if (/^Write this in Chinese|^Answer in your own/.test(heading)) {
+    await typePinyin(page, 'ma');
+    await page.keyboard.press('Enter');
+  } else if (heading.startsWith('Match')) {
     const words = page.getByRole('group', { name: 'Words' }).getByRole('button');
     const meanings = page.getByRole('group', { name: 'Meanings' }).getByRole('button');
     const count = await words.count();
@@ -402,7 +442,7 @@ test('asks a question early, and brings a missed word back in the next part', as
   // The last question about a new word puts it in a sentence.
   expect(met).toContain('Fill in the blank');
   expect(met).toContain('Match the words with their meanings');
-  await expect(page.locator('.missed')).toContainText('我');
+  await expect(page.locator('.finish__words')).toContainText('我');
 
   await page.getByRole('link', { name: 'Continue' }).click();
   await page.locator('.wall__stop.is-next').getByRole('link').click();
@@ -568,6 +608,26 @@ test('teaches a radical with a picture before the first word that has it', async
   await expect(page.getByText('Word 1 of 1')).toBeVisible();
 });
 
+test('types a sentence in pinyin at the end of a review', async ({ page }) => {
+  await muteVoices(page);
+  await withParts(page, 'name', ['你', '叫', '什么', '名字'], [1], 4);
+  await page.goto('/zh/review');
+  await page.getByRole('button', { name: 'Practice ahead' }).click();
+  const heading = page.getByRole('heading', { level: 1 });
+  for (let i = 0; i < 4; i++) {
+    await expect(heading).toBeVisible();
+    await answerByKeys(page);
+  }
+  await expect(heading).toHaveText('Write this in Chinese');
+  await expect(page.getByText('“What is your name?”')).toBeVisible();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Type your answer first.');
+  await typePinyin(page, 'nijiaoshenmemingzi');
+  await expect(page.getByLabel('Your answer')).toHaveValue('你叫什么名字');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Correct');
+});
+
 test('asks about the radicals a part has just taught', async ({ page }) => {
   await page.goto('/zh/lessons/finals?part=1');
   await expect(page.getByText('Bộ dà (大) · to lớn')).toBeVisible();
@@ -580,6 +640,7 @@ test('asks about the radicals a part has just taught', async ({ page }) => {
     const asked = await heading.innerText();
     if (/radical/.test(asked)) seen.add(asked);
     if (asked === 'Which radical is this?') await expect(page.locator('.quiz__picture .pic')).toBeVisible();
+    if (/^Write this in Chinese|^Answer in your own/.test(asked)) break;
     if (/^Write/.test(asked)) await page.getByRole('button', { name: 'Can’t write now' }).click();
     if (/^Match/.test(asked)) break;
     const tiles = page.locator('.choice--tile:not([disabled])');
@@ -616,6 +677,7 @@ test('keeps the story of 对 closed until it is opened, and waits while it is re
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   for (const next = page.getByRole('button', { name: 'Next scene' }); await next.isEnabled(); ) await next.click();
   await expect(page.locator('.player__sum')).toHaveText('对 đối mặt + 不起 không nổi');
+  await expect(more).toHaveCount(0); // only under its own character
 });
 
 test('takes a character apart like a short video', async ({ page }) => {
@@ -648,7 +710,7 @@ test('keeps the Chinese pages within a phone screen', async ({ page }) => {
 test('flips through a deck with flashcards', async ({ page }) => {
   await page.goto('/zh/flashcards');
   await expect(page.getByText('No decks yet.')).toBeVisible();
-  await page.getByRole('link', { name: '+ New deck' }).click();
+  await page.getByRole('link', { name: 'New deck' }).click();
   await page.getByLabel('Deck name').fill('Lesson 2');
   await page.getByRole('combobox', { name: 'HSK level' }).selectOption('1');
   await page.getByRole('combobox', { name: 'Lesson' }).selectOption('hsk1-2');
@@ -657,7 +719,7 @@ test('flips through a deck with flashcards', async ({ page }) => {
 
   await page.getByRole('checkbox', { name: 'Shuffle cards' }).uncheck();
   await page.getByRole('radio', { name: 'Meaning → characters' }).click();
-  await page.getByRole('button', { name: 'Start · 10 cards' }).click();
+  await page.getByRole('button', { name: /^Lesson 2/ }).click();
 
   const card = page.locator('.flashcard');
   const back = card.locator('.flashcard__face--back');
@@ -680,7 +742,7 @@ test('flips through a deck with flashcards', async ({ page }) => {
 
 test('builds a custom deck from picked words and studies it', async ({ page }) => {
   await page.goto('/zh/flashcards');
-  await page.getByRole('link', { name: '+ New deck' }).click();
+  await page.getByRole('link', { name: 'New deck' }).click();
   await page.getByLabel('Deck name').fill('Food');
 
   await page.getByRole('searchbox', { name: 'Search words' }).fill('chi');
@@ -691,8 +753,7 @@ test('builds a custom deck from picked words and studies it', async ({ page }) =
 
   await page.getByRole('button', { name: 'Save deck' }).click();
   await expect(page).toHaveURL(/\/zh\/flashcards\?deck=/);
-  await expect(page.getByRole('radio', { name: /Food/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Start · 2 cards' }).click();
+  await page.getByRole('button', { name: 'Food 2 words' }).click();
   await expect(page.getByRole('heading', { name: 'Food' })).toBeVisible();
 
   // The deck survives a reload and can be edited.
@@ -700,7 +761,36 @@ test('builds a custom deck from picked words and studies it', async ({ page }) =
   await page.getByRole('link', { name: 'Edit Food' }).click();
   await page.getByRole('button', { name: 'Remove 米饭' }).click();
   await page.getByRole('button', { name: 'Save deck' }).click();
-  await expect(page.getByText('(1 word)')).toBeVisible();
+  const own = page.getByRole('button', { name: 'Food 1 word' });
+  await expect(own).toBeVisible();
+
+  // A deck of one's own earns nothing.
+  await own.click();
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  await page.getByRole('button', { name: '✓ Got it' }).click();
+  await expect(page.getByText('Decks you make yourself don’t earn XP. The ready-made sets do.')).toBeVisible();
+  await expect(page.getByText('XP earned')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hanzi-trainer:v1:guest')!).lessons.game)).toBeUndefined();
+});
+
+test('earns XP once a day with a ready-made flashcard set', async ({ page }) => {
+  await page.goto('/zh/flashcards');
+  await expect(page.locator('.set-card')).toHaveCount(5);
+  await page.getByRole('button', { name: /Food and drink/ }).click();
+  const know = async () => {
+    for (let i = 0; i < 20; i++) {
+      await page.locator('.flashcard').click();
+      await page.keyboard.press('ArrowRight');
+    }
+    await expect(page.getByRole('heading', { name: 'Deck complete' })).toBeVisible();
+  };
+  await know();
+  await expect(page.locator('.finish__stat--bolt')).toContainText('+25');
+  await page.getByRole('button', { name: 'Go again' }).click();
+  await know();
+  await expect(page.getByText('This set has earned its XP for today.')).toBeVisible();
+  await page.getByRole('button', { name: 'Choose another deck' }).click();
+  await expect(page.locator('.set-card', { hasText: 'Food and drink' })).toContainText('Earned today');
 });
 
 test('builds the wall while scrolling, and shows it whole under reduced motion', async ({ page }) => {
@@ -748,7 +838,7 @@ test('makes a study plan, reviews from it and changes it', async ({ page, isMobi
   await today.getByRole('link', { name: /4 cards/ }).click();
   await finishQuiz(page);
   await page.getByRole('link', { name: 'Done' }).click();
-  await expect(today.locator('.is-done')).toContainText('4 questions');
+  await expect(today.locator('.is-done')).toContainText('5 questions'); // four cards and a sentence to type
 
   // One week only, and any of its days can be studied early.
   await expect(page.locator('.plan-day')).toHaveCount(7);
@@ -811,7 +901,7 @@ test('practises sounds by ear, with recordings when the device has no Chinese vo
   await expect(page.getByRole('heading', { name: 'Listening round complete' })).toBeVisible();
 });
 
-test('collects quests and badges, then spends the pearls in the shop', async ({ page }) => {
+test('collects quests and badges, then spends the coins in the shop', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('hanzi-trainer:v1')) return;
     // Eight perfect rounds a minute ago finish any three quests.
@@ -820,26 +910,29 @@ test('collects quests and badges, then spends the pearls in the shop', async ({ 
     localStorage.setItem('hanzi-trainer:v1', JSON.stringify({ version: 1, lessons: { game: { completedWordIds: lines } } }));
   });
   await page.goto('/rewards');
-  const pearls = page.getByRole('navigation', { name: 'Rewards', exact: true }).getByRole('link', { name: /pearls$/ });
+  const coins = page.getByRole('navigation', { name: 'Rewards', exact: true }).getByRole('link', { name: /coins$/ });
   const collect = page.getByRole('button', { name: /^Collect/ });
   await expect(collect).toHaveCount(3);
   for (let i = 0; i < 4; i++) await collect.first().click(); // the last one is the chest
-  await expect(pearls).toHaveAccessibleName('60 pearls');
+  await expect(coins).toHaveAccessibleName('60 coins');
+  // The number climbs as the coins land, and stops on the same balance.
+  await expect(coins).toHaveText('60');
+  await expect(page.locator('.coin-flight')).toHaveCount(0);
   await expect(collect).toHaveCount(0);
 
   const sections = page.getByRole('navigation', { name: 'Rewards sections' });
   await sections.getByRole('link', { name: 'Badges' }).click();
   while (await collect.count()) await collect.first().click();
-  await expect(pearls).toHaveAccessibleName('110 pearls');
+  await expect(coins).toHaveAccessibleName('110 coins');
 
   await sections.getByRole('link', { name: 'Shop' }).click();
-  await page.getByRole('button', { name: 'Buy Streak shield for 80 pearls' }).click();
+  await page.getByRole('button', { name: 'Buy Streak shield for 80 coins' }).click();
   await expect(page.getByText('You have 1 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Buy Double XP/ })).toBeDisabled();
 
   // Saved, and still there after a reload.
   await page.reload();
-  await expect(pearls).toHaveAccessibleName('30 pearls');
+  await expect(coins).toHaveAccessibleName('30 coins');
   await sections.getByRole('link', { name: 'League' }).click();
   await expect(page.getByRole('heading', { name: 'Weekly leagues' })).toBeVisible();
 });

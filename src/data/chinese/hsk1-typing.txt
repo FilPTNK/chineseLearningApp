@@ -1,0 +1,216 @@
+// Sentences the learner types in pinyin and turns into characters, as on a Chinese keyboard. HSK 1 only.
+// Words have a space between them. A line is asked once every word of its sentence has been taught, and may only
+// use words taught by the end of its unit.
+//
+//   = English | sentence | other ways to say it
+//   ? question | English | a good answer = English | every answer we know is right
+//
+// The last field may be left out when only the sentence itself is right. In it:
+//   [x|y] may be left out, (x|y) one of these, {set} a word of a set below, * any one to six characters.
+// Punctuation, 她/他, 您/你, 这里/这儿, 星期日/星期天 and a final 儿 never matter, and digits count as characters.
+// An answer to a question that fits nothing is not wrong: the learner compares it with the good answer.
+
+@number (一|二|三|四|五|六|七|八|九|十|十一|十二|十三|十四|十五|十六|十七|十八|十九|[二|三|四|五|六|七|八|九]十[一|二|三|四|五|六|七|八|九])
+@count (一|两|三|四|五|六|七|八|九|十)
+@person (爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|儿子|女儿|朋友|男朋友|女朋友|同学|老师)
+@day (一|二|三|四|五|六|天)
+@time {number}点[半|{number}分]
+@part (早上|上午|中午|下午|晚上)
+@food (米饭|面条儿|饺子|包子|菜|水果|苹果|鸡蛋|面包)
+@drink (茶|水|牛奶)
+@place (学校|医院|公司|商店|超市|书店|饭店|电影院|大学|中学|小学|中国|北京|越南)
+
+# tones
+= Hello! | 你好！
+= Goodbye! | 再见！ | [明天]再见
+
+# initials
+= Thank you! | 谢谢！ | 谢谢[你]
+= You’re welcome! | 不客气！ | (不客气|不谢|不用谢)
+? 谢谢！ | Thank you! | 不客气！ = You’re welcome! | (不客气|不谢|不用谢|没事|没关系)
+
+# finals
+= I’m sorry! | 对不起！
+= That’s OK! (after an apology) | 没关系！ | (没关系|没事)
+? 对不起！ | I’m sorry! | 没关系。 = That’s OK. | (没关系|没事|没什么)[没关系|没事]
+
+# tone-changes
+= No, thank you! | 不， 谢谢！ | 不[不|要|用]谢谢[你]
+= Please, go ahead! | 请！ | [你]请[你]
+
+# numbers
+= fifteen (in characters) | 十 五
+= fifty-five (in characters) | 五 十 五
+= ninety-nine (in characters) | 九 十 九
+
+# name
+= What is your name? | 你 叫 什么 名字？ | (你叫什么[名字]|你[的]名字(是|叫)什么)
+= Nice to meet you. | 很 高兴 认识 你。 | ([我][很]高兴认识你|认识你[我]很高兴)
+= Excuse me, what is your name? | 请问， 你 叫 什么 名字？ | 请问(你叫什么[名字]|你[的]名字(是|叫)什么)
+? 你 叫 什么 名字？ | What is your name? | 我 叫 大明。 = My name is Daming. | (我(叫|是)*|我的名字(叫|是)*)
+
+# to-be
+= I am a student. | 我 是 学生。 | 我是[一个]学生
+= She is not a doctor. | 她 不 是 医生。
+= Are you a teacher? | 你 是 老师 吗？ | 你(是老师吗|是不是老师)
+? 你 是 哪 国 人？ | What country are you from? | 我 是 越南 人。 = I am Vietnamese. | [我是]*人
+
+# family
+= Who is that? | 那 是 谁？ | 那[个]([人]是谁|人是谁)
+= This is my mother. | 这 是 我 妈妈。 | 这是我[的]妈妈
+= He is my younger brother. | 他 是 我 弟弟。 | 他是我[的]弟弟
+
+# have
+= I have no older brother. | 我 没有 哥哥。 | 我没[有]哥哥
+= There are four people in my family. | 我 家 有 四 口 人。 | 我[们]家[里]有四(口|个)人
+= She has two sons. | 她 有 两 个 儿子。 | 她有两(个|)儿子
+? 你 家 有 几 口 人？ | How many people are there in your family? | 我 家 有 四 口 人。 = There are four people in my family. | [我[们]家[里]][有]({number}|两)(口|个)[人]
+
+# friends
+= We are classmates. | 我们 是 同学。 | 我们[都]是同学
+= He is my friend too. | 他 也 是 我 朋友。 | 他也是我[的]朋友
+= They are all students. | 他们 都 是 学生。
+? 你 有 哥哥 吗？ | Do you have an older brother? | 我 没有 哥哥。 = I have no older brother. | (有|没有|[有]我(有|没有)[{count}个]哥哥|没有我没有哥哥)
+
+# people-review
+= What country is he from? | 他 是 哪 国 人？ | 他是哪[个]国[家][的]人
+= My older sister is a doctor. | 我 姐姐 是 医生。 | 我[的]姐姐是[一个]医生
+
+# age
+= How old is your daughter this year? | 你 女儿 今年 几 岁？ | (你[的]女儿今年|今年你[的]女儿)(几岁|多大)[了]
+= My younger brother is eight. | 我 弟弟 八 岁。 | 我[的]弟弟[今年]八岁[了]
+? 你 今年 多 大？ | How old are you this year? | 我 今年 二 十 岁。 = I am twenty this year. | [我][今年]{number}[岁][了]
+
+# dates
+= What day of the week is it today? | 今天 星期 几？ | 今天[是]星期几
+= Tomorrow is Sunday. | 明天 是 星期天。 | 明天[是]星期天
+= Today is May 1. | 今天 五 月 一 号。 | 今天[是]五月一(号|日)
+? 今天 星期 几？ | What day is it today? | 今天 星期 六。 = Today is Saturday. | [今天][是]星期{day}
+
+# clock
+= What time is it now? | 现在 几 点？ | 现在[是]几点[了]
+= It is half past two now. | 现在 两 点 半。 | 现在[是](两点半|两点三十[分])[了]
+? 现在 几 点？ | What time is it now? | 现在 下午 三 点 半。 = It is half past three in the afternoon. | [现在][是][{part}]({time}|两点[半|{number}分])[了]
+
+# routine
+= I get up at six in the morning. | 我 早上 六 点 起床。 | (我早上|早上我)六点起床
+= When do you finish work? | 你 什么 时候 下班？ | 你(什么时候|几点)下班
+? 你 早上 几 点 起床？ | What time do you get up in the morning? | 我 早上 七 点 起床。 = I get up at seven in the morning. | [我][每天][早上|上午]{time}起床
+
+# time-review
+= I have class at nine tomorrow. | 我 明天 九 点 上课。 | (我明天|明天我)[早上|上午|晚上]九点(上课|有课)
+= He doesn’t work on Saturdays. | 他 星期 六 不 上班。 | (他星期六|星期六他)不上班
+
+# likes
+= He doesn’t like tea. | 他 不 喜欢 喝 茶。 | 他不(喜欢|爱)[喝]茶
+= Do you like rice? | 你 喜欢 吃 米饭 吗？ | 你(喜欢[吃]米饭吗|喜不喜欢[吃]米饭|喜欢不喜欢[吃]米饭)
+= I love dumplings. | 我 爱 吃 饺子。 | 我[很|非常](爱|喜欢)[吃]饺子
+? 你 喜欢 喝 什么？ | What do you like to drink? | 我 喜欢 喝 茶。 = I like tea. | [我][很|也|最](喜欢|爱)[喝]{drink}[和{drink}]
+
+# meals
+= Mum cooks at five. | 妈妈 五 点 做饭。 | [我]妈妈[下午]五点做(饭|晚饭)
+= I don’t drink milk. | 我 不 喝 牛奶。
+? 你 早上 吃 什么？ | What do you eat in the morning? | 我 早上 吃 面包。 = I eat bread in the morning. | [我][早上|早饭][喜欢|爱|想]吃{food}[和{food}]
+
+# want
+= I’d like to buy a cup. | 我 想 买 一 个 杯子。 | 我(想|要|想要)买[一]个杯子
+= What does this shop sell? | 这 个 商店 卖 什么？ | 这[个|家](商店|店)[里]卖什么[东西]
+? 你 想 买 什么？ | What would you like to buy? | 我 想 买 一些 水果。 = I’d like to buy some fruit. | [我](想|要|想要)买[一个|一些|一点儿|一本|一件|两个]({food}|{drink}|杯子|东西|书|衣服|手机|电脑|桌子|椅子)
+
+# money
+= How much are the apples? | 苹果 多少 钱？ | [这个|这些]苹果[是|要](多少钱|怎么卖)
+= Too expensive! | 太 贵 了！ | [这[个]]太贵了
+= This one is cheap. | 这 个 很 便宜。 | 这[个][很|非常|真]便宜
+
+# measure-words
+= I have two cats. | 我 有 两 只 猫。 | 我[家]有两(只|个)猫
+= This piece of clothing is pretty. | 这 件 衣服 很 漂亮。 | 这[一]件衣服[很|非常|真](漂亮|好看)
+= I’d like to buy a book. | 我 想 买 一 本 书。 | 我(想|要|想要)买[一]本书
+? 你 喜欢 猫 吗？ | Do you like cats? | 我 很 喜欢 猫。 = I like cats very much. | ([不]喜欢|[不]我[很|也|非常|不|不太]喜欢猫|[喜欢|不]我[很|也|非常|不]喜欢[猫])
+
+# shopping-review
+= This book is not expensive. | 这 本 书 不 贵。 | 这[一]本书(不|不太)贵
+= Do you have a new one? | 你们 有 没有 新 的？ | 你[们](有没有新的|有新的[吗])
+
+# where
+= Where is your mother? | 你 妈妈 在 哪儿？ | 你[的]妈妈[现在]在哪儿
+= He is not at the office. | 他 不 在 公司。 | 他[现在]不在公司[里]
+? 你 住 在 哪儿？ | Where do you live? | 我 住 在 北京。 = I live in Beijing. | [我][住]在*
+
+# position
+= The cup is on the table. | 杯子 在 桌子 上。 | [那个|这个]杯子在桌子上[边|面]
+= There is a cat under the chair. | 椅子 下 有 一 只 猫。 | 椅子下[边|面]有[一](只|个)猫
+= The shop is behind the school. | 商店 在 学校 后 边。 | [那个|这个]商店在学校[的]后(边|面)
+
+# there-is
+= There is a computer in my room. | 我 的 房间 里 有 一 个 电脑。 | 我[的]房间[里[边|面]]有[一](个|台|)电脑
+= There is no restaurant here. | 这儿 没有 饭店。 | 这儿没[有]饭店
+? 你 的 房间 里 有 什么？ | What is there in your room? | 我 的 房间 里 有 一 个 电视。 = There is a television in my room. | [我[的]房间里[边|面]]有[{count}(个|本|只)](电脑|电视|手机|桌子|椅子|书|衣服|猫|狗)[和(电脑|电视|手机|桌子|椅子|书|衣服|猫|狗)]
+
+# going
+= See you tomorrow! | 明天 见！
+= When are you going home? | 你 什么 时候 回 家？ | 你(什么时候|几点)回家
+= I’m going to the supermarket to buy milk. | 我 去 超市 买 牛奶。 | 我[要|想]去超市买牛奶
+? 你 明天 想 去 哪儿？ | Where do you want to go tomorrow? | 我 想 去 书店。 = I want to go to the bookshop. | [我][明天][我](想|要)去{place}[玩|玩儿|买东西]
+
+# transport
+= I take a taxi home. | 我 坐 出租车 回 家。 | 我[要|想]坐出租车回家
+= How do you get to school? | 你 怎么 去 学校？ | 你[每天]怎么(去|来|到)学校[的]
+? 你 怎么 去 学校？ | How do you get to school? | 我 坐 车 去 学校。 = I go to school by bus or car. | [我](坐(车|出租车|火车|飞机)|开车)[去[学校]]
+
+# places-review
+= Let’s take a taxi. | 我们 坐 出租车 去 吧。 | 我们[去]坐出租车[去]吧
+= I’m not at home. | 我 不 在 家。 | 我[现在]不在家[里]
+
+# can-learned
+= Can you speak Chinese? | 你 会 说 汉语 吗？ | 你(会说(汉语|中文)吗|会不会说(汉语|中文))
+= My older brother can’t cook. | 我 哥哥 不 会 做饭。 | 我[的]哥哥不会做(饭|菜)
+? 你 会 做饭 吗？ | Can you cook? | 我 会 做饭。 = I can cook. | ([不]会|[不]我[不|也]会[做(饭|菜)]|会我会做饭|不会我不会做饭)
+
+# can-may
+= May I ask a question? | 我 可以 问 一 个 问题 吗？ | 我(可以|能|能不能|可不可以)问[你][一]个问题[吗]
+= He can’t come to class today. | 他 今天 不 能 来 上课。 | (他今天|今天他)不能来[上课]
+
+# right-now
+= What are you doing? | 你 在 做 什么？ | 你[现在](在|正在)做什么[呢]
+= Dad is resting. | 爸爸 在 休息。 | [我]爸爸[现在](在|正在)休息[呢]
+? 你 在 做 什么？ | What are you doing? | 我 在 学习 汉语。 = I am studying Chinese. | [我][现在][正]在(学习[汉语|中文]|学(汉语|中文)|看(书|电视|电影)|听歌|吃[早|午|晚]饭|工作|休息|做饭|写[汉]字|上课|上班|玩[儿]手机)[呢]
+
+# describing
+= The weather is really nice today! | 今天 天气 真 好！ | (今天[的]天气|天气今天)真[的][很]好
+= I’m a bit cold. | 我 有点儿 冷。 | 我[觉得](有点儿|有一点儿)冷
+? 今天 天气 怎么样？ | What is the weather like today? | 今天 天气 很 好。 = The weather is nice today. | [今天][的][天气](很|非常|真|太|有点儿|不|不太)(好|冷|热)[了]
+
+# opinions
+= I don’t know where he is. | 我 不 知道 他 在 哪儿。 | 我不知道他[现在]在哪儿
+= I think this film is very good. | 我 觉得 这 个 电影 很 好看。 | 我觉得这[个|部]电影(很|非常)(好看|好)
+? 你 觉得 汉语 怎么样？ | What do you think of Chinese? | 我 觉得 汉语 很 好玩儿。 = I think Chinese is fun. | [我觉得][学][汉语|中文](很|非常|真|有点儿|不)(好玩儿|好听|好|难|有意思|容易)
+
+# abilities-review
+= Can you sing Chinese songs? | 你 会 唱 中文 歌 吗？ | 你(会唱(中文|中国|汉语)歌吗|会不会唱(中文|中国|汉语)歌)
+= I think Chinese is fun. | 我 觉得 汉语 很 好玩儿。 | 我觉得[学](汉语|中文)[很|非常](好玩儿|有意思)
+
+# finished
+= I didn’t eat breakfast. | 我 没有 吃 早饭。 | 我[今天|早上]没[有]吃早饭
+= I went to the doctor yesterday. | 我 昨天 去 看病 了。 | (我昨天|昨天我)去(看病|看医生|医院)了
+? 你 昨天 去 哪儿 了？ | Where did you go yesterday? | 我 昨天 去 学校 了。 = I went to school yesterday. | [我][昨天][我]去[了]{place}[了]
+
+# changes
+= It’s raining! | 下雨 了！ | [现在|外边|外面][正在|在]下雨了
+= I don’t want to go any more. | 我 不 想 去 了。
+
+# giving
+= Please give me some water. | 请 给 我 一点儿 水。 | 请[你]给我(一点儿|一些|点儿|一杯)水
+= I’ll call you tonight. | 我 晚上 给 你 打电话。 | [我][今天]晚上[我][会]给你打电话
+
+# these-and-some
+= These clothes are all new. | 这些 衣服 都 是 新 的。 | 这些衣服(都是新的|都很新|是新的)
+= Which one is yours? | 哪个 是 你 的？ | 哪[一]个是你的
+
+# ordinals
+= He was the second to come. | 他 是 第 二 个 来 的。 | 他[是]第二个来[的]
+= Today is my first day at work. | 今天 是 我 上班 的 第 一 天。 | 今天是我(上班的第一天|第一天上班)
+
+# events-review
+= I can speak Chinese now! | 我 会 说 汉语 了！ | 我[现在]会说(汉语|中文)了
+= He was ill and didn’t go to work. | 他 病 了， 没有 去 上班。 | 他[生]病了[他][所以]没[有]去上班

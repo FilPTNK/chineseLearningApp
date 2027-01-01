@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question } from '../lib/hangulQuiz';
 import { LANGUAGE_INFO, type Language } from '../lib/language';
+import { isTyped } from '../lib/courseQuiz';
 import { useProgress } from '../state/ProgressContext';
 import { FinishScreen } from './FinishScreen';
 import { Loading } from './Loading';
@@ -33,9 +34,7 @@ interface Props {
 export function ReviewRound({ language, questions, error, hasCards, emptyHint, exitTo, round, onStart, checkpoint = false, onDone }: Props) {
   const { recordReview } = useProgress();
   const [result, setResult] = useState<QuizResult | null>(null);
-  const missed = useRef(new Set<string>());
   const start = () => {
-    missed.current = new Set();
     setResult(null);
     onStart(true);
   };
@@ -47,8 +46,7 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
         kind="review"
         title={checkpoint ? 'Checkpoint complete' : 'Review complete'}
         score={result}
-        words={asked.map((q) => q.item).filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i)}
-        missed={missed.current}
+        words={asked.filter((q) => !isTyped(q)).map((q) => q.item).filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i)}
         lang={LANGUAGE_INFO[language].lang}
         actions={
           <>
@@ -106,8 +104,7 @@ export function ReviewRound({ language, questions, error, hasCards, emptyHint, e
       language={language}
       exitTo={exitTo}
       onAnswer={(question, correct) => {
-        if (!correct) missed.current.add(question.item.id);
-        recordReview(question.item.id, correct, checkpoint);
+        if (!isTyped(question)) recordReview(question.item.id, correct, checkpoint);
       }}
       onFinish={(r) => {
         setResult(r);

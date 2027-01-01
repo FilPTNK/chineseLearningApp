@@ -1,5 +1,5 @@
 import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence, type WordUse } from './course';
-import { buildPatternQuestion, exerciseQuestion, orderQuestion, sentenceItem, wordsOf } from './courseQuiz';
+import { buildPatternQuestion, exerciseQuestion, isTyped, orderQuestion, sentenceItem, typingQuestion, useQuestion, wordsOf } from './courseQuiz';
 import { clashes, soundOf, soundsAlike } from './clashes';
 import type { HangulItem } from './hangul';
 import type { MatchPair, Question, QuestionKind } from './hangulQuiz';
@@ -46,6 +46,8 @@ const REVIEW_WORDS = 12;
 const WRITTEN_AGAIN = 2;
 /** Questions about the new radicals of a part: every one is asked, some twice while there is room. */
 const RADICAL_QUESTIONS = 4;
+/** Sentences and answers typed in pinyin in one part (HSK 1). */
+const TYPED_QUESTIONS = 2;
 /** Syllables told apart by ear in one part of the lessons that have them. */
 const SOUND_QUESTIONS = 2;
 
@@ -285,7 +287,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     if (!use) return null;
     used.add(sentenceKey(use.full.text));
     note(item.id, use.kind);
-    return { kind: use.kind, item, prompt: use.prompt, hint: use.hint, answer: use.answer, options: mix([use.answer, ...use.wrong]), full: use.full };
+    return useQuestion(item, use, random);
   }
   /** Words that come back are put to use every other time, so they are still remembered from their meaning too. */
   const sometimesUsed = (item: HangulItem, other: (item: HangulItem) => Question) => (random() < 0.5 && putToUse(item)) || other(item);
@@ -420,6 +422,27 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     return { ordered, read };
   }
 
+  /**
+   * Something to type at the end of a part: a sentence to write, and with more room also a question to answer
+   * freely. This lesson's come first, those with a new word before the others, then those of the lessons before.
+   */
+  function typing(count: number): Question[] {
+    const isNew = new Set(fresh.map((i) => i.text));
+    const open = (l: CourseLesson) => mix((l.typing ?? []).filter((t) => !t.needs.some((w) => ahead.has(w)) && !used.has(sentenceKey(t.full.text))).map((task) => ({ l, task })));
+    const earlier = before.filter((l) => unit.lessons.includes(l) || cards[l.id]);
+    const own = open(lesson);
+    const list = [...own.filter((t) => t.task.needs.some((w) => isNew.has(w))), ...own, ...mix(earlier.flatMap(open))];
+    const first = list.find((t) => t.task.kind === 'type');
+    const second = list.find((t) => t.task.kind === 'free' && t.task.full.text !== first?.task.full.text);
+    // Short lessons have room for one: now a sentence, now an answer.
+    const chosen = count === 1 && lesson.words.length <= 3 && second && random() < 0.5 ? [second] : [first, second];
+    return chosen.slice(0, count).flatMap((t) => {
+      if (!t) return [];
+      used.add(sentenceKey(t.task.full.text));
+      return [typingQuestion(t.l, t.task)];
+    });
+  }
+
   const practice = (from: CourseLesson, exercise: Exercise) => {
     used.add(answerKey(exercise));
     return exerciseQuestion(from, exercise, random);
@@ -521,18 +544,18 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const filled = new Set(written.map((q) => (q.kind === 'fill' ? q.answer : '')));
     back = back.filter((i) => missed(i) || !filled.has(i.text));
 
-    const wanted = { due: Math.min(lesson.review ? DUE_IN_REVIEW : DUE_WORDS, elsewhere.filter((i) => cards[i.id]).length), sentences: 1 };
+    const wanted = { due: Math.min(lesson.review ? DUE_IN_REVIEW : DUE_WORDS, elsewhere.filter((i) => cards[i.id]).length), sentences: 1, typed: unit.lessons.some((l) => l.typing) ? 1 : 0 };
     const newRadicals = taughtRadicals.filter((r) => r.before >= part.from).map((r) => r.radical);
     const oldRadicals = taughtRadicals.filter((r) => r.before < part.from).map((r) => r.radical);
     const namedRadicals = newRadicals.map((r) => radicalQuestion(r, false));
     let room = MAX_QUESTIONS - core.length - written.length - namedRadicals.length;
     // Pictures only take room that the words coming back don't need.
-    const pictures = Math.min(newRadicals.length ? RADICAL_QUESTIONS - newRadicals.length : 1, Math.max(0, room - back.length - wanted.due - wanted.sentences));
+    const pictures = Math.min(newRadicals.length ? RADICAL_QUESTIONS - newRadicals.length : 1, Math.max(0, room - back.length - wanted.due - wanted.sentences - wanted.typed));
     const picturedRadicals = mix(newRadicals.length ? newRadicals : oldRadicals).slice(0, pictures).map((r) => radicalQuestion(r, true));
     room -= picturedRadicals.length;
     const matches: Question[] = [];
     // When there are too many to ask one by one, four at a time are matched with their meanings: missed ones last.
-    while (back.length > room - wanted.due - wanted.sentences && matches.length < 2 && back.length >= PAIRS) {
+    while (back.length > room - wanted.due - wanted.sentences - wanted.typed && matches.length < 2 && back.length >= PAIRS) {
       const strong = mix(back.filter((i) => !missed(i)));
       const match = matchQuestion([strong, back, learned]);
       const paired = new Set(match.pairs!.map((p) => p.id));
@@ -544,6 +567,8 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       .sort((a, b) => Number(missed(b)) - Number(missed(a)))
       .map((i) => (writtenAgain > 0 ? writeAgain(i) : missed(i) ? askByBox(i) : sometimesUsed(i, recall)));
     room -= again.length;
+    const typed = typing(Math.max(0, Math.min(isLast && lesson.words.length > parts.length ? TYPED_QUESTIONS : 1, room)));
+    room -= typed.length;
     const due = fromBefore(Math.max(0, Math.min(wanted.due, room - 1)));
     room -= due.length;
 
@@ -573,11 +598,12 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       }
     }
     const enough = lesson.words.length > parts.length ? USUAL_QUESTIONS - 1 : MIN_QUESTIONS;
-    const { extra, late } = topUp(enough - count);
+    // In the shortest parts the typed sentence comes on top: the few words need other questions between them.
+    const { extra, late } = topUp(enough - count + (enough === MIN_QUESTIONS ? typed.length : 0));
 
     // Easy ones first, whole sentences towards the end, the new words spread through all of it.
     const between = [...mix([...namedRadicals, ...again, ...due, ...extra, ...byEar.slice(0, 1)]), ...mix([...byEar.slice(1), ...picturedRadicals, ...matches, ...late, ...written, ...read]), ...ordered];
-    return spaced(interleave(core, between), 2);
+    return [...spaced(interleave(core, between), 2), ...typed];
   }
 
   if (part.kind === 'unit') {
@@ -588,7 +614,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
       : [(i) => ask(i, 'meaning'), hearOrRead, (i) => putToUse(i) ?? ask(i, 'pick')];
     const questions = mix(words).map((item, i) => kinds[i % 3](item, Math.floor(i / 3)));
     const { read } = sentenceQuestions([soFar], { hear: 2, order: 0, translate: 0 });
-    return interleave(questions, [read[0], matchQuestion([words]), read[1]].filter(Boolean));
+    return [...interleave(questions, [read[0], matchQuestion([words]), read[1]].filter(Boolean)), ...typing(1)];
   }
 
   /** The weakest words of the unit, for its review. */
@@ -599,7 +625,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
     const examples = unit.lessons.filter((l) => l !== lesson).flatMap((l) => l.examples);
     const { ordered, read } = sentenceQuestions([examples], { hear: 0, order: 2, translate: 2 });
     const words = weakest();
-    return spaced([...words.slice(0, 2), ...written, ...read, ...words.slice(2), ...ordered], 2);
+    return [...spaced([...words.slice(0, 2), ...written, ...read, ...words.slice(2), ...ordered], 2), ...typing(TYPED_QUESTIONS)];
   }
 
   const written = unit.lessons
@@ -608,7 +634,7 @@ export function buildPartQuiz(course: Course, lesson: CourseLesson, part: Lesson
   const mixed: Question[] = [];
   for (const { l, exercise } of mix(written)) if (mixed.length < 4 && !isUsed(exercise)) mixed.push(practice(l, exercise));
   const { ordered, read } = sentenceQuestions([lesson.dialogue, lesson.examples], { hear: 2, order: 2, translate: 2 });
-  return spaced([...mix([...weakest(), ...mixed, ...read]), ...ordered], 2);
+  return [...spaced([...mix([...weakest(), ...mixed, ...read]), ...ordered], 2), ...typing(TYPED_QUESTIONS)];
 }
 
 /**
@@ -620,6 +646,8 @@ export function gradePart(answers: { question: Question; correct: boolean }[], l
   const sentences = { right: 0, total: 0 };
   for (const { question, correct } of answers) {
     if (question.kind === 'match' || question.kind === 'radical' || question.kind === 'sound') continue;
+    // A typed sentence of this lesson counts as practice with its pattern; the rest grade nothing.
+    if (isTyped(question) && (question.kind === 'free' || question.item.id !== lesson.id)) continue;
     const id = question.item.id;
     const isWord = askedWord(question) !== null;
     if (!isWord && (id === lesson.id || lesson.review)) {

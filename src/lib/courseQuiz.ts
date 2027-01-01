@@ -1,9 +1,10 @@
-import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence } from './course';
+import { BLANK, unitOfLesson, wordItem, type Course, type CourseLesson, type Exercise, type Sentence, type WordUse } from './course';
 import type { HangulItem } from './hangul';
 import type { Question } from './hangulQuiz';
 import { conjugate, ENDING_NAMES, infinitive, isLongForm, stemOf, type Ending } from './koreanGrammar';
 import { clashes, soundsAlike } from './clashes';
 import { shuffle, type Random } from './random';
+import type { TypingTask } from './typing';
 
 /**
  * Practice questions for the structured courses. Sentence questions grade the lesson's pattern card
@@ -141,6 +142,30 @@ export function orderQuestion(course: Course, lesson: CourseLesson, sentence: Se
   return { kind: 'order', item: sentenceItem(lesson, sentence), prompt: sentence.en, answer: pieces.join(joiner), pieces, options, full: sentence, accept: course.language === 'zh' ? swapTime(pieces) : undefined };
 }
 
+/** A word in a sentence or a moment (hsk1-uses.txt). */
+export const useQuestion = (item: HangulItem, use: WordUse, random: Random = Math.random): Question => ({
+  kind: use.kind,
+  item,
+  prompt: use.prompt,
+  hint: use.hint,
+  answer: use.answer,
+  options: shuffle([use.answer, ...use.wrong], random),
+  full: use.full,
+});
+
+/** A sentence or an answer to type in pinyin. It grades no card: a slip on the keyboard is not a forgotten word. */
+export const typingQuestion = (lesson: CourseLesson, task: TypingTask): Question => ({
+  kind: task.kind,
+  item: sentenceItem(lesson, task.full),
+  prompt: task.prompt,
+  hint: task.hint,
+  answer: task.full.text,
+  options: [],
+  full: task.full,
+  fits: task.accept,
+});
+export const isTyped = (question: Pick<Question, 'kind'>) => question.kind === 'type' || question.kind === 'free';
+
 /** Hear a sentence, pick its meaning from the lesson's other sentences. */
 export function hearQuestion(lesson: CourseLesson, sentence: Sentence, pool: Sentence[], random: Random = Math.random): Question {
   const others = unique(shuffle(pool, random).map((s) => s.en)).filter((en) => en !== sentence.en);
@@ -240,14 +265,36 @@ export function buildWordQuestion(course: Course, item: HangulItem, lesson: Cour
   return meaningQuestion(course, item, pool, random, avoid);
 }
 
+/** Typed questions at the end of a review: none in a very short one, two in a long one. */
+const TYPED_IN_REVIEW = (questions: number) => (questions >= 8 ? 2 : questions >= 3 ? 1 : 0);
+
+interface ReviewOptions {
+  listen: boolean;
+  random?: Random;
+  /** Whether a card was learned. With it, HSK 1 words are asked in sentences about every other time, and a sentence or two is typed. */
+  learned?: (id: string) => boolean;
+}
+
 /** One question per course card (a lesson or a word); ids the course doesn't know are skipped. */
-export function buildCourseReview(course: Course, ids: string[], { listen, random = Math.random }: { listen: boolean; random?: Random }): Question[] {
-  return ids.flatMap((id) => {
+export function buildCourseReview(course: Course, ids: string[], { listen, random = Math.random, learned }: ReviewOptions): Question[] {
+  const taught = new Set(course.items.map((i) => i.id));
+  // Names and numbers in a sentence have no card of their own.
+  const known = (needs: string[]) => Boolean(learned) && needs.every((w) => !taught.has(course.wordId(w)) || learned!(course.wordId(w)));
+  const questions = ids.flatMap((id) => {
     const lesson = course.lessons.find((l) => l.id === id);
     if (lesson) return [buildPatternQuestion(course, lesson, random)];
     const item = course.items.find((i) => i.id === id);
     if (!item) return [];
     const home = course.lessons.find((l) => l.words.some((w) => w.text === item.text))!;
+    const uses = (home.uses ?? []).filter((u) => u.word === item.text && known(u.needs));
+    if (uses.length && random() < 0.5) return [useQuestion(item, shuffle(uses, random)[0], random)];
     return [buildWordQuestion(course, item, home, listen, random)];
   });
+  const shown = new Set(questions.map((q) => q.full?.text));
+  const tasks = shuffle(course.lessons.flatMap((l) => (l.typing ?? []).filter((t) => known(t.needs)).map((task) => ({ l, task }))), random);
+  // One that no question has shown, if there is any.
+  const pick = (kind: TypingTask['kind']) => tasks.find((t) => t.task.kind === kind && !shown.has(t.task.full.text)) ?? tasks.find((t) => t.task.kind === kind);
+  // A sentence to write before a question to answer freely.
+  const typed = [pick('type'), pick('free')].flatMap((t) => (t ? [typingQuestion(t.l, t.task)] : []));
+  return [...questions, ...typed.slice(0, TYPED_IN_REVIEW(questions.length))];
 }

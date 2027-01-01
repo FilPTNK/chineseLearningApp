@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { boostEnds, FLAMES, gameStreak, owns, readGame, type FlameColor } from '../lib/rewards';
 import { useProgress } from './ProgressContext';
 
-/** The learner's streak, XP and pearls, worked out from saved progress. */
+/** The learner's streak, XP and coins, worked out from saved progress. */
 export function useGame() {
   const { state } = useProgress();
   const { lessons, activity, settings } = state;

@@ -1,6 +1,7 @@
 import hsk1 from '../data/hsk1-words.json';
 import hsk2 from '../data/hsk2-words.json';
 import { BLANK, type CourseLesson, type CourseUnit, type CourseWord, type Exercise, type Line, type Sentence, type WordUse } from './course';
+import { patternSource, type TypingTask } from './typing';
 
 /**
  * Authoring helpers for HSK 1 and 2 of the Chinese course. The data lives in src/data/chinese/;
@@ -106,6 +107,37 @@ export function parseUses(file: string): Map<string, WordUse[]> {
       word, kind: line ? 'reply' : 'situation', prompt: line?.text ?? fields[0], hint: line?.roman, answer: said.text, wrong: wrong.map(joined), full,
       needs: wordsIn(...(line ? [fields[0]] : []), text, ...wrong),
     });
+  }
+  return lessons;
+}
+
+/** The sentences of hsk1-typing.txt by lesson slug. The format is described at the top of that file. */
+export function parseTyping(file: string): Map<string, TypingTask[]> {
+  const lessons = new Map<string, TypingTask[]>();
+  const sets: Record<string, string> = {};
+  let list: TypingTask[] = [];
+  const needs = (...sentences: string[]) => [...new Set(sentences.flatMap((x) => tokens(x).flatMap((t) => (NUMERAL.test(t.word) ? [...t.word] : [t.word]))))].filter(Boolean);
+  for (const row of file.split(/\r?\n/)) {
+    if (!row.trim() || row.startsWith('//')) continue;
+    const [mark, rest] = [row[0], row.slice(2).trim()];
+    if (mark === '@') {
+      const [, name, set] = /^@(\w+) (.*)$/.exec(row)!;
+      sets[name] = set;
+    } else if (mark === '#') lessons.set(rest, (list = []));
+    else {
+      // Patterns have bars of their own, so only the first ones split the row.
+      const fields = new RegExp(`^${'(.*?) \\| '.repeat(mark === '?' ? 2 : 1)}(.*?)(?: \\| (.*))?$`).exec(rest);
+      if (!fields || !'=?'.includes(mark)) throw new Error(`Can't read this sentence: ${row}`);
+      if (mark === '=') {
+        const [, en, text, accept = text] = fields;
+        list.push({ kind: 'type', prompt: en, full: s(text, en.replace(/ \(.*\)$/, '')), accept: patternSource(accept, sets), needs: needs(text) });
+      } else {
+        const [, asked, en, answer, accept] = fields;
+        const [text, means] = answer.split(' = ');
+        const question = s(asked, en);
+        list.push({ kind: 'free', prompt: question.text, hint: `${question.roman} · “${en}”`, full: s(text, means), accept: patternSource(accept, sets), needs: needs(asked, text) });
+      }
+    }
   }
   return lessons;
 }

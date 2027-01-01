@@ -17,20 +17,20 @@ it('cheers by result, and never mocks a bad round', () => {
   expect([null, 100, 80, 50, 49].map(cheer)).toEqual(['Well done!', 'Perfect round!', 'Great work!', 'Nice progress!', 'Good effort. Every try helps.']);
 });
 
-it('lists missed words apart from the ones that went right', () => {
+it('lists the words of the round together, and pays the round once', () => {
   window.scrollTo = vi.fn();
   render(
     <StrictMode>
       <MemoryRouter>
         <ProgressProvider>
-          <FinishScreen kind="review" title="Review complete" score={{ correct: 1, total: 2 }} words={[word('好'), word('你')]} missed={new Set(['你'])} actions={<button>Done</button>} />
+          <FinishScreen kind="review" title="Review complete" score={{ correct: 1, total: 2 }} words={[word('好'), word('你')]} actions={<button>Done</button>} />
         </ProgressProvider>
       </MemoryRouter>
     </StrictMode>,
   );
-  const missed = screen.getByRole('heading', { name: 'These will come back soon' }).parentElement!;
-  expect(within(missed).getByText('你')).toBeInTheDocument();
-  expect(within(missed).queryByText('好')).toBeNull();
+  const words = screen.getByRole('heading', { name: 'Words you practiced' }).parentElement!;
+  expect(within(words).getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.queryByText(/come back soon/)).toBeNull();
   // One round is paid once, even where React runs effects twice, and it counts as studying today.
   expect(screen.getByText('+5')).toBeInTheDocument();
   expect(loadState().lessons.game.completedWordIds).toHaveLength(1);

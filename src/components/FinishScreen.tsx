@@ -1,10 +1,12 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { HangulItem } from '../lib/hangul';
 import { playSfx } from '../lib/sfx';
 import { dayKey } from '../lib/streak';
 import { toCollect, type RoundKind } from '../lib/rewards';
 import { cheer, percent } from '../lib/cheer';
+import { lessMotion } from '../lib/playback';
+import { REVEAL_AT, rollSteps } from '../lib/reveal';
 import { useProgress } from '../state/ProgressContext';
 import { useGame } from '../state/useGame';
 import { Icon } from './Icon';
@@ -13,24 +15,44 @@ interface Props {
   title: string;
   /** What kind of round this was, for its XP. */
   kind: RoundKind;
+  /** Flashcards: the ready-made set that was studied. */
+  set?: string;
+  /** Why this round earns nothing, shown in place of the numbers. */
+  unpaid?: string;
   /** Right on the first try, shown only as the ring. Leave out where nothing was graded. */
   score?: { correct: number; total: number };
   /** Shown in place of the score ring, such as a lesson's tower. */
   art?: ReactNode;
   /** One or two sentences under the title. */
   children?: ReactNode;
-  /** The words of this round. Those that went wrong are listed first, on their own. */
+  /** The words of this round. */
   words?: HangulItem[];
-  missed?: ReadonlySet<string>;
   lang?: string;
   /** The buttons. */
   actions: ReactNode;
 }
 
 const PIECES = 30;
+const SOUNDS = ['stat1', 'stat2', 'stat3'] as const;
+
+/** How many of the three results are on screen: one after another, each with its sound. All at once under reduced motion. */
+function useReveal(still: boolean): number {
+  const [shown, setShown] = useState(() => (still || lessMotion() ? SOUNDS.length : 0));
+  useEffect(() => {
+    if (still || lessMotion()) return;
+    const timers = REVEAL_AT.map((at, i) =>
+      setTimeout(() => {
+        setShown(i + 1);
+        playSfx(SOUNDS[i]);
+      }, at),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [still]);
+  return shown;
+}
 
 /** The end of a lesson or a review, in both languages: what was done, today's progress and the words of the round. */
-export function FinishScreen({ title, kind, score, art, children, words = [], missed, lang, actions }: Props) {
+export function FinishScreen({ title, kind, set, unpaid, score, art, children, words = [], lang, actions }: Props) {
   const { state, finishRound } = useProgress();
   const { game, streak } = useGame();
   const now = new Date();
@@ -42,7 +64,7 @@ export function FinishScreen({ title, kind, score, art, children, words = [], mi
   useEffect(() => {
     if (played.current) return;
     played.current = true;
-    finishRound({ kind, language: lang === 'ko' ? 'ko' : 'zh', items: score?.total ?? words.length, correct: score?.correct ?? null });
+    if (!unpaid) finishRound({ kind, set, language: lang === 'ko' ? 'ko' : 'zh', items: score?.total ?? words.length, correct: score?.correct ?? null });
     window.scrollTo(0, 0);
     playSfx('done');
     // Once, when the round ends.
@@ -50,9 +72,7 @@ export function FinishScreen({ title, kind, score, art, children, words = [], mi
   }, []);
   const xp = game.rounds[game.rounds.length - 1]?.xp ?? 0;
   const waiting = toCollect(state, now);
-
-  const wrong = words.filter((w) => missed?.has(w.id));
-  const right = words.filter((w) => !missed?.has(w.id));
+  const shown = useReveal(Boolean(unpaid));
 
   return (
     <section className="page finish">
@@ -64,11 +84,15 @@ export function FinishScreen({ title, kind, score, art, children, words = [], mi
       <h1>{title}</h1>
       {children && <p className="muted finish__text">{children}</p>}
 
-      <dl className="finish__stats">
-        <Stat icon="bolt" label="XP earned" value={`+${xp}`} />
-        <Stat icon="flame" label="Day streak" value={streak.current} />
-        <Stat icon="check" label={today >= goal ? 'Daily goal reached' : 'Daily goal'} value={`${today}/${goal}`} />
-      </dl>
+      {unpaid ? (
+        <p className="finish__unpaid">{unpaid}</p>
+      ) : (
+        <dl className="finish__stats">
+          <Stat icon="bolt" label="XP earned" value={shown > 0 ? <RollingXp key={xp} xp={xp} /> : `+${xp}`} hidden={shown < 1} />
+          <Stat icon="flame" label="Day streak" value={streak.current} hidden={shown < 2} />
+          <Stat icon="check" label={today >= goal ? 'Daily goal reached' : 'Daily goal'} value={`${today}/${goal}`} hidden={shown < 3} />
+        </dl>
+      )}
 
       {waiting > 0 && (
         <Link to="/rewards" className="finish__rewards">
@@ -80,15 +104,38 @@ export function FinishScreen({ title, kind, score, art, children, words = [], mi
 
       <div className="button-row finish__actions">{actions}</div>
 
-      {wrong.length > 0 && <WordList title="These will come back soon" words={wrong} lang={lang} missed />}
-      {right.length > 0 && <WordList title="Words you practiced" words={right} lang={lang} />}
+      {words.length > 0 && <WordList words={words} lang={lang} />}
     </section>
   );
 }
 
-function Stat({ icon, label, value }: { icon: 'bolt' | 'flame' | 'check'; label: string; value: ReactNode }) {
+/** XP flashes through random numbers and stops on the real one. Screen readers only get the real one. */
+function RollingXp({ xp }: { xp: number }) {
+  const [steps] = useState(() => (lessMotion() || xp <= 0 ? [] : rollSteps(xp)));
+  // Rolling from the very first frame, so the real number never shows early.
+  const [value, setValue] = useState<number | null>(steps[0]?.value ?? null);
+  useEffect(() => {
+    const timers = steps.map((step, i) =>
+      setTimeout(() => {
+        const last = i === steps.length - 1;
+        setValue(last ? null : step.value);
+        if (i > 0 && !last) playSfx('tick');
+      }, step.at),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [steps]);
+  if (value === null) return <>+{xp}</>;
   return (
-    <div className={`finish__stat finish__stat--${icon}`}>
+    <>
+      <span aria-hidden="true">+{value}</span>
+      <span className="visually-hidden">+{xp}</span>
+    </>
+  );
+}
+
+function Stat({ icon, label, value, hidden }: { icon: 'bolt' | 'flame' | 'check'; label: string; value: ReactNode; hidden: boolean }) {
+  return (
+    <div className={`finish__stat finish__stat--${icon}${hidden ? ' is-waiting' : ''}`}>
       <dt>
         <Icon name={icon} />
         {label}
@@ -98,12 +145,12 @@ function Stat({ icon, label, value }: { icon: 'bolt' | 'flame' | 'check'; label:
   );
 }
 
-function WordList({ title, words, lang, missed }: { title: string; words: HangulItem[]; lang?: string; missed?: boolean }) {
+function WordList({ words, lang }: { words: HangulItem[]; lang?: string }) {
   return (
-    <section className={`finish__words${missed ? ' missed' : ''}`}>
+    <section className="finish__words">
       <h2>
-        <Icon name={missed ? 'replay' : 'check'} />
-        {title}
+        <Icon name="check" />
+        Words you practiced
       </h2>
       <ul>
         {words.map((word) => (

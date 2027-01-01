@@ -3,7 +3,7 @@ import type { AppState } from './storage';
 import { dayKey, streakOf, type Streak } from './streak';
 
 /**
- * XP, pearls, daily quests, badges and the shop.
+ * XP, coins, daily quests, badges and the shop.
  *
  * Everything is a line in one log that only ever grows, kept with the lessons (`lessons.game`), so two devices merge
  * by joining their lines and it syncs like any lesson. Totals are worked out from the log, never stored: the same
@@ -11,10 +11,11 @@ import { dayKey, streakOf, type Streak } from './streak';
  * time (ms), which merge.ts uses after a reset; the league on the server reads the `r` lines too.
  *
  *   r|at|kind|language|items|correct|xp     a finished round (correct is empty when nothing was graded)
- *   q|at|day|quest|pearls                   a quest collected
- *   b|at|badge|level|pearls                 a badge level collected
+ *   f|at|day|set                            a ready-made flashcard set paid for, once a day
+ *   q|at|day|quest|coins                   a quest collected
+ *   b|at|badge|level|coins                 a badge level collected
  *   s|at|item|price                         something bought
- *   l|at|week|tier|rank|pearls              how a league week ended, with the league it led to
+ *   l|at|week|tier|rank|coins              how a league week ended, with the league it led to
  */
 export const GAME = 'game';
 
@@ -41,6 +42,8 @@ interface Purchase {
 
 export interface Game {
   rounds: Round[];
+  /** `day/set` of every flashcard set that was paid for. */
+  sets: ReadonlySet<string>;
   /** `day/quest` of everything collected. */
   quests: ReadonlySet<string>;
   /** `badge/level` of everything collected. */
@@ -48,38 +51,41 @@ export interface Game {
   bought: Purchase[];
   leagues: LeagueResult[];
   xp: number;
-  pearls: number;
+  coins: number;
 }
 
 export function readGame(lessons: AppState['lessons']): Game {
   const rounds: Round[] = [];
+  const sets = new Set<string>();
   const quests = new Set<string>();
   const badges = new Set<string>();
   const bought: Purchase[] = [];
   const leagues = new Map<string, LeagueResult>();
-  let pearls = 0;
+  let coins = 0;
   for (const line of lessons[GAME]?.completedWordIds ?? []) {
     const [type, time, a, b, c, d, e] = line.split('|');
     const at = Number(time);
     if (type === 'r') {
       rounds.push({ at, kind: a as RoundKind, language: b as Language, items: Number(c), correct: d === '' ? null : Number(d), xp: Number(e) });
+    } else if (type === 'f') {
+      sets.add(`${a}/${b}`);
     } else if (type === 'q' && !quests.has(`${a}/${b}`)) {
       quests.add(`${a}/${b}`);
-      pearls += Number(c);
+      coins += Number(c);
     } else if (type === 'b' && !badges.has(`${a}/${b}`)) {
       badges.add(`${a}/${b}`);
-      pearls += Number(c);
+      coins += Number(c);
     } else if (type === 's') {
       bought.push({ at, item: a, price: Number(b) });
-      pearls -= Number(b);
+      coins -= Number(b);
     } else if (type === 'l' && !leagues.has(a)) {
       leagues.set(a, { week: a, tier: Number(b), rank: Number(c) });
-      pearls += Number(d);
+      coins += Number(d);
     }
   }
   rounds.sort((x, y) => x.at - y.at);
-  // Two devices can each spend the same pearls while offline; the balance then waits at zero.
-  return { rounds, quests, badges, bought, leagues: [...leagues.values()], xp: rounds.reduce((sum, r) => sum + r.xp, 0), pearls: Math.max(0, pearls) };
+  // Two devices can each spend the same coins while offline; the balance then waits at zero.
+  return { rounds, sets, quests, badges, bought, leagues: [...leagues.values()], xp: rounds.reduce((sum, r) => sum + r.xp, 0), coins: Math.max(0, coins) };
 }
 
 function addLine(state: AppState, ...fields: (string | number)[]): AppState {
@@ -115,6 +121,13 @@ export function boostEnds(game: Game, now: number): number {
 export const addRound = (state: AppState, r: Round): AppState =>
   r.xp > 0 ? addLine(state, 'r', r.at, r.kind, r.language, r.items, r.correct ?? '', r.xp) : state;
 
+/** Whether a flashcard set has earned its XP today. */
+export const setPaid = (game: Game, set: string, now: Date) => game.sets.has(`${dayKey(now)}/${set}`);
+
+/** A round of flashcards: only a ready-made set earns XP, once a day. Null when it earns nothing. */
+export const addSet = (state: AppState, set: string | undefined, now: Date): AppState | null =>
+  !set || setPaid(readGame(state.lessons), set, now) ? null : addLine(state, 'f', now.getTime(), dayKey(now), set);
+
 // --- Daily quests ---
 
 interface QuestKind {
@@ -124,7 +137,7 @@ interface QuestKind {
   count: (rounds: Round[]) => number;
 }
 export interface Quest extends Omit<QuestKind, 'count'> {
-  pearls: number;
+  coins: number;
   value: number;
   state: 'open' | 'ready' | 'collected';
 }
@@ -136,13 +149,13 @@ const roundQuest = (goal: number): QuestKind => ({ id: `rounds${goal}`, title: g
 const sharpQuest = (goal: number): QuestKind => ({ id: `sharp${goal}`, title: goal === 1 ? 'Score 90% or more in a round' : `Score 90% or more in ${goal} rounds`, goal, count: sharp });
 
 /** One quest a day from each row: easy, medium, hard. Any kind of round counts, in any language. */
-const QUESTS: { pearls: number; pool: QuestKind[] }[] = [
-  { pearls: 10, pool: [roundQuest(1), xpQuest(15)] },
-  { pearls: 15, pool: [xpQuest(40), roundQuest(3), sharpQuest(1)] },
-  { pearls: 20, pool: [xpQuest(80), roundQuest(5), sharpQuest(3)] },
+const QUESTS: { coins: number; pool: QuestKind[] }[] = [
+  { coins: 10, pool: [roundQuest(1), xpQuest(15)] },
+  { coins: 15, pool: [xpQuest(40), roundQuest(3), sharpQuest(1)] },
+  { coins: 20, pool: [xpQuest(80), roundQuest(5), sharpQuest(3)] },
 ];
 /** Collected once all three are. */
-export const ALL_QUESTS = { id: 'all', pearls: 15 };
+export const ALL_QUESTS = { id: 'all', coins: 15 };
 export const MONTH_GOAL = 30;
 
 /** The same number for the same day everywhere, so every device shows the same quests. */
@@ -161,10 +174,10 @@ export interface DayQuests {
 export function questsOf(game: Game, now: Date): DayQuests {
   const day = dayKey(now);
   const rounds = game.rounds.filter((r) => dayKey(new Date(r.at)) === day);
-  const quests = QUESTS.map(({ pearls, pool }, i): Quest => {
+  const quests = QUESTS.map(({ coins, pool }, i): Quest => {
     const { id, title, goal, count } = pool[hash(`${day}:${i}`) % pool.length];
     const value = Math.min(goal, count(rounds));
-    return { id, title, goal, pearls, value, state: game.quests.has(`${day}/${id}`) ? 'collected' : value >= goal ? 'ready' : 'open' };
+    return { id, title, goal, coins, value, state: game.quests.has(`${day}/${id}`) ? 'collected' : value >= goal ? 'ready' : 'open' };
   });
   const all = quests.every((q) => q.state === 'collected');
   return { quests, chest: game.quests.has(`${day}/${ALL_QUESTS.id}`) ? 'collected' : all ? 'ready' : 'open' };
@@ -172,8 +185,8 @@ export function questsOf(game: Game, now: Date): DayQuests {
 
 export function collectQuest(state: AppState, id: string, now: Date): AppState {
   const { quests, chest } = questsOf(readGame(state.lessons), now);
-  const quest = id === ALL_QUESTS.id ? { state: chest, pearls: ALL_QUESTS.pearls } : quests.find((q) => q.id === id);
-  return quest?.state === 'ready' ? addLine(state, 'q', now.getTime(), dayKey(now), id, quest.pearls) : state;
+  const quest = id === ALL_QUESTS.id ? { state: chest, coins: ALL_QUESTS.coins } : quests.find((q) => q.id === id);
+  return quest?.state === 'ready' ? addLine(state, 'q', now.getTime(), dayKey(now), id, quest.coins) : state;
 }
 
 /** Quests collected in each month (YYYY-MM), without the chests. */
@@ -226,10 +239,10 @@ export interface Badge {
   goal: number;
   ask: string;
   /** The lowest level reached but not collected yet. */
-  ready: { level: number; pearls: number } | null;
+  ready: { level: number; coins: number } | null;
 }
 
-const badgePearls = (level: number) => level * 10;
+const badgeCoins = (level: number) => level * 10;
 
 export function badgesOf(state: AppState, game: Game, streak: Streak): Badge[] {
   return BADGES.map(({ id, title, icon, levels, ask, count }) => {
@@ -237,14 +250,14 @@ export function badgesOf(state: AppState, game: Game, streak: Streak): Badge[] {
     const level = levels.filter((n) => value >= n).length;
     const goal = levels[Math.min(level, levels.length - 1)];
     const waiting = levels.findIndex((_, i) => i < level && !game.badges.has(`${id}/${i + 1}`)) + 1;
-    return { id, title, icon, level, levels: levels.length, value, goal, ask: ask(goal), ready: waiting ? { level: waiting, pearls: badgePearls(waiting) } : null };
+    return { id, title, icon, level, levels: levels.length, value, goal, ask: ask(goal), ready: waiting ? { level: waiting, coins: badgeCoins(waiting) } : null };
   });
 }
 
 export function collectBadge(state: AppState, id: string, now: Date): AppState {
   const game = readGame(state.lessons);
   const ready = badgesOf(state, game, gameStreak(state, now, game)).find((b) => b.id === id)?.ready;
-  return ready ? addLine(state, 'b', now.getTime(), id, ready.level, ready.pearls) : state;
+  return ready ? addLine(state, 'b', now.getTime(), id, ready.level, ready.coins) : state;
 }
 
 // --- Shop ---
@@ -258,12 +271,12 @@ export type ShopItem = keyof typeof PRICES;
 export const owns = (game: Game, item: ShopItem) => game.bought.some((p) => p.item === item);
 
 /** Why something can't be bought now, or null when it can. */
-export function buyProblem(state: AppState, item: ShopItem, now: Date): 'full' | 'running' | 'owned' | 'pearls' | null {
+export function buyProblem(state: AppState, item: ShopItem, now: Date): 'full' | 'running' | 'owned' | 'coins' | null {
   const game = readGame(state.lessons);
   if (item === 'shield' && gameStreak(state, now, game).shields >= MAX_SHIELDS) return 'full';
   if (item === 'boost' && boostEnds(game, now.getTime())) return 'running';
   if (item.startsWith('flame-') && owns(game, item)) return 'owned';
-  return game.pearls < PRICES[item] ? 'pearls' : null;
+  return game.coins < PRICES[item] ? 'coins' : null;
 }
 
 export const buy = (state: AppState, item: ShopItem, now: Date): AppState =>
@@ -273,14 +286,14 @@ export const buy = (state: AppState, item: ShopItem, now: Date): AppState =>
 
 export const LEAGUES = ['Bamboo', 'Paper', 'Ink', 'Silk', 'Bronze', 'Silver', 'Gold', 'Amber', 'Jade', 'Globe'];
 
-/** Pearls for how a week ended: the first three places, and 15 more for moving up. Groups under three win nothing. */
-export const leaguePearls = (rank: number, moved: number, size: number) =>
+/** Coins for how a week ended: the first three places, and 15 more for moving up. Groups under three win nothing. */
+export const leagueCoins = (rank: number, moved: number, size: number) =>
   size < 3 ? 0 : ([50, 30, 20][rank - 1] ?? 0) + (moved > 0 ? 15 : 0);
 
 /** Saves the result of a finished week once. `tier` is the league it led to. */
 export function addLeagueResult(state: AppState, result: LeagueResult & { moved: number; size: number }, now: Date): AppState {
   if (readGame(state.lessons).leagues.some((l) => l.week === result.week)) return state;
-  return addLine(state, 'l', now.getTime(), result.week, result.tier, result.rank, leaguePearls(result.rank, result.moved, result.size));
+  return addLine(state, 'l', now.getTime(), result.week, result.tier, result.rank, leagueCoins(result.rank, result.moved, result.size));
 }
 
 /** How many things wait to be collected. */

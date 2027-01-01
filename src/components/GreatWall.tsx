@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type RefObject } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { laneX, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
 import { Lightstick, Stage } from './Concert';
@@ -8,7 +8,6 @@ import { useWallScroll } from './useWallScroll';
 interface Props {
   units: RoadmapUnit[];
   lang: string;
-  nextRef?: RefObject<HTMLAnchorElement | null>;
   /** Korean: the same road as a concert, with stages for gates, a catwalk for the wall and light sticks for towers. */
   concert?: boolean;
 }
@@ -17,7 +16,7 @@ interface Props {
  * The roadmap as the Great Wall seen from above: units are gates, lessons are beacon towers. Scrolling builds it, from
  * the trace on the ground to the paving.
  */
-export function GreatWall({ units, lang, nextRef, concert = false }: Props) {
+export function GreatWall({ units, lang, concert = false }: Props) {
   const wall = useRef<HTMLDivElement>(null);
   useWallScroll(wall, units);
   return (
@@ -46,7 +45,7 @@ export function GreatWall({ units, lang, nextRef, concert = false }: Props) {
             </header>
             <ol className="wall__stops">
               {unit.stops.map((stop, i) => (
-                <Stop key={stop.id} stop={stop} x={laneX(i, u % 2 === 1)} lang={lang} nextRef={nextRef} concert={concert} />
+                <Stop key={stop.id} stop={stop} x={laneX(i, u % 2 === 1)} lang={lang} concert={concert} />
               ))}
               <li className="wall__line" role="presentation">
                 <WallLine stops={unit.stops} mirrored={u % 2 === 1} last={u === units.length - 1} concert={concert} />
@@ -100,11 +99,11 @@ function WallLine({ stops, mirrored, last, concert }: { stops: RoadmapStop[]; mi
   );
 }
 
-function Stop({ stop, x, lang, nextRef, concert }: { stop: RoadmapStop; x: number; lang: string; nextRef?: Props['nextRef']; concert: boolean }) {
+function Stop({ stop, x, lang, concert }: { stop: RoadmapStop; x: number; lang: string; concert: boolean }) {
   const Piece = concert ? Lightstick : LessonTower;
   return (
     <li id={stop.id} className={`wall__stop is-${stop.state}${x < 0.5 ? ' is-left' : ''}`} style={{ '--x': x } as CSSProperties}>
-      <Link to={stop.to} className="wall__link" ref={stop.state === 'next' ? nextRef : undefined}>
+      <Link to={stop.to} className="wall__link">
         <Piece mark={stop.mark} lang={lang} done={stop.state === 'done'} lamps={stop.parts}>
           {stop.state === 'next' && !concert && <Beacon />}
         </Piece>

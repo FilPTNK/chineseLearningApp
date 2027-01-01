@@ -136,7 +136,8 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
   const { at, run, frozen, replay } = playback;
   const scene = scenes[at];
   const single = [...word.text].length === 1;
-  const deeper = [...new Set(word.text)].flatMap((char) => charNote(char)?.more ? [{ char, more: charNote(char)!.more! }] : []);
+  // Only while its own character is on screen, never under another one or the whole word.
+  const more = scene.kind !== 'word' && charNote(scene.char)?.more;
   const recalled = scenes.some((s) => s.kind === 'recall');
 
   // Fetch every character up front, so scenes change without waiting.
@@ -164,7 +165,7 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
           scene.kind === 'write' && scene.note && <Meaning roman={scene.note.pinyin} vi={scene.note.meaning} />
         )}
         {(scene.kind === 'part' || scene.kind === 'merge' || scene.kind === 'recall') && <PartCards scene={scene} />}
-        <p className="player__caption" lang="vi" aria-live="polite">
+        <p className={`player__caption${scene.caption.includes('\n') ? ' is-long' : ''}`} lang="vi" aria-live="polite">
           {scene.caption}
         </p>
       </div>
@@ -175,9 +176,7 @@ export function WordPlayer({ word, known }: { word: CourseWord; known: ReadonlyS
           Show the full breakdown
         </button>
       )}
-      {deeper.map(({ char, more }) => (
-        <MoreAbout key={char} char={char} more={more} playback={playback} />
-      ))}
+      {more && <MoreAbout key={scene.char} char={scene.char} more={more} playback={playback} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CHINESE_COURSE, unitFiles } from '../data/chinese/source';
+import { isTyped } from '../lib/courseQuiz';
 import { clashes, soundsAlike } from '../lib/clashes';
 import { createCourse, unitOfLesson, wordItem, type CourseLesson } from '../lib/course';
 import { buildCourseReview, orderQuestion } from '../lib/courseQuiz';
@@ -154,7 +155,7 @@ describe('questions of a part', () => {
   const share = { applied: 0, total: 0 };
   const without = new Map<string, number>();
   itAlways('counts how many questions use words in a sentence or a moment', ({ lesson, part, quiz }) => {
-    const applied = quiz.filter((q) => [...APPLIED, 'fill', 'hear', 'order', 'translate'].includes(q.kind)).length;
+    const applied = quiz.filter((q) => [...APPLIED, 'fill', 'hear', 'order', 'translate', 'type', 'free'].includes(q.kind)).length;
     share.applied += applied;
     share.total += quiz.length;
     if (!applied) without.set(`${lesson.slug} ${part.number}`, (without.get(`${lesson.slug} ${part.number}`) ?? 0) + 1);
@@ -165,6 +166,18 @@ describe('questions of a part', () => {
     expect(share.applied / share.total).toBeLessThan(0.52);
     // The first lesson has only 好, 你好 and 再见, and asks about moments in its written practice.
     expect([...without.keys()].filter((part) => !part.startsWith('tones'))).toEqual([]);
+  });
+
+  const typedIn = new Map<string, number>();
+  itAlways('ends with at most two sentences to type, written before answered', ({ lesson, part, quiz }) => {
+    const typed = quiz.filter(isTyped).map((q) => q.kind);
+    const key = `${lesson.slug} ${part.number}`;
+    typedIn.set(key, Math.max(typedIn.get(key) ?? 0, typed.length));
+    const last = quiz.slice(quiz.length - typed.length).every(isTyped);
+    return last && typed.length <= 2 && !(typed[0] === 'free' && typed[1] === 'type') ? [] : [typed.join()];
+  });
+  it('has something to type in every part, once there are words for it', () => {
+    expect([...typedIn].filter(([, n]) => !n).map(([key]) => key)).toEqual(['tones 1', 'tones 3']);
   });
 
   itAlways('adds tiles to a sentence that fit nowhere in it', ({ quiz }) =>
@@ -201,7 +214,7 @@ describe('questions of a part', () => {
     const count = (n: number) =>
       lessons
         .filter((l) => !l.review)
-        .map((l) => buildPartQuiz(COURSE, l, partsOf(l).at(n)!, { cards: {}, listen: false, now: NOW, random: seededRandom(3) }).filter((q) => ['hear', 'order'].includes(q.kind)).length)
+        .map((l) => buildPartQuiz(COURSE, l, partsOf(l).at(n)!, { cards: {}, listen: false, now: NOW, random: seededRandom(3) }).filter((q) => ['hear', 'order', 'type', 'free'].includes(q.kind)).length)
         .reduce((a, b) => a + b, 0);
     expect(count(0)).toBeLessThan(count(1));
     expect(count(1)).toBeLessThan(count(-1));
@@ -234,7 +247,7 @@ describe('questions of a part', () => {
   const radicals = lessons.flatMap((l) => (l.radicals ?? []).map(({ radical }) => ({ id: '', text: radical.glyph, roman: radical.pinyin, sound: '', say: '' })));
   const byText = new Map([...radicals, ...COURSE.items].map((i) => [i.text, i]));
   itAlways('has one right answer to every choice', ({ lesson, quiz }) =>
-    quiz.map((q) => q.fallback ?? q).flatMap((q) => {
+    quiz.filter((q) => !isTyped(q)).map((q) => q.fallback ?? q).flatMap((q) => {
       // The very first lesson has three words, two of which are 好 and 你好.
       const first = lesson.slug === 'tones';
       if (q.kind === 'match') {
@@ -371,7 +384,7 @@ describe('words coming back', () => {
   it('at growing distances: in the next part, then two parts later', () => {
     const lesson = lessonOf('friends');
     const asked = partsOf(lesson).map((part) => {
-      const ids = Array.from({ length: 20 }, (_, seed) => buildPartQuiz(COURSE, lesson, part, { cards: studied(lesson, part), listen: false, now: NOW, random: seededRandom(seed + 1) }).map(askedWord));
+      const ids = Array.from({ length: 20 }, (_, seed) => buildPartQuiz(COURSE, lesson, part, { cards: studied(lesson, part), listen: false, now: NOW, random: seededRandom(seed + 1) }).flatMap((q) => q.pairs?.map((p) => p.id) ?? [askedWord(q)]));
       return lesson.words.slice(0, 3).every((w) => ids.every((list) => list.includes(wordId(w.text))));
     });
     expect(asked.slice(0, 4)).toEqual([true, true, false, true]);

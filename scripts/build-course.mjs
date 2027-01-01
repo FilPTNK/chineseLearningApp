@@ -1,5 +1,5 @@
 // Turns the Chinese course in src/data/chinese/ into the files the app loads: one per unit in public/course/,
-// words.json (which unit teaches a word), meanings.json (Vietnamese, for the Dictionary), and in src/data/ the outline
+// words.json (which unit teaches a word), ime.json (the pinyin keyboard), meanings.json (Vietnamese, for the Dictionary), and in src/data/ the outline
 // of both courses and the Dictionary's radicals. Runs before `npm run dev` and `npm run build`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,6 +19,7 @@ const vite = await createServer({ configFile: false, logLevel: 'error', appType:
 try {
   const { unitFiles, outlineFile } = await vite.ssrLoadModule('/src/data/chinese/source.ts');
   const { radicalsFile, meaningsFile } = await vite.ssrLoadModule('/src/data/chinese/radicals.ts');
+  const { imeFile } = await vite.ssrLoadModule('/src/data/chinese/ime.ts');
   const out = join(root, 'public/course');
   mkdirSync(out, { recursive: true });
   const files = unitFiles();
@@ -28,6 +29,7 @@ try {
     for (const lesson of file.unit.lessons) for (const word of lesson.words) teaches[word.text] = i + 1;
   });
   writeFileSync(join(out, 'words.json'), JSON.stringify(teaches));
+  writeFileSync(join(out, 'ime.json'), JSON.stringify(imeFile()));
   for (const name of readdirSync(out)) if (/^u\d+\.json$/.test(name) && Number(name.slice(1, -5)) > files.length) rmSync(join(out, name));
 
   const outline = `[\n${outlineFile().map((u) => JSON.stringify(u)).join(',\n')}\n]\n`;

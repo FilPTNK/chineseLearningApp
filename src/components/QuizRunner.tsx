@@ -6,12 +6,14 @@ import { LANGUAGE_INFO, type Language } from '../lib/language';
 import { playSyllable, stopRecording } from '../lib/recordings';
 import { tonesDiffer } from '../lib/sounds';
 import { playSfx } from '../lib/sfx';
+import { fits, swapped } from '../lib/typing';
 import { speak } from '../lib/speech';
 import { Icon } from './Icon';
 import { MatchBoard } from './MatchBoard';
 import { ToneLine } from './ToneLine';
 
 /** Only some lessons are written by hand, so the drawing code loads when it is needed. */
+const TypeAnswer = lazy(() => import('./TypeAnswer'));
 const WriteAnswer = lazy(() => import('./WriteAnswer'));
 /** Only Chinese lessons ask about radicals. */
 const RadicalPicture = lazy(() => import('./RadicalPicture').then((m) => ({ default: m.RadicalPicture })));
@@ -54,11 +56,14 @@ const PROMPT: Record<QuestionKind, string> = {
   reply: 'What do you answer?',
   situation: 'What do you say?',
   sound: 'Which one did you hear?',
+  type: 'Write this in Chinese',
+  free: 'Answer in your own words',
 };
 
 /** Kinds whose options are in the script being taught (the rest offer romanization or English). */
 const SCRIPT_OPTIONS = new Set<QuestionKind>(['listen', 'fill', 'conjugate', 'translate', 'pick', 'use', 'reply', 'situation']);
 const BY_HAND = new Set<QuestionKind>(['write', 'finish', 'dictate']);
+const TYPED = new Set<QuestionKind>(['type', 'free']);
 const TILES = new Set<QuestionKind>(['spell', 'order']);
 
 /** A sentence with its ___ blank drawn as a box, showing the picked answer once there is one. */
@@ -96,8 +101,10 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
   const asked = queue[index];
   const question = (tapOnly && asked?.fallback) || asked;
   const lang = LANGUAGE_INFO[language].lang;
-  const right = (option: string) => option === question?.answer || Boolean(question?.accept?.includes(option));
+  const right = (option: string) => (question?.fits !== undefined ? fits(option, question.fits) : option === question?.answer || Boolean(question?.accept?.includes(option)));
   const isRight = picked !== null && right(picked);
+  /** An answer of the learner's own that we can't judge: it is compared with a good one, and counts for nothing. */
+  const open = question?.kind === 'free' && picked !== null && !isRight;
   const tiled = question ? TILES.has(question.kind) : false;
   const pieces = question?.pieces ?? [...(question?.answer ?? '')];
   const joiner = question?.kind === 'order' && language === 'ko' ? ' ' : '';
@@ -124,11 +131,12 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
     if (picked !== null || !question) return;
     setPicked(option);
     const correct = right(option);
+    const unsure = question.kind === 'free' && !correct;
     // The board has already played a sound for each pair.
-    if (question.kind !== 'match') playSfx(correct ? 'correct' : 'wrong');
+    if (question.kind !== 'match' && !unsure) playSfx(correct ? 'correct' : 'wrong');
     // Letters and lone blocks (the items with an example word) stay silent: voices read them unclearly.
-    if ((question.kind === 'pick' || question.kind === 'radical' || BY_HAND.has(question.kind)) && !question.item.example) speak(question.item.say, language);
-    if (!answered.current.has(asked)) {
+    if ((question.kind === 'pick' || question.kind === 'radical' || BY_HAND.has(question.kind) || TYPED.has(question.kind)) && !question.item.example) speak(question.item.say, language);
+    if (!unsure && !answered.current.has(asked)) {
       answered.current.add(asked);
       onAnswer?.(question, correct);
       if (correct) setCorrect((n) => n + 1);
@@ -177,6 +185,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
 
   if (!question) return null;
   const { item, kind } = question;
+  const mixedUp = kind === 'type' && picked !== null && !isRight ? swapped(picked, question.answer) : [];
   const isWord = [...item.text].length > 1;
   const spoken = question.word ?? { word: item.text, roman: item.roman, meaning: item.meaning };
   // Whole sentences to say stand under each other, so they don't break in the middle of a word.
@@ -259,7 +268,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
             </p>
           </>
         )}
-        {kind === 'reply' && (
+        {(kind === 'reply' || kind === 'free') && (
           <div>
             <p className="quiz__sentence" lang={lang}>
               {question.prompt}
@@ -268,7 +277,7 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
           </div>
         )}
         {(kind === 'choice' || kind === 'situation') && <p className="quiz__sentence quiz__sentence--plain">{question.prompt}</p>}
-        {(kind === 'translate' || kind === 'order') && <p className="quiz__sentence">“{question.prompt}”</p>}
+        {(kind === 'translate' || kind === 'order' || kind === 'type') && <p className="quiz__sentence">“{question.prompt}”</p>}
 
         {BY_HAND.has(kind) ? (
           <Suspense fallback={<p className="muted">Loading…</p>}>
@@ -279,6 +288,10 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
               onAnswer={(right) => choose(right ? question.answer : 'missed')}
               onCannotWrite={() => setTapOnly(true)}
             />
+          </Suspense>
+        ) : TYPED.has(kind) ? (
+          <Suspense fallback={<p className="muted">Loading…</p>}>
+            <TypeAnswer key={index} answered={picked !== null} onAnswer={choose} />
           </Suspense>
         ) : kind === 'match' ? (
           <MatchBoard key={index} pairs={question.pairs ?? []} meanings={question.options} lang={lang} onDone={(clean) => choose(clean ? question.answer : 'missed')} />
@@ -354,11 +367,11 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
       </div>
 
       {picked !== null && (
-        <div className={`feedback ${isRight || kind === 'match' ? 'is-correct' : 'is-wrong'}`} role="status">
+        <div className={`feedback ${open ? 'is-open' : isRight || kind === 'match' ? 'is-correct' : 'is-wrong'}`} role="status">
           <div>
             <p className="feedback__title">
-              <Icon name={isRight || kind === 'match' ? 'check' : 'x'} />
-              {kind === 'match' ? 'All matched' : isRight ? 'Correct' : 'Not quite'}
+              {!open && <Icon name={isRight || kind === 'match' ? 'check' : 'x'} />}
+              {open ? 'Compare your answer with this one' : kind === 'match' ? 'All matched' : isRight ? 'Correct' : 'Not quite'}
             </p>
             {kind === 'match' ? (
               <p>{isRight ? 'Every pair on the first try.' : 'You found every pair.'}</p>
@@ -391,7 +404,9 @@ export function QuizRunner({ questions, language = 'ko', label, exitTo, onAnswer
                 {question.full.roman && ` · ${question.full.roman}`}
                 {question.full.en && ` · “${question.full.en}”`}
                 {question.note && ` ${question.note}`}
-                {!isRight && ' It will come back at the end.'}
+                {open && ' Yours may be right too, so it doesn’t count.'}
+                {mixedUp.map(([wrong, correct]) => ` You typed ${wrong} where ${correct} belongs.`)}
+                {!isRight && !open && ' It will come back at the end.'}
               </p>
             ) : (
               <p>

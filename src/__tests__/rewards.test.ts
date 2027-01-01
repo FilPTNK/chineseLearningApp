@@ -1,4 +1,6 @@
-import { addRound, badgesOf, BOOST_MS, buy, buyProblem, collectBadge, collectQuest, addLeagueResult, GAME, gameStreak, questsOf, readGame, toCollect, xpFor, boostEnds, type Round } from '../lib/rewards';
+import { DECK_SETS } from '../lib/deckSets';
+import { CHINESE_VOCAB } from '../lib/vocab';
+import { addSet, setPaid, addRound, badgesOf, BOOST_MS, buy, buyProblem, collectBadge, collectQuest, addLeagueResult, GAME, gameStreak, questsOf, readGame, toCollect, xpFor, boostEnds, type Round } from '../lib/rewards';
 import { newCard } from '../lib/srs';
 import { createInitialState, type AppState } from '../lib/storage';
 import { mergeStates } from '../sync/merge';
@@ -8,7 +10,7 @@ const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 const round = (patch: Partial<Round> = {}): Round => ({ at: NOW.getTime(), kind: 'lesson', language: 'zh', items: 10, correct: 10, xp: 15, ...patch });
 const withRounds = (n: number, patch: Partial<Round> = {}) =>
   Array.from({ length: n }).reduce<AppState>((s, _, i) => addRound(s, round({ at: NOW.getTime() + i, ...patch })), createInitialState());
-const rich = (pearls: number): AppState => ({ ...createInitialState(), lessons: { [GAME]: { completedWordIds: [`q|1|2026-01-01|gift|${pearls}`] } } });
+const rich = (coins: number): AppState => ({ ...createInitialState(), lessons: { [GAME]: { completedWordIds: [`q|1|2026-01-01|gift|${coins}`] } } });
 const game = (s: AppState) => readGame(s.lessons);
 
 describe('XP', () => {
@@ -38,9 +40,9 @@ describe('daily quests', () => {
     expect(quests.every((q) => q.state === 'ready')).toBe(true);
     expect(collectQuest(s, 'all', NOW)).toBe(s);
     for (const q of quests) s = collectQuest(collectQuest(s, q.id, NOW), q.id, NOW);
-    expect(game(s).pearls).toBe(45);
+    expect(game(s).coins).toBe(45);
     s = collectQuest(collectQuest(s, 'all', NOW), 'all', NOW);
-    expect(game(s).pearls).toBe(60);
+    expect(game(s).coins).toBe(60);
     expect(questsOf(game(s), NOW).chest).toBe('collected');
   });
 
@@ -65,10 +67,10 @@ describe('badges', () => {
   it('count progress made before there were badges', () => {
     const s: AppState = { ...createInitialState(), srs: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`w${i}`, newCard(0)])) };
     const words = () => badgesOf(s, game(s), gameStreak(s, NOW)).find((b) => b.id === 'words')!;
-    expect(words()).toMatchObject({ level: 2, value: 60, goal: 100, ready: { level: 1, pearls: 10 } });
+    expect(words()).toMatchObject({ level: 2, value: 60, goal: 100, ready: { level: 1, coins: 10 } });
     const once = collectBadge(s, 'words', NOW);
     const twice = collectBadge(once, 'words', NOW);
-    expect([game(once).pearls, game(twice).pearls]).toEqual([10, 30]);
+    expect([game(once).coins, game(twice).coins]).toEqual([10, 30]);
     expect(collectBadge(twice, 'words', NOW)).toBe(twice);
     expect(toCollect(s, NOW) - toCollect(twice, NOW)).toBe(1);
   });
@@ -76,9 +78,9 @@ describe('badges', () => {
 
 describe('the shop', () => {
   it('sells only what can be paid for', () => {
-    expect(buyProblem(rich(79), 'shield', NOW)).toBe('pearls');
+    expect(buyProblem(rich(79), 'shield', NOW)).toBe('coins');
     expect(buy(rich(79), 'shield', NOW)).toEqual(rich(79));
-    expect(game(buy(rich(80), 'shield', NOW)).pearls).toBe(0);
+    expect(game(buy(rich(80), 'shield', NOW)).coins).toBe(0);
   });
 
   it('holds at most two shields, one flame of each color and one boost at a time', () => {
@@ -100,13 +102,13 @@ describe('several devices', () => {
     const phone = collectQuest(addRound(base, round({ at: 1, xp: 7 })), quest.id, NOW);
     const laptop = collectQuest(base, quest.id, at(1));
     const merged = game(mergeStates(phone, laptop));
-    expect(merged.pearls).toBe(quest.pearls);
+    expect(merged.coins).toBe(quest.coins);
     expect(merged.xp).toBe(8 * 15 + 7);
   });
 
-  it('never show a negative balance after both spent the same pearls', () => {
+  it('never show a negative balance after both spent the same coins', () => {
     const merged = mergeStates(buy(rich(120), 'shield', NOW), buy(rich(120), 'flame-sky', at(1)));
-    expect(game(merged).pearls).toBe(0);
+    expect(game(merged).coins).toBe(0);
   });
 
   it('drop rewards from before a reset and keep the ones after it', () => {
@@ -118,7 +120,28 @@ describe('several devices', () => {
 it('saves a league week once, and pays only when there was someone to beat', () => {
   const result = { week: '2026-03-02', tier: 2, rank: 1, moved: 1, size: 12 };
   const s = addLeagueResult(createInitialState(), result, NOW);
-  expect(game(s)).toMatchObject({ pearls: 65, leagues: [{ week: '2026-03-02', tier: 2, rank: 1 }] });
+  expect(game(s)).toMatchObject({ coins: 65, leagues: [{ week: '2026-03-02', tier: 2, rank: 1 }] });
   expect(addLeagueResult(s, result, NOW)).toBe(s);
-  expect(game(addLeagueResult(createInitialState(), { ...result, size: 1, moved: 0 }, NOW)).pearls).toBe(0);
+  expect(game(addLeagueResult(createInitialState(), { ...result, size: 1, moved: 0 }, NOW)).coins).toBe(0);
+});
+
+describe('flashcard sets', () => {
+  it('pay once a day, and only when they are ready-made', () => {
+    const start = createInitialState();
+    expect(addSet(start, undefined, NOW)).toBeNull();
+    const paid = addSet(start, 'hsk1-food', NOW)!;
+    expect(setPaid(readGame(paid.lessons), 'hsk1-food', NOW)).toBe(true);
+    expect(addSet(paid, 'hsk1-food', NOW)).toBeNull();
+    expect(addSet(paid, 'hsk1-time', NOW)).not.toBeNull();
+    expect(addSet(paid, 'hsk1-food', new Date(NOW.getTime() + 86_400_000))).not.toBeNull();
+  });
+
+  it('have twenty different words of their level, and none share a word', () => {
+    for (const set of DECK_SETS.zh) {
+      expect(new Set(set.wordIds).size, set.name).toBe(20);
+      expect(set.wordIds.filter((w) => CHINESE_VOCAB.levelOf(w) !== set.level), set.name).toEqual([]);
+    }
+    const all = DECK_SETS.zh.flatMap((s) => s.wordIds);
+    expect(new Set(all).size).toBe(all.length);
+  });
 });

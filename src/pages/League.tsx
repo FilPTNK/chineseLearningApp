@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { LeagueGlobe } from '../components/RewardArt';
-import { addLeagueResult, LEAGUES, leaguePearls } from '../lib/rewards';
+import { addLeagueResult, LEAGUES, leagueCoins } from '../lib/rewards';
 import { useProgress } from '../state/ProgressContext';
 import { getSupabase } from '../sync/client';
 import { callLeague, zones, type LeagueView } from '../sync/league';
@@ -104,7 +104,7 @@ function Intro({ text, children }: { text: string; children?: ReactNode }) {
 function Table({ view, busy, onLeave }: { view: Joined; busy: boolean; onLeave: () => void }) {
   const { tier, members, ends, last } = view;
   const { up, down } = zones(members.length, tier, LEAGUES.length);
-  const pearls = last ? leaguePearls(last.rank, last.moved, last.size) : 0;
+  const coins = last ? leagueCoins(last.rank, last.moved, last.size) : 0;
   return (
     <>
       <article className="card league-head">
@@ -122,7 +122,7 @@ function Table({ view, busy, onLeave }: { view: Joined; busy: boolean; onLeave: 
           <p className="league-last">
             Last week: number {last.rank} of {last.size}.{' '}
             {last.moved > 0 ? `You moved up to the ${LEAGUES[last.tier - 1]} League.` : last.moved < 0 ? `You moved to the ${LEAGUES[last.tier - 1]} League.` : 'You stayed in your league.'}
-            {pearls > 0 && ` You won ${pearls} pearls.`}
+            {coins > 0 && ` You won ${coins} coins.`}
           </p>
         )}
       </article>

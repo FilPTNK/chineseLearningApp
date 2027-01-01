@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FinishScreen } from '../../components/FinishScreen';
 import { Icon } from '../../components/Icon';
@@ -39,7 +39,6 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
   const { words, error } = useWords(lesson.wordIds, KOREAN_VOCAB);
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [result, setResult] = useState<QuizResult | null>(null);
-  const missed = useRef(new Set<string>());
   const listPath = `/ko/dictionary?level=${lesson.hsk}`;
   const next = KOREAN_VOCAB.getNextLesson(lesson.id);
 
@@ -65,7 +64,6 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
         title={`${items.length} words learned`}
         score={result}
         words={items}
-        missed={missed.current}
         lang="ko"
         actions={
           <>
@@ -90,9 +88,6 @@ function WordsFlow({ lesson }: { lesson: Lesson }) {
     return (
       <QuizRunner
         questions={questions}
-        onAnswer={(question, correct) => {
-          if (!correct) missed.current.add(question.item.id);
-        }}
         label={lesson.title}
         exitTo={listPath}
         onFinish={(r) => {

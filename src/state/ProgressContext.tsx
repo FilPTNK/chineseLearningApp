@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { newDeckId } from '../lib/decks';
 import { applyPart, reviewInLesson, type PartResult } from '../lib/lessonParts';
 import type { Language } from '../lib/language';
-import { addRound, boostEnds, readGame, xpFor, type RoundKind } from '../lib/rewards';
+import { addRound, addSet, boostEnds, readGame, xpFor, type RoundKind } from '../lib/rewards';
 import { newCard, review } from '../lib/srs';
 import { createInitialState, loadState, saveState, type AppState, type Settings } from '../lib/storage';
 import { addActivity, dayKey } from '../lib/streak';
@@ -19,7 +19,7 @@ interface ProgressApi {
   /** Saves a finished part of a lesson: its words, their cards and today's activity, in one update. */
   finishPart: (result: PartResult) => void;
   /** Pays the XP of a finished round. It also counts as studying today, so any round keeps the streak. */
-  finishRound: (round: { kind: RoundKind; language: Language; items: number; correct: number | null }) => void;
+  finishRound: (round: { kind: RoundKind; language: Language; items: number; correct: number | null; set?: string }) => void;
   /** Runs one of the reward rules, such as collecting a quest or buying something. */
   play: (rule: (state: AppState, now: Date) => AppState) => void;
   updateSettings: (patch: Partial<Settings>) => void;
@@ -78,11 +78,13 @@ export function ProgressProvider({ children, userId = null }: { children: ReactN
 
   const finishPart = useCallback((result: PartResult) => setState((s) => applyPart(s, result, Date.now())), []);
 
-  const finishRound = useCallback<ProgressApi['finishRound']>((round) => {
+  const finishRound = useCallback<ProgressApi['finishRound']>(({ set, ...round }) => {
     const at = Date.now();
-    setState((s) => {
+    setState((prev) => {
+      const s = round.kind === 'cards' ? addSet(prev, set, new Date(at)) : prev;
+      if (!s) return prev;
       const xp = xpFor(round.items, round.correct, boostEnds(readGame(s.lessons), at) > 0);
-      if (!xp) return s;
+      if (!xp) return prev;
       const studied = s.activity[dayKey(new Date(at))] > 0;
       return addRound({ ...s, activity: studied ? s.activity : addActivity(s.activity, new Date(at)) }, { ...round, at, xp });
     });

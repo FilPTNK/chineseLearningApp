@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { allStops, doneStops, laneX, levelToOpen, type RoadmapStop, type RoadmapUnit } from '../lib/roadmap';
 import { GreatWall } from './GreatWall';
@@ -8,11 +8,10 @@ interface RoadmapProps {
   units: RoadmapUnit[];
   /** The `lang` attribute for patterns and letters. */
   lang: string;
-  nextRef?: RefObject<HTMLAnchorElement | null>;
 }
 
 /** One vertical path through the units. Every stop is a link: nothing is locked. */
-export function Roadmap({ units, lang, nextRef }: RoadmapProps) {
+export function Roadmap({ units, lang }: RoadmapProps) {
   return (
     <div className="road">
       {units.map((unit, u) => {
@@ -34,7 +33,7 @@ export function Roadmap({ units, lang, nextRef }: RoadmapProps) {
             </header>
             <ol className="road__stops">
               {unit.stops.map((stop, i) => (
-                <Stop key={stop.id} stop={stop} index={i} mirrored={u % 2 === 1} last={i === unit.stops.length - 1} lang={lang} nextRef={nextRef} />
+                <Stop key={stop.id} stop={stop} index={i} mirrored={u % 2 === 1} last={i === unit.stops.length - 1} lang={lang} />
               ))}
             </ol>
           </section>
@@ -50,10 +49,9 @@ interface StopProps {
   mirrored: boolean;
   last: boolean;
   lang: string;
-  nextRef?: RoadmapProps['nextRef'];
 }
 
-function Stop({ stop, index, mirrored, last, lang, nextRef }: StopProps) {
+function Stop({ stop, index, mirrored, last, lang }: StopProps) {
   const x = laneX(index, mirrored);
   const here = x * 100;
   const there = laneX(index + 1, mirrored) * 100;
@@ -68,7 +66,7 @@ function Stop({ stop, index, mirrored, last, lang, nextRef }: StopProps) {
       <svg className={`road__path${last ? ' road__path--out' : ''}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d={last ? `M${here} 0V100` : `M${here} 0C${here} 50 ${there} 50 ${there} 100`} />
       </svg>
-      <Link to={stop.to} className="road__link" ref={stop.state === 'next' ? nextRef : undefined}>
+      <Link to={stop.to} className="road__link">
         <span className="road__node" lang={lang} aria-hidden="true">
           {stop.state === 'done' ? <Icon name="check" /> : stop.mark}
         </span>
@@ -90,7 +88,6 @@ export interface RoadmapLevel {
   key: string;
   tab: string;
   heading: string;
-  intro: ReactNode;
   units: RoadmapUnit[];
 }
 
@@ -105,15 +102,12 @@ interface LevelsProps {
   scenery?: 'wall' | 'concert';
 }
 
-/** Level tabs, a shortcut to the lesson that is up next, and the road for the chosen level. */
+/** Level tabs and the road for the chosen level. */
 export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsProps) {
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
-  const nextRef = useRef<HTMLAnchorElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const level = levels.find((l) => l.key === params.get('level')) ?? levelToOpen(levels);
-  const begun = level.units.some((u) => u.stops.some((s) => s.state === 'done' || s.parts?.done));
-  const started = begun && doneStops(level.units) < allStops(level.units);
 
   // On a phone the row of levels scrolls sideways: bring the open one into view without moving the page.
   useEffect(() => {
@@ -130,12 +124,6 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
     stop.querySelector('a')?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const jump = () => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    nextRef.current?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-    nextRef.current?.focus({ preventScroll: true });
-  };
 
   return (
     <>
@@ -162,19 +150,11 @@ export function RoadmapLevels({ levels, label, lang, later, scenery }: LevelsPro
         )}
       </div>
       <div role="tabpanel" aria-label={level.tab}>
-        <div className="section-head">
-          <h2>{level.heading}</h2>
-          {started && (
-            <button className="btn btn-small" onClick={jump}>
-              Go to your next lesson
-            </button>
-          )}
-        </div>
-        <p className="muted">{level.intro}</p>
+        <h2 className="visually-hidden">{level.heading}</h2>
         {scenery ? (
-          <GreatWall units={level.units} lang={lang} nextRef={nextRef} concert={scenery === 'concert'} />
+          <GreatWall units={level.units} lang={lang} concert={scenery === 'concert'} />
         ) : (
-          <Roadmap units={level.units} lang={lang} nextRef={nextRef} />
+          <Roadmap units={level.units} lang={lang} />
         )}
       </div>
     </>

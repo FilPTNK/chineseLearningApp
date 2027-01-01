@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 const setup = readFileSync('supabase/setup.sql', 'utf8');
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
-const TABLES = ['profiles', 'cards', 'lesson_words', 'daily_activity', 'decks'];
+const TABLES = ['profiles', 'cards', 'lesson_words', 'daily_activity', 'decks', 'profile_pictures'];
 
 let db: PGlite;
 
@@ -40,6 +40,7 @@ beforeAll(async () => {
     await as(id, `insert into lesson_words (lesson_id, word_id) values ('hsk1-1', '你好')`);
     await as(id, `insert into daily_activity (day, count) values ('2026-12-25', 3)`);
     await as(id, `insert into decks (deck_id, name, created_at, updated_at) values ('d', 'Food', 0, 0)`);
+    await as(id, `insert into profile_pictures (kind, data) values ('avatar', 'data:image/jpeg;base64,AAAA')`);
   }
 }, 60_000);
 
@@ -99,6 +100,15 @@ it('refuses oversized rows and too many rows', async () => {
     as(A, `insert into decks (deck_id, name, created_at, updated_at) select 'n' || i, 'n', 0, 0 from generate_series(1, 2000) i`),
   ).rejects.toThrow(/storage limit/);
   expect(await as(A, 'select 1 from decks')).toHaveLength(1);
+});
+
+it('takes only pictures of a reasonable size, one of each kind', async () => {
+  const save = (kind: string, data: string) =>
+    as(A, `insert into profile_pictures (kind, data) values ('${kind}', '${data}') on conflict (user_id, kind) do update set data = excluded.data`);
+  await save('avatar', 'data:image/jpeg;base64,BBBB');
+  expect(await as(A, 'select data from profile_pictures')).toEqual([{ data: 'data:image/jpeg;base64,BBBB' }]);
+  for (const [kind, data] of [['other', 'data:image/jpeg;base64,AAAA'], ['cover', 'data:image/svg+xml;base64,AAAA'], ['cover', `data:image/jpeg;base64,${'A'.repeat(400_000)}`]])
+    await expect(save(kind, data)).rejects.toThrow(/profile_pictures_limits/);
 });
 
 it('deletes only the caller’s account, with everything in it', async () => {

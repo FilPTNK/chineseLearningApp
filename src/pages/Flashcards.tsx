@@ -5,6 +5,7 @@ import { Loading } from '../components/Loading';
 import { vocabItem } from '../lib/vocabItem';
 import { Icon } from '../components/Icon';
 import { WordWriter } from '../components/WordWriter';
+import { DECK_SETS } from '../lib/deckSets';
 import { liveDecks } from '../lib/decks';
 import {
   answer,
@@ -17,17 +18,25 @@ import {
 } from '../lib/flashcards';
 import type { Word } from '../lib/types';
 import { LANGUAGE_INFO, type Language } from '../lib/language';
+import { setPaid, xpFor } from '../lib/rewards';
 import { speak, useVoice } from '../lib/speech';
 import { CHINESE_VOCAB } from '../lib/vocab';
 import type { VocabSource } from '../lib/vocabSource';
 import { useProgress } from '../state/ProgressContext';
+import { useGame } from '../state/useGame';
 import { useWords } from '../state/useWords';
 
 interface Run {
   /** Changes for every new deck, so each one starts fresh. */
   id: number;
-  title: string;
+  name: string;
   session: FlashcardSession;
+  /** Only the cards missed the last time. */
+  missedOnly: boolean;
+  /** The ready-made set this round pays for. */
+  set?: string;
+  /** Why it earns nothing. */
+  unpaid?: string;
 }
 
 const COPY: Record<Language, { title: string; empty: string; fronts: Record<FlashcardFront, string> }> = {
@@ -52,16 +61,26 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
   const [params] = useSearchParams();
   const front = state.settings.flashcardFront;
   const decks = liveDecks(state.decks, language);
+  const sets = DECK_SETS[language];
+  const { game } = useGame();
+  /** The deck that was just saved in the editor. */
+  const saved = params.get('deck');
 
-  const [deckId, setDeckId] = useState(() => params.get('deck') ?? '');
   const [shuffled, setShuffled] = useState(true);
   const [run, setRun] = useState<Run | null>(null);
 
-  // Fall back to the first deck if none is chosen or the chosen one was deleted (e.g. on another device).
-  const [selectedId, selected] = decks.find(([id]) => id === deckId) ?? decks[0] ?? [];
-  const ids = selected?.wordIds.filter((id) => levelOf(id) !== undefined) ?? [];
-  const begin = (title: string, wordIds: string[]) =>
-    setRun((prev) => ({ id: (prev?.id ?? 0) + 1, title, session: startSession(wordIds, { shuffle: shuffled }) }));
+  const begin = (name: string, wordIds: string[], set: string | undefined, missedOnly = false) => {
+    const unpaid = !set
+      ? `Decks you make yourself don’t earn XP.${sets.length ? ' The ready-made sets do.' : ''}`
+      : missedOnly
+        ? 'Only the whole set earns XP.'
+        : setPaid(game, set, new Date())
+          ? 'This set has earned its XP for today. It earns again tomorrow.'
+          : undefined;
+    const ids = wordIds.filter((id) => levelOf(id) !== undefined);
+    setRun((prev) => ({ id: (prev?.id ?? 0) + 1, name, session: startSession(ids, { shuffle: shuffled }), missedOnly, set, unpaid }));
+    window.scrollTo(0, 0);
+  };
 
   if (run) {
     return (
@@ -71,75 +90,104 @@ export function FlashcardsPage({ vocab = CHINESE_VOCAB }: { vocab?: VocabSource 
         vocab={vocab}
         front={front}
         onChange={(session) => setRun({ ...run, session })}
-        onRestart={(title, wordIds) => begin(title, wordIds)}
+        onRestart={(wordIds, missedOnly) => begin(run.name, wordIds, run.set, missedOnly)}
         onExit={() => setRun(null)}
       />
     );
   }
 
   return (
-    <section className="page flashcards">
-      <h1>
-        Flashcards<span className="h-zh" lang={lang} aria-hidden="true">{copy.title}</span>
-      </h1>
-
-      <fieldset className="field">
-        <legend>Your decks</legend>
-        {decks.length > 0 ? (
-          <ul className="deck-list">
-            {decks.map(([id, d]) => (
-              <li key={id} className="deck-list__item">
-                <label className="checkbox">
-                  <input type="radio" name="deck" checked={id === selectedId} onChange={() => setDeckId(id)} />
-                  {d.name}
-                  <span className="muted">
-                    ({d.wordIds.length} word{d.wordIds.length === 1 ? '' : 's'})
-                  </span>
-                </label>
-                <Link to={`${path}/decks/${id}`} className="btn btn-ghost" aria-label={`Edit ${d.name}`}>
-                  Edit
-                </Link>
-              </li>
+    <section className="page flashcards flashcards--list">
+      <header className="flashcards__head">
+        <h1>
+          Flashcards<span className="h-zh" lang={lang} aria-hidden="true">{copy.title}</span>
+        </h1>
+        <div className="flashcards__options">
+          <div className="segmented" role="radiogroup" aria-label="Side shown first">
+            {(Object.keys(copy.fronts) as FlashcardFront[]).map((value) => (
+              <button
+                key={value}
+                role="radio"
+                aria-checked={front === value}
+                className={front === value ? 'is-active' : ''}
+                onClick={() => updateSettings({ flashcardFront: value })}
+              >
+                {copy.fronts[value]}
+              </button>
             ))}
-          </ul>
-        ) : (
-          <p className="hint">No decks yet. Make one by picking {copy.empty}.</p>
-        )}
-        <Link to={`${path}/decks/new`} className={`btn${decks.length ? '' : ' btn-primary'}`}>
-          + New deck
-        </Link>
-      </fieldset>
-
-      {selected && (
-        <>
-          <fieldset className="field">
-            <legend>Show first</legend>
-            <div className="segmented" role="radiogroup" aria-label="Side shown first">
-              {(Object.keys(copy.fronts) as FlashcardFront[]).map((value) => (
-                <button
-                  key={value}
-                  role="radio"
-                  aria-checked={front === value}
-                  className={front === value ? 'is-active' : ''}
-                  onClick={() => updateSettings({ flashcardFront: value })}
-                >
-                  {copy.fronts[value]}
-                </button>
-              ))}
-            </div>
-            <label className="checkbox flashcards__shuffle">
-              <input type="checkbox" checked={shuffled} onChange={(e) => setShuffled(e.target.checked)} />
-              Shuffle cards
-            </label>
-          </fieldset>
-
-          <div className="button-row">
-            <button className="btn btn-primary" onClick={() => begin(selected.name, ids)} disabled={ids.length === 0}>
-              Start · {ids.length} cards
-            </button>
           </div>
-        </>
+          <label className="checkbox">
+            <input type="checkbox" checked={shuffled} onChange={(e) => setShuffled(e.target.checked)} />
+            Shuffle cards
+          </label>
+        </div>
+      </header>
+
+      {sets.length > 0 && (
+        <section aria-labelledby="ready-made">
+          <h2 id="ready-made">Ready-made sets</h2>
+          <ul className="set-list">
+            {sets.map((s) => {
+              const paid = setPaid(game, s.id, new Date());
+              return (
+                <li key={s.id}>
+                  <button type="button" className={`set-card set-card--${s.level}`} onClick={() => begin(s.name, s.wordIds, s.id)}>
+                    <span className="set-card__cover" lang={lang} aria-hidden="true">
+                      {s.glyph}
+                    </span>
+                    <span className="set-card__text">
+                      <b>{s.name}</b>
+                      <span className="muted">
+                        {vocab.levelName(s.level)} · {s.wordIds.length} words
+                      </span>
+                      <span className={`set-card__xp${paid ? ' is-done' : ''}`}>
+                        <Icon name={paid ? 'check' : 'bolt'} />
+                        {paid ? 'Earned today' : `Up to ${xpFor(s.wordIds.length, s.wordIds.length)} XP`}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
+
+      <section aria-labelledby="own-decks">
+        <h2 id="own-decks">Your decks</h2>
+        <p className="muted flashcards__note">
+          {decks.length === 0 && `No decks yet. Make one by picking ${copy.empty}. `}
+          {sets.length > 0 && 'Decks you make yourself don’t earn XP.'}
+        </p>
+        <ul className="own-decks">
+          {decks.map(([id, d]) => (
+            <li key={id} className={`own-deck${id === saved ? ' is-saved' : ''}`}>
+              <button type="button" className="own-deck__start" disabled={d.wordIds.length === 0} onClick={() => begin(d.name, d.wordIds, undefined)}>
+                <span className="own-deck__icon" aria-hidden="true">
+                  <Icon name="cards" />
+                </span>
+                <span className="own-deck__text">
+                  <b>{d.name}</b>
+                  <span className="muted">
+                    {d.wordIds.length} word{d.wordIds.length === 1 ? '' : 's'}
+                  </span>
+                </span>
+              </button>
+              <Link to={`${path}/decks/${id}`} className="icon-button" aria-label={`Edit ${d.name}`} title="Edit">
+                <Icon name="pen" />
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link to={`${path}/decks/new`} className="own-deck own-deck--new">
+              <span className="own-deck__icon" aria-hidden="true">
+                <Icon name="plus" />
+              </span>
+              <b>New deck</b>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </section>
   );
 }
@@ -149,12 +197,13 @@ interface RunProps {
   vocab: VocabSource;
   front: FlashcardFront;
   onChange: (session: FlashcardSession) => void;
-  onRestart: (title: string, ids: string[]) => void;
+  onRestart: (ids: string[], missedOnly: boolean) => void;
   onExit: () => void;
 }
 
 function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunProps) {
-  const { title, session } = run;
+  const { session } = run;
+  const title = run.missedOnly ? `${run.name} · missed` : run.name;
   const { words, error } = useWords(session.deck, vocab);
   const wordId = currentCard(session);
   const word = wordId ? words?.[wordId] : undefined;
@@ -165,21 +214,22 @@ function FlashcardRun({ run, vocab, front, onChange, onRestart, onExit }: RunPro
     return (
       <FinishScreen
         kind="cards"
+        set={run.set}
+        unpaid={run.unpaid}
         title="Deck complete"
         score={{ correct: firstTry, total: session.deck.length }}
         words={session.deck.flatMap((id) => (words?.[id] ? [vocabItem(words[id])] : []))}
-        missed={new Set(session.missed)}
         lang={LANGUAGE_INFO[vocab.language].lang}
         actions={
           <>
             {session.missed.length > 0 && (
-              <button className="btn btn-primary" onClick={() => onRestart(`${title} · missed`, session.missed)}>
+              <button className="btn btn-primary" onClick={() => onRestart(session.missed, true)}>
                 Review {session.missed.length} missed
               </button>
             )}
             <button
               className={`btn${session.missed.length ? '' : ' btn-primary'}`}
-              onClick={() => onRestart(title, session.deck)}
+              onClick={() => onRestart(session.deck, run.missedOnly)}
             >
               Go again
             </button>

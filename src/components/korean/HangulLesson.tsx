@@ -55,7 +55,7 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
   const [round, setRound] = useState(0);
   const build = () => buildHangulQuiz(unit, part, { cards: state.srs, listen: voice });
   const [questions, setQuestions] = useState<Question[]>(() => (review ? build() : []));
-  const [outcome, setOutcome] = useState<(QuizResult & { words: HangulItem[]; missed: Set<string>; repeat: boolean; lights: boolean }) | null>(null);
+  const [outcome, setOutcome] = useState<(QuizResult & { words: HangulItem[]; repeat: boolean; lights: boolean }) | null>(null);
   const answers = useRef<{ question: Question; correct: boolean }[]>([]);
 
   const mainButton = useRef<HTMLButtonElement>(null);
@@ -93,7 +93,6 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
       correct: right,
       total,
       words: [...new Map(answers.current.map((a) => [a.question.item.id, a.question.item])).values()],
-      missed: new Set(results.filter((r) => !r.passed).map((r) => r.id)),
       repeat: before.size === parts.length,
       lights: !before.has(part.number),
     });
@@ -125,7 +124,6 @@ function HangulPart({ unit, parts, part, review }: { unit: HangulUnit; parts: Le
         score={outcome}
         art={<Lightstick mark={unit.glyph} lang="ko" done={done.size === parts.length} lamps={{ done: done.size, total: parts.length }} lighting={outcome.lights} />}
         words={outcome.words}
-        missed={outcome.missed}
         lang="ko"
         actions={
           <>

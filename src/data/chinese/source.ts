@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseUses, wordId } from '../../lib/chineseLesson';
+import { parseTyping, parseUses, wordId } from '../../lib/chineseLesson';
 import { levelWords, parseCharacters, parseLessons, parseWordNotes } from '../../lib/chineseSource';
 import { buildRadical, BUILT, RADICAL_LIST, radicalsOf } from '../../lib/radicalScenes';
 import { createCourse, type CourseUnit } from '../../lib/course';
@@ -55,6 +55,11 @@ for (const [slug, uses] of parseUses(read('hsk1-uses.txt'))) {
   const lesson = units.flatMap((u) => u.lessons).find((l) => l.slug === slug);
   if (!lesson) throw new Error(`hsk1-uses.txt has questions for ${slug}, which is no lesson`);
   lesson.uses = uses;
+}
+for (const [slug, typing] of parseTyping(read('hsk1-typing.txt'))) {
+  const lesson = units.flatMap((u) => u.lessons).find((l) => l.slug === slug);
+  if (!lesson) throw new Error(`hsk1-typing.txt has sentences for ${slug}, which is no lesson`);
+  lesson.typing = typing;
 }
 
 for (const [char, note] of Object.entries(characters)) characters[char] = pinyinNames(note);

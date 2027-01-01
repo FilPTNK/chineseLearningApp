@@ -19,6 +19,9 @@ export interface Settings {
   koreanPlan?: StudyPlan;
   /** Color of the streak flame, once bought in the shop. */
   flame?: string;
+  /** Pictures on the account page (lib/profile.ts). Missing: the first letter of the name, and the first cover. */
+  avatar?: string;
+  cover?: string;
 }
 
 export interface LessonProgress {

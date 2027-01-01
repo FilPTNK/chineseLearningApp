@@ -1,6 +1,42 @@
 # Handoff — trạng thái dự án và việc cần làm
 
-Cập nhật: 2027-01-01. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
+Cập nhật: 2027-01-02. File này giữ lại context của các phiên làm việc trước, để chuyển sang công cụ khác (Codex, Claude Code…) vẫn làm tiếp được. Quy tắc kỹ thuật và cấu trúc code nằm ở [AGENTS.md](../AGENTS.md).
+
+## Trang hồ sơ và Settings mới (2027-01-02)
+
+- **Người dùng yêu cầu** cấu trúc lại toàn bộ, không chỉ đổi màu: Account thành trang cá nhân giống Facebook và Duolingo, Settings không còn thẻ tài khoản bên trái, bỏ nút chuyển Settings / Account.
+- **Account:** ảnh bìa, ảnh đại diện, tên (bấm bút để sửa), tháng tham gia, ngôn ngữ đang học; bên dưới là thống kê, huy hiệu, hoạt động gần đây, tiến độ khoá học và lịch streak. Chỉ chủ tài khoản xem được; trang công khai và theo dõi bạn bè để sau.
+- **Ảnh:** có 8 con vật và 6 ảnh bìa tự vẽ, hoặc tải ảnh riêng lên. Ảnh riêng nằm trong bảng `profile_pictures`, chỉ chủ đọc được. `20270102000000_profile_pictures.sql` đã chạy trên Supabase thật ngày 2027-01-02; project Supabase khác phải tự chạy file đó.
+- **Settings:** ba mục General, Learning, Account and data. Thêm chọn ngôn ngữ và lối vào Study plan; ba cài đặt viết ít dùng nằm trong phần đóng "Advanced writing options". Người dùng muốn đơn giản, đừng thêm nhiều mục. Đề xuất ban đầu có mục Sound và Writing riêng, nhưng mỗi mục chỉ còn một dòng nên đã gộp.
+
+## Chữ 关 và 没关系 (2027-01-01)
+
+- **Theo lời người dùng:** 关 dạy nghĩa gốc "chốt cửa, then cài cửa", phần giải thích nằm trong mục đóng "More about 关"; 没关系 giải thích qua 关系. Đây là nguyên văn của người dùng, đừng rút gọn.
+- **没** giải thích theo lời người dùng: bàn tay lặn xuống xoáy nước mò tìm vật bị rơi.
+- **Mục "More about …"** chỉ hiện ở slide của chính chữ đó, không hiện ở chữ khác hay slide cả từ.
+
+## Tiền là xu đồng cổ (2027-01-01)
+
+- **Người dùng chọn** xu đồng cổ lỗ vuông thay cho ngọc trai (trong app ghi là "coins"); số dư cũ giữ nguyên.
+- **Nhận thưởng:** xu bung ra từ nút Collect rồi bay lên ô tiền, tiếng như lụm đồ trong game, không phải tiếng leng keng. Áp dụng cho nhiệm vụ, rương, huy hiệu; mua đồ thì không.
+
+## Trang Rewards và Flashcards thiết kế lại (2027-01-01)
+
+- **Người dùng yêu cầu** giữ nội dung, làm đẹp trang Rewards và ba biểu tượng lửa, ngọc trai, tia sét; trước đó là trang Flashcards (bấm vào bộ thẻ là học luôn).
+- **Đã bỏ theo yêu cầu:** dòng hướng dẫn gõ pinyin, nút "Can’t type now", và tiêu đề, mô tả, nút "Go to your next lesson" trên bản đồ Lessons.
+
+## Flashcard có sẵn và thanh bên trái (2027-01-01)
+
+- **Người dùng yêu cầu** chỉ các set có sẵn mới được thưởng, bộ tự tạo thì không; bỏ Home khỏi thanh bên trái vì logo đã dẫn về trang chủ. Trên điện thoại vẫn giữ Home ở thanh dưới.
+- **Đã có** 5 set tiếng Trung, mỗi set 20 từ: gia đình, ăn uống, thời gian (HSK 1), đi lại (HSK 2), cơ thể và sức khoẻ (HSK 3). Mỗi set thưởng một lần mỗi ngày, để không học lại liên tục lấy điểm; đây là lựa chọn của mình, người dùng chưa duyệt.
+- **Tiếng Hàn** chưa có set nào, nên flashcard tiếng Hàn hiện không có thưởng.
+
+## Gõ pinyin ra chữ Hán (2027-01-01)
+
+- **Người dùng yêu cầu** bài tập gõ pinyin trên bàn phím thường rồi web đổi sang chữ Hán, gồm viết cả câu và trả lời câu hỏi bằng lời của mình; đã bỏ dạng điền một từ. Bàn phím phải chạy y như bàn phím tiếng Trung thật.
+- **Đã có, chỉ HSK 1:** cuối mỗi phần bài (1–2 câu) và cuối lượt ôn. Câu và đáp án ở `src/data/chinese/hsk1-typing.txt`, viết tay, chưa có người bản ngữ soát. Lượt ôn HSK 1 cũng hỏi khoảng nửa số từ trong câu.
+- **Chưa có AI chấm** câu trả lời tự do: người dùng quyết định để sau, tạm thời chấm bằng thuật toán. Hiện so với các mẫu đã viết; câu lạ thì hiện câu mẫu để tự so, không tính sai. AI phải gọi từ máy chủ (khoá không được nằm trong app), cần đăng nhập, giới hạn mỗi ngày, trần chi phí và ghi vào trang Privacy.
+- **Chưa thử** trên điện thoại thật.
 
 ## Gamification (2027-01-01)
 

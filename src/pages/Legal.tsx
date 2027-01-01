@@ -28,10 +28,11 @@ export function PrivacyPage() {
       <p>We store what {APP_NAME} needs to save your learning and bring it to your other devices:</p>
       <ul>
         <li>your email address and display name</li>
+        <li>your profile photo and cover, if you upload them. Only you can see them</li>
         <li>your password, kept only in hashed form, so we can’t read it</li>
         <li>words and lessons studied, review dates and results, and daily activity</li>
         <li>your custom flashcard decks, settings and the language you study</li>
-        <li>XP, quests, badges and pearls, and your league if you join one</li>
+        <li>XP, quests, badges and coins, and your league if you join one</li>
       </ul>
       <p>We don’t sell this data or use it for advertising.</p>
 
@@ -55,8 +56,8 @@ export function PrivacyPage() {
 
       <h2>Your choices</h2>
       <p>
-        On the <Link to="/account">Account</Link> page you can change your name, download your data, or delete your
-        account. Deleting removes your account and progress from our database right away. Copies in backups may remain
+        Change your name and pictures on the <Link to="/account">Account</Link> page. In{' '}
+        <Link to="/settings/account">Settings</Link> you can download your data or delete your account. Deleting removes your account and progress from our database right away. Copies in backups may remain
         until those backups expire.
       </p>
       <Contact />

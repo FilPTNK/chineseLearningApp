@@ -23,15 +23,6 @@ const road = (level: string, progress: AppState): RoadmapUnit[] =>
     stops: unit.stops.map((stop) => ({ ...stop, mark: GLYPHS.get(stop.id) ?? stop.mark })),
   }));
 
-const ABOUT: Record<string, string> = {
-  'TOPIK 1': 'from saying hello to a visit to a friend’s family',
-  'TOPIK 2': 'from describing things to writing a letter home',
-  'TOPIK 3': 'from a busy week at work to a surprise party',
-  'TOPIK 4': 'from an email to a client to advice for a friend',
-  'TOPIK 5': 'from telling a strange story to writing an essay',
-  'TOPIK 6': 'from careful opinions to dramas, poems and a thesis',
-};
-
 export default function KoreanLessonsPage() {
   const { state } = useProgress();
   const now = Date.now();
@@ -63,19 +54,9 @@ export default function KoreanLessonsPage() {
             key: 'hangul',
             tab: 'Hangul',
             heading: 'Hangul course',
-            intro: `${HANGUL_UNITS.length} short units. Each one is split into short parts: a few letters at a time, how to write them, then questions.`,
             units: road(HANGUL_LEVEL, state),
           },
-          ...TOPIK_COURSE_LEVELS.map((level, i) => {
-            const units = COURSE_UNITS.filter((u) => u.level === level);
-            return {
-              key: String(i + 1),
-              tab: level,
-              heading: `Korean · ${level}`,
-              intro: `${units.flatMap((u) => u.lessons).length} lessons in ${units.length} units, ${ABOUT[level]}. Every lesson is open, so start wherever you like.`,
-              units: road(level, state),
-            };
-          }),
+          ...TOPIK_COURSE_LEVELS.map((level, i) => ({ key: String(i + 1), tab: level, heading: `Korean · ${level}`, units: road(level, state) })),
         ]}
       />
     </section>

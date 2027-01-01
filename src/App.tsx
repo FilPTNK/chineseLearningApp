@@ -48,6 +48,8 @@ interface Destination {
   end?: boolean;
   /** Shows the number of these cards that are due for review, or of rewards to collect. */
   due?: 'writing' | 'course' | 'ko' | 'rewards';
+  /** Only in the bottom bar on phones: beside it, the logo of the rail does the same. */
+  narrow?: boolean;
   /** Left out of the bottom bar on phones, which holds five. Home links to it there. */
   wide?: boolean;
   /** Other pages that belong to this destination, so it stays highlighted there. */
@@ -58,7 +60,7 @@ const REWARDS: Destination = { path: '/rewards', label: 'Rewards', icon: 'trophy
 
 const NAV: Record<Language, Destination[]> = {
   zh: [
-    { path: '/zh', label: 'Home', icon: 'home', end: true },
+    { path: '/zh', label: 'Home', icon: 'home', end: true, narrow: true },
     { path: '/zh/plan', label: 'Plan', icon: 'calendar', wide: true },
     { path: '/zh/lessons', label: 'Lessons', icon: 'book', due: 'course', also: ['/zh/review', '/zh/sounds'] },
     { path: '/zh/dictionary', label: 'Dictionary', icon: 'search', due: 'writing', also: ['/zh/practice'] },
@@ -66,7 +68,7 @@ const NAV: Record<Language, Destination[]> = {
     REWARDS,
   ],
   ko: [
-    { path: '/ko', label: 'Home', icon: 'home', end: true },
+    { path: '/ko', label: 'Home', icon: 'home', end: true, narrow: true },
     { path: '/ko/plan', label: 'Plan', icon: 'calendar', wide: true },
     { path: '/ko/lessons', label: 'Lessons', icon: 'book', due: 'ko', also: ['/ko/review'] },
     { path: '/ko/dictionary', label: 'Dictionary', icon: 'search', also: ['/ko/practice'] },
@@ -179,7 +181,7 @@ export function App() {
     <div className={`app app--${language}${immersive ? ' is-immersive' : ''}`}>
       <ScrollToTop />
       <header className="topbar">
-        <Link to={showNav ? `/${language}` : '/'} className="brand">
+        <Link to={showNav ? `/${language}` : '/'} className="brand" title={showNav ? 'Home' : undefined} aria-current={showNav && pathname === `/${language}` ? 'page' : undefined}>
           <span className="brand__seal">
             <Logo />
           </span>
@@ -187,7 +189,7 @@ export function App() {
         </Link>
         {showNav && (
           <nav className="nav" aria-label="Learning">
-            {NAV[language].map(({ path, label, icon, end, due: deck, also, wide }) => {
+            {NAV[language].map(({ path, label, icon, end, due: deck, also, wide, narrow }) => {
               const due = deck ? dueCounts[deck] : 0;
               const content = (
                 <>
@@ -202,7 +204,7 @@ export function App() {
                   {content}
                 </Link>
               ) : (
-                <NavLink key={path} to={path} end={end} className={({ isActive }) => [isActive && 'active', wide && 'is-wide'].filter(Boolean).join(' ')}>
+                <NavLink key={path} to={path} end={end} className={({ isActive }) => [isActive && 'active', wide && 'is-wide', narrow && 'is-narrow'].filter(Boolean).join(' ')}>
                   {content}
                 </NavLink>
               );
@@ -271,6 +273,7 @@ export function App() {
             <Route path="/rewards" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
             <Route path="/rewards/:tab" element={<Lazy label="rewards"><RewardsPage /></Lazy>} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/:section" element={<SettingsPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

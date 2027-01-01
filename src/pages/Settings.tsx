@@ -1,170 +1,149 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { Icon, type IconName } from '../components/Icon';
+import { ChoiceRow, Group, LinkRow, SwitchRow } from '../components/SettingsKit';
+import { LANGUAGE_INFO, LANGUAGES, setLastLanguage, useLastLanguage } from '../lib/language';
 import { setPenOnly, usePenOnly } from '../lib/pen';
 import { playSfx, setSfxEnabled, useSfxEnabled } from '../lib/sfx';
+import { parseDay, PLAN_KEY, readPlan } from '../lib/studyPlan';
 import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../lib/theme';
 import { useProgress } from '../state/ProgressContext';
-import { useSync } from '../sync/SyncProvider';
+import { PLAN_COURSE } from '../state/useStudyPlan';
+import { AccountSettings } from './AccountSettings';
 
-const THEME_LABELS: Record<ThemeChoice, string> = { system: 'Device', light: 'Light', dark: 'Dark' };
-const LENIENCY_LABELS: Record<string, string> = { '0.6': 'Strict', '1': 'Normal', '1.4': 'Relaxed' };
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+const GOALS = [5, 10, 20, 30, 50].map((n) => ({ value: n, label: String(n), name: `${n} a day` }));
+const LENIENCY = [
+  { value: 0.6, label: 'Strict' },
+  { value: 1, label: 'Normal' },
+  { value: 1.4, label: 'Relaxed' },
+];
+const HINTS: { value: number | false; label: string; name: string }[] = [
+  { value: 1, label: '1', name: 'After 1 miss' },
+  { value: 2, label: '2', name: 'After 2 misses' },
+  { value: 3, label: '3', name: 'After 3 misses' },
+  { value: false, label: 'Never', name: 'Never' },
+];
 
+const SECTIONS: { id: string; title: string; about: string; icon: IconName; page: () => ReactNode }[] = [
+  { id: 'general', title: 'General', about: 'Appearance, language, sound', icon: 'gear', page: General },
+  { id: 'learning', title: 'Learning', about: 'Daily goal, study plan, writing', icon: 'target', page: Learning },
+  { id: 'account', title: 'Account and data', about: 'Log-in, sync, your data', icon: 'lock', page: AccountSettings },
+];
+
+/** Sections in a column beside the open one. On a phone `/settings` is the list and each section a page of its own. */
 export function SettingsPage() {
-  const { state, updateSettings, resetProgress } = useProgress();
-  const { settings } = state;
-  const sync = useSync();
-  const penOnly = usePenOnly();
-  const themeChoice = useThemeChoice();
-  const sfx = useSfxEnabled();
-  const [confirmingReset, setConfirmingReset] = useState(false);
-
+  const { section } = useParams();
+  const open = SECTIONS.find((s) => s.id === (section ?? 'general'));
+  if (!open) return <Navigate to="/settings" replace />;
   return (
-    <section className="page settings">
+    <section className={`page set-page${section ? ' is-open' : ''}`}>
       <h1>Settings</h1>
-
-      <fieldset className="field">
-        <legend>Appearance</legend>
-        <div className="segmented" role="radiogroup" aria-label="Appearance">
-          {(Object.keys(THEME_LABELS) as ThemeChoice[]).map((value) => (
-            <button
-              key={value}
-              role="radio"
-              aria-checked={themeChoice === value}
-              className={themeChoice === value ? 'is-active' : ''}
-              onClick={() => setThemeChoice(value)}
-            >
-              {THEME_LABELS[value]}
-            </button>
+      <div className="set-shell">
+        <nav className="set-nav" aria-label="Settings sections">
+          {SECTIONS.map((s) => (
+            <Link key={s.id} to={`/settings/${s.id}`} aria-current={s === open ? 'page' : undefined}>
+              <Icon name={s.icon} />
+              <span>
+                {s.title}
+                <small>{s.about}</small>
+              </span>
+              <Icon name="arrow" className="set-nav__arrow" />
+            </Link>
           ))}
+        </nav>
+        <div className="set-content">
+          <Link to="/settings" className="set-back">
+            <Icon name="back" />
+            Settings
+          </Link>
+          <h2>{open.title}</h2>
+          <open.page />
         </div>
-        <p className="hint">Device follows your system’s light or dark setting. Applies to this device only.</p>
-      </fieldset>
-
-      <fieldset className="field">
-        <legend>Sound effects</legend>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={sfx}
-            onChange={(e) => {
-              setSfxEnabled(e.target.checked);
-              if (e.target.checked) playSfx('correct');
-            }}
-          />
-          Play a sound for right and wrong answers
-        </label>
-        <p className="hint">Applies to this device only. Pronunciation audio is not affected.</p>
-      </fieldset>
-
-      <fieldset className="field">
-        <legend>Daily goal</legend>
-        <select
-          value={settings.dailyGoal}
-          onChange={(e) => updateSettings({ dailyGoal: Number(e.target.value) })}
-          aria-label="Items per day"
-        >
-          {[5, 10, 20, 30, 50].map((n) => (
-            <option key={n} value={n}>
-              {n} a day
-            </option>
-          ))}
-        </select>
-        <p className="hint">Reviews and new items both count, in Chinese and Korean.</p>
-      </fieldset>
-
-      <h2>Chinese writing</h2>
-
-      <fieldset className="field">
-        <legend>Stroke checking</legend>
-        <div className="segmented" role="radiogroup" aria-label="Stroke checking strictness">
-          {Object.entries(LENIENCY_LABELS).map(([value, label]) => (
-            <button
-              key={value}
-              role="radio"
-              aria-checked={settings.leniency === Number(value)}
-              className={settings.leniency === Number(value) ? 'is-active' : ''}
-              onClick={() => updateSettings({ leniency: Number(value) })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="hint">How closely your strokes must match the real shape.</p>
-      </fieldset>
-
-      <fieldset className="field">
-        <legend>Hints when writing from memory</legend>
-        <select
-          value={settings.hintAfterMisses === false ? 'off' : String(settings.hintAfterMisses)}
-          onChange={(e) => updateSettings({ hintAfterMisses: e.target.value === 'off' ? false : Number(e.target.value) })}
-        >
-          <option value="1">After 1 miss</option>
-          <option value="2">After 2 misses</option>
-          <option value="3">After 3 misses</option>
-          <option value="off">Never</option>
-        </select>
-      </fieldset>
-
-      <fieldset className="field">
-        <legend>Display</legend>
-        <label className="checkbox">
-          <input type="checkbox" checked={settings.showGrid} onChange={(e) => updateSettings({ showGrid: e.target.checked })} />
-          Show practice grid (米字格)
-        </label>
-      </fieldset>
-
-      <fieldset className="field">
-        <legend>Apple Pencil</legend>
-        <label className="checkbox">
-          <input type="checkbox" checked={penOnly} onChange={(e) => setPenOnly(e.target.checked)} />
-          Write with Apple Pencil only
-        </label>
-        <p className="hint">
-          Ignores fingers and a resting palm on the writing box, so you can lean your hand on the screen. Turns on by
-          itself the first time you write with a Pencil. Applies to this device only.
-        </p>
-      </fieldset>
-
-      <h2>Your data</h2>
-
-      <fieldset className="field">
-        <legend>Progress</legend>
-        <p className="hint">
-          {sync.email ? (
-            <>Synced to {sync.email}. Resetting erases progress on all your devices.</>
-          ) : (
-            <>
-              Progress is saved in this browser only.
-              {sync.enabled && (
-                <>
-                  {' '}
-                  <Link to="/account">Log in</Link> to back it up.
-                </>
-              )}
-            </>
-          )}
-        </p>
-        {confirmingReset ? (
-          <div className="button-row">
-            <button
-              className="btn btn-danger"
-              onClick={() => {
-                resetProgress();
-                setConfirmingReset(false);
-              }}
-            >
-              Yes, erase all progress
-            </button>
-            <button className="btn" onClick={() => setConfirmingReset(false)}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button className="btn" onClick={() => setConfirmingReset(true)}>
-            Reset progress…
-          </button>
-        )}
-      </fieldset>
+      </div>
     </section>
+  );
+}
+
+/** A small page in the colors of a theme; the device one is half and half. */
+function ThemePicture({ theme }: { theme: ThemeChoice }) {
+  const page = (kind: 'light' | 'dark') => (
+    <span key={kind} className={`theme-picture__page is-${kind}`}>
+      <i /><i /><i />
+    </span>
+  );
+  return (
+    <span className="theme-picture" aria-hidden="true">
+      {theme !== 'dark' && page('light')}
+      {theme !== 'light' && page('dark')}
+    </span>
+  );
+}
+
+function General() {
+  const theme = useThemeChoice();
+  const sfx = useSfxEnabled();
+  const language = useLastLanguage() ?? 'zh';
+  return (
+    <Group>
+      <ChoiceRow
+        large
+        title="Appearance"
+        value={theme}
+        options={THEMES.map((t) => ({ ...t, picture: <ThemePicture theme={t.value} /> }))}
+        onChange={setThemeChoice}
+      />
+      <ChoiceRow
+        title="Language you’re learning"
+        detail="The one that opens first."
+        value={language}
+        options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_INFO[l].name }))}
+        onChange={setLastLanguage}
+      />
+      <SwitchRow
+        title="Sound effects"
+        detail="For answers and rewards. Pronunciation still plays."
+        checked={sfx}
+        onChange={(on) => {
+          setSfxEnabled(on);
+          if (on) playSfx('correct');
+        }}
+      />
+    </Group>
+  );
+}
+
+function Learning() {
+  const { state, updateSettings } = useProgress();
+  const { settings } = state;
+  const penOnly = usePenOnly();
+  const language = useLastLanguage() ?? 'zh';
+  const plan = readPlan(settings[PLAN_KEY[language]], PLAN_COURSE[language]);
+  const until = plan && parseDay(plan.date).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' });
+  return (
+    <>
+      <Group>
+        <ChoiceRow title="Daily goal" detail="Words a day, new ones and reviews together." value={settings.dailyGoal} options={GOALS} onChange={(dailyGoal) => updateSettings({ dailyGoal })} />
+        <LinkRow
+          title={`${LANGUAGE_INFO[language].name} study plan`}
+          detail={plan ? `${plan.from === plan.goal ? plan.goal : `${plan.from} to ${plan.goal}`} by ${until}` : 'A week of lessons and reviews at a time.'}
+          to={`/${language}/plan/settings`}
+          label={plan ? 'Change' : 'Make a plan'}
+        />
+        <ChoiceRow title="Stroke checking" detail="How closely your writing must match." value={settings.leniency} options={LENIENCY} onChange={(leniency) => updateSettings({ leniency })} />
+      </Group>
+      <details className="set-more">
+        <summary>Advanced writing options</summary>
+        <Group>
+          <ChoiceRow title="Show a hint after" detail="Misses on one stroke, when writing from memory." value={settings.hintAfterMisses} options={HINTS} onChange={(hintAfterMisses) => updateSettings({ hintAfterMisses })} />
+          <SwitchRow title="Practice grid" detail="Guide lines in the writing box." checked={settings.showGrid} onChange={(showGrid) => updateSettings({ showGrid })} />
+          <SwitchRow title="Write with Apple Pencil only" detail="Ignores fingers and a resting palm. Turns on by itself when you first use a Pencil." checked={penOnly} onChange={setPenOnly} />
+        </Group>
+      </details>
+    </>
   );
 }

@@ -16,6 +16,8 @@ interface SyncApi {
   email: string | null;
   /** The name chosen at sign-up, or the Google profile name. */
   displayName: string | null;
+  /** When the account was made (ISO date). */
+  joinedAt: string | null;
   status: SyncStatus;
   lastSyncedAt: number | null;
   /** True after opening a password-reset link, until a new password is set. */
@@ -36,8 +38,8 @@ interface SyncApi {
   guest: { words: number; decks: number } | null;
   addGuestProgress: () => void;
   keepGuestSeparate: () => void;
-  /** Everything stored for this account, as JSON. */
-  exportData: () => string;
+  /** Everything stored for this account, as JSON. `more` is added to it. */
+  exportData: (more?: object) => string;
   /** Deletes the account and its data everywhere, then returns to guest progress. */
   deleteAccount: () => Promise<void>;
 }
@@ -310,7 +312,7 @@ function AccountSync({
     forgetAccount(userId);
   }, [requireClient, userId]);
 
-  const exportData = useCallback(() => {
+  const exportData = useCallback((more?: object) => {
     const { settings, srs, lessons, activity, decks } = stateRef.current;
     return JSON.stringify(
       {
@@ -321,6 +323,7 @@ function AccountSync({
         lessons,
         activity,
         decks,
+        ...more,
       },
       null,
       2,
@@ -332,6 +335,7 @@ function AccountSync({
       enabled: isCloudEnabled,
       email: session?.user.email ?? null,
       displayName: displayNameOf(session),
+      joinedAt: session?.user.created_at ?? null,
       status,
       lastSyncedAt,
       recovering,
